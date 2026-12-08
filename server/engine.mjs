@@ -1,0 +1,6 @@
+export class Match {
+ constructor(deck, now=0){if(!deck.length)throw Error('Empty deck');this.deck=deck;this.clocks=[45000,45000];this.active=0;this.index=0;this.last=now;this.winner=null;this.scores=[0,0];}
+ tick(now){if(this.winner!==null)return;now=Math.max(now,this.last);this.clocks[this.active]=Math.max(0,this.clocks[this.active]-(now-this.last));this.last=now;if(!this.clocks[this.active])this.winner=1-this.active;}
+ act(player,action,value,now){this.tick(now);if(this.winner!==null||player!==this.active)return false;const q=this.deck[this.index];if(action==='answer'&&typeof value==='string'&&value.trim().toLowerCase()===q.answer.toLowerCase()){this.scores[player]++;this.index=(this.index+1)%this.deck.length;this.active=1-player;return true;}if(action!=='pass'&&action!=='answer')return false;this.clocks[player]=Math.max(0,this.clocks[player]-(action==='pass'?5000:3000));if(!this.clocks[player])this.winner=1-player;else if(action==='pass')this.index=(this.index+1)%this.deck.length;return true;}
+ view(now){this.tick(now);const {clue,artist,category}=this.deck[this.index];return {clocks:[...this.clocks],active:this.active,winner:this.winner,scores:[...this.scores],question:{clue,artist,category}};}
+}

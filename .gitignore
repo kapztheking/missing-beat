@@ -1,0 +1,49 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+**/ios/.symlinks/
+**/android/.gradle/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+*.iml
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
+.npm/
+
+# Local server data
+profiles.json
+server/profiles.json
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+**/google-services.json
+**/GoogleService-Info.plist
+**/key.properties
+*.mobileprovision

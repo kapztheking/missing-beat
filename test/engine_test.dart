@@ -1,0 +1,3 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:missing_beat/engine.dart';
+void main(){test('correct duel answer switches clock',(){final g=Game(Mode.duel);expect(g.submit(g.song.answer),true);expect(g.active,1);expect(g.scores[0],100);g.tick();expect(g.clocks,[45,44]);});test('timeout ends match',(){final g=Game(Mode.duel);for(var i=0;i<45;i++)g.tick();expect(g.ended,true);expect(g.result,'Player 2 wins');});test('letters solve puzzle',(){final g=Game(Mode.hangman);for(final c in g.song.answer.toUpperCase().split('').toSet())g.letter(c);expect(g.scores[0],100);});test('pass costs five seconds',(){final g=Game(Mode.solo);g.pass();expect(g.clocks[0],55);});}

@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: two independent clients: join, authenticate, play, reject replay, timeout
+ok 1 - two independent clients: join, authenticate, play, reject replay, timeout
+  ---
+  duration_ms: 63.53046
+  type: 'test'
+  ...
+# Subtest: private games retain history without ranking rewards
+ok 2 - private games retain history without ranking rewards
+  ---
+  duration_ms: 17.283661
+  type: 'test'
+  ...
+# Subtest: catalogue has unique playable puzzles
+ok 3 - catalogue has unique playable puzzles
+  ---
+  duration_ms: 2.287942
+  type: 'test'
+  ...
+# Subtest: account deletion requires confirmation and revokes credentials
+ok 4 - account deletion requires confirmation and revokes credentials
+  ---
+  duration_ms: 46.033353
+  type: 'test'
+  ...
+# Subtest: correct answer switches clock and hides answer
+ok 5 - correct answer switches clock and hides answer
+  ---
+  duration_ms: 1.676598
+  type: 'test'
+  ...
+# Subtest: out of turn rejected
+ok 6 - out of turn rejected
+  ---
+  duration_ms: 0.208528
+  type: 'test'
+  ...
+# Subtest: pass and wrong answer penalized
+ok 7 - pass and wrong answer penalized
+  ---
+  duration_ms: 0.231251
+  type: 'test'
+  ...
+# Subtest: timeout cannot be reversed
+ok 8 - timeout cannot be reversed
+  ---
+  duration_ms: 1.584572
+  type: 'test'
+  ...
+# Subtest: ranked queue pairs distinct accounts, daily challenge rejects replay
+ok 9 - ranked queue pairs distinct accounts, daily challenge rejects replay
+  ---
+  duration_ms: 107.00405
+  type: 'test'
+  ...
+# Subtest: profiles persist, secrets hidden, match rewards idempotent
+ok 10 - profiles persist, secrets hidden, match rewards idempotent
+  ---
+  duration_ms: 4.122996
+  type: 'test'
+  ...
+# Subtest: daily progress and credentials survive restart
+ok 11 - daily progress and credentials survive restart
+  ---
+  duration_ms: 101.70094
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 404.596531
