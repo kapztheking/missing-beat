@@ -16,7 +16,6 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --platforms=android,ios --org com.missingbeat .
       - run: flutter pub get
       - run: flutter test
       - name: Configure Android network permission
@@ -34,7 +33,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create --platforms=ios --org com.missingbeat .
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build ios --simulator --dart-define=GAME_API=${{ vars.GAME_API }}
+      - name: Unsigned iOS simulator build
+        run: flutter build ios --simulator --dart-define=GAME_API=${{ vars.GAME_API }}

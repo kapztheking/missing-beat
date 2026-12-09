@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'config.dart';
 import 'profile.dart';
 
 class OnlineArena extends StatefulWidget {
@@ -12,7 +13,7 @@ class OnlineArena extends StatefulWidget {
 class _OnlineArenaState extends State<OnlineArena> {
   final code=TextEditingController(), answer=TextEditingController();
   final client=HttpClient()..connectionTimeout=const Duration(seconds:5);
-  static const base=String.fromEnvironment('GAME_API',defaultValue:'http://10.0.2.2:8080');
+  static const base=gameApi;
   String? id,token; int player=0; Map<String,dynamic>? state;
   bool searching=false; bool busy=false; String error=''; Timer? timer;
   Future<Map<String,dynamic>> request(String path,{Map<String,dynamic>? body}) async {
@@ -56,6 +57,7 @@ class _OnlineArenaState extends State<OnlineArena> {
     final s=state,q=s?['question'] as Map<String,dynamic>?;
     final active=s?['active']==player, winner=s?['winner'];
     final clocks=s?['clocks'] as List?;
+    if(!gameApiEnabled) return const ComingSoon(title:'Online battle',body:'Ranked matches and online rooms are coming soon. Solo, local battle, hangman, and the daily challenge work on this iPhone.');
     return Scaffold(appBar:AppBar(title:const Text('Online battle')),body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
       if(id==null&&searching)...[const Text('Finding an opponent…'),const LinearProgressIndicator(),OutlinedButton(onPressed:busy?null:cancelSearch,child:const Text('Cancel search'))] else if(id==null)...[FilledButton(onPressed:busy?null:ranked,child:const Text('Find ranked opponent')),const Text('Challenge a friend',style:TextStyle(fontSize:30,fontWeight:FontWeight.bold)),FilledButton(onPressed:busy?null:()=>connect(false),child:const Text('Create room')),TextField(controller:code,decoration:const InputDecoration(labelText:'Invitation code')),OutlinedButton(onPressed:busy?null:()=>connect(true),child:const Text('Join room'))]
       else ...[SelectableText('Room: $id'),TextButton(onPressed:()=>Clipboard.setData(ClipboardData(text:id!)),child:const Text('Copy invitation code')),
@@ -67,4 +69,13 @@ class _OnlineArenaState extends State<OnlineArena> {
       if(error.isNotEmpty)Text(error,style:const TextStyle(color:Colors.orangeAccent)),if(busy&&id==null)const LinearProgressIndicator()
     ])));
   }
+}
+
+class ComingSoon extends StatelessWidget {
+  const ComingSoon({super.key, required this.title, required this.body});
+  final String title, body;
+  @override Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: Padding(padding: const EdgeInsets.all(24), child: Text(body, style: const TextStyle(fontSize: 20))),
+  );
 }

@@ -1,0 +1,2 @@
+app_identifier("uk.co.teexpress.missingbeat")
+team_id(ENV["APPLE_TEAM_ID"])

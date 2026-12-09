@@ -1,0 +1,45 @@
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+jobs:
+  testflight:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter test
+      - name: Prepare the App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          python3 - << 'PY'
+          import os, base64, pathlib
+          raw = os.environ["ASC_KEY_P8"].strip()
+          if "PRIVATE KEY" not in raw:
+              raw = base64.b64decode(raw).decode()
+          if not raw.endswith("\n"):
+              raw += "\n"
+          key_id = os.environ["ASC_KEY_ID"].strip()
+          for folder in (pathlib.Path.home() / "private_keys", pathlib.Path.home() / ".private_keys", pathlib.Path.cwd() / "ios" / "private_keys"):
+              folder.mkdir(parents=True, exist_ok=True)
+              (folder / f"AuthKey_{key_id}.p8").write_text(raw)
+          PY
+      - name: Sign the IPA and upload it to TestFlight
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          bundle install
+          bundle exec fastlane beta

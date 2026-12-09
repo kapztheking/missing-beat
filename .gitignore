@@ -47,3 +47,9 @@ Desktop.ini
 **/GoogleService-Info.plist
 **/key.properties
 *.mobileprovision
+*.p8
+AuthKey_*.p8
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/test_output
+**/fastlane/README.md
