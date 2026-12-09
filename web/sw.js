@@ -1,4 +1,4 @@
-const CACHE = 'missing-beat-web-v2';
+const CACHE = 'missing-beat-web-v3';
 const FILES = [
   'index.html',
   'game.js',
