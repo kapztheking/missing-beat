@@ -1,1 +1,157 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Missing Beat</title><style> *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#43217b,#100b25 70%);color:#fff;font:16px system-ui;min-height:100dvh}main{max-width:480px;margin:auto;padding:24px}h1{font-size:36px;letter-spacing:-2px;margin:8px 0;color:#e6baff}small{color:#cbb9e9}button,input,select{font:inherit;border:1px solid #8266ac;border-radius:12px;padding:12px;background:#30214e;color:white}button{cursor:pointer}button:disabled{opacity:.3}button.primary{background:#8545d9;border:0;font-weight:bold}section{background:#21163d;border:1px solid #64498b;border-radius:20px;padding:20px;margin:16px 0;text-align:center}nav{display:flex;justify-content:space-between;align-items:center}#keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#keys button{padding:10px 0}#mask{font-size:25px;letter-spacing:4px;color:#e7a8ff;overflow-wrap:anywhere}#menu button{display:block;width:100%;margin:10px 0}form{display:flex;gap:6px;margin:12px 0}input{min-width:0;flex:1}progress{width:100%;accent-color:#c57aff}#message{min-height:24px} [hidden]{display:none!important}</style><main><nav><small>THE MUSIC BATTLE</small><button id="sound" aria-label="Toggle sound">Sound on</button></nav><h1>MISSING BEAT ♫</h1><div id="menu"><h2>Know your music?</h2><p>Find the missing word. Beat the clock.</p><label>Category <select id="category"><option>All</option><option>Classics</option><option>90s &amp; 00s</option><option>Modern</option></select></label><button class="primary" data-mode="solo">Solo • 60 seconds</button><button data-mode="duel">Local battle • 2 players</button><button data-mode="hang">Hangman • 6 lives</button><small>Offline browser test edition</small></div><div id="game" hidden><nav><b id="stats"></b><button id="home">Menu</button></nav><progress id="bar" max="60" value="60"></progress><section><small id="artist"></small><h2 id="clue"></h2><div id="mask"></div></section><div id="message" role="status"></div><form id="form"><input id="answer" placeholder="Missing word" autocomplete="off" aria-label="Missing word"><button class="primary">Guess</button></form><div id="keys"></div><p><button id="pass">Pass</button> <button id="hint">Hint</button></p></div><section id="result" hidden><h2 id="resultText"></h2><button id="again" class="primary">Play again</button></section></main><script src="catalog.js"></script><script src="game.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#100b25">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Missing Beat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Missing Beat</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+  * { box-sizing: border-box; }
+  html { height: 100%; overflow-x: hidden; }
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    min-height: 100dvh;
+    background: radial-gradient(ellipse at top, #43217b, #100b25 70%);
+    color: #fff;
+    font: 16px/1.4 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    padding:
+      calc(12px + env(safe-area-inset-top))
+      calc(16px + env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-bottom))
+      calc(16px + env(safe-area-inset-left));
+  }
+  main { max-width: 480px; width: 100%; margin: auto; }
+  h1 { font-size: clamp(28px, 9vw, 36px); letter-spacing: -1px; margin: 8px 0; color: #e6baff; }
+  h2 { overflow-wrap: anywhere; }
+  small, .muted { color: #cbb9e9; }
+  button, input, select {
+    font: inherit;
+    border: 1px solid #8266ac;
+    border-radius: 12px;
+    padding: 12px;
+    background: #30214e;
+    color: white;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  button { cursor: pointer; }
+  button:disabled { opacity: .3; }
+  button.primary { background: #8545d9; border: 0; font-weight: bold; }
+  button.soon { background: transparent; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #e6baff; outline-offset: 2px; }
+  section { background: #21163d; border: 1px solid #64498b; border-radius: 20px; padding: 20px; margin: 16px 0; text-align: center; max-width: 100%; }
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  nav b, nav small { min-width: 0; overflow-wrap: anywhere; }
+  #keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  #keys button { padding: 10px 0; min-width: 0; }
+  #mask { font-size: clamp(18px, 5.2vw, 25px); letter-spacing: 2px; color: #e7a8ff; overflow-wrap: anywhere; }
+  #menu button, #profile button.wide, #daily button.wide { display: block; width: 100%; margin: 10px 0; }
+  form { display: flex; gap: 8px; margin: 12px 0; max-width: 100%; }
+  input, select { min-width: 0; width: 100%; font-size: 16px; }
+  form input { flex: 1; }
+  label { display: block; margin: 12px 0; }
+  progress { width: 100%; height: 8px; accent-color: #c57aff; }
+  #message, #dailyMessage, #soonNote { min-height: 24px; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; }
+  .actions button { flex: 1; }
+  ul { list-style: none; padding: 0; margin: 0; text-align: left; }
+  li { padding: 8px 0; border-bottom: 1px solid #64498b; overflow-wrap: anywhere; }
+  body[data-screen="game"] #hero,
+  body[data-screen="daily"] #hero { display: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <small>THE MUSIC BATTLE</small>
+    <button id="sound" type="button" aria-label="Toggle sound">Sound on</button>
+  </nav>
+  <div id="hero">
+    <h1>MISSING BEAT ♫</h1>
+    <p id="who" class="muted"></p>
+  </div>
+  <div id="menu">
+    <h2>Know your music?</h2>
+    <p>Find the missing word. Beat the clock.</p>
+    <p id="net" class="muted">Offline on this phone. No server needed.</p>
+    <label>Category
+      <select id="category">
+        <option>All</option>
+        <option>Classics</option>
+        <option>90s &amp; 00s</option>
+        <option>Modern</option>
+      </select>
+    </label>
+    <button class="primary" type="button" data-mode="solo">Solo • 60 seconds</button>
+    <button type="button" data-mode="duel">Local battle • 2 players</button>
+    <button type="button" data-mode="hang">Hangman • 6 lives</button>
+    <button type="button" id="dailyOpen">Daily challenge • 5 questions</button>
+    <button type="button" id="profileOpen">Profile • saved on this phone</button>
+    <button type="button" class="soon" data-soon="ranked">Ranked match · coming soon</button>
+    <button type="button" class="soon" data-soon="room">Online room · coming soon</button>
+    <p id="soonNote" hidden></p>
+  </div>
+  <div id="game" hidden>
+    <nav><b id="stats"></b><button id="home" type="button">Menu</button></nav>
+    <progress id="bar" max="60" value="60"></progress>
+    <section>
+      <small id="artist"></small>
+      <h2 id="clue"></h2>
+      <div id="mask"></div>
+    </section>
+    <div id="message" role="status"></div>
+    <form id="form">
+      <input id="answer" placeholder="Missing word" autocomplete="off" enterkeyhint="done" aria-label="Missing word">
+      <button class="primary" type="submit">Guess</button>
+    </form>
+    <div id="keys"></div>
+    <p class="actions"><button id="pass" type="button">Pass</button> <button id="hint" type="button">Hint</button></p>
+  </div>
+  <section id="result" hidden>
+    <h2 id="resultText"></h2>
+    <button id="again" class="primary" type="button">Play again</button>
+  </section>
+  <div id="daily" hidden>
+    <nav><b id="dailyStats">Daily</b><button id="dailyHome" type="button">Menu</button></nav>
+    <section>
+      <small id="dailyMeta"></small>
+      <h2 id="dailyClue"></h2>
+    </section>
+    <div id="dailyMessage" role="status"></div>
+    <form id="dailyForm">
+      <input id="dailyAnswer" placeholder="Missing word" autocomplete="off" enterkeyhint="done" aria-label="Daily answer">
+      <button class="primary" type="submit">Guess</button>
+    </form>
+    <button id="dailyNext" class="primary wide" type="button" hidden>Next</button>
+  </div>
+  <div id="profile" hidden>
+    <nav><b>Profile</b><button id="profileHome" type="button">Menu</button></nav>
+    <p id="profileBlurb" class="muted">Saved in this browser only. Ranked stats stay off until the server ships.</p>
+    <form id="nameForm">
+      <input id="name" maxlength="24" autocomplete="nickname" enterkeyhint="done" aria-label="Player name" placeholder="Nickname">
+      <button class="primary" type="submit">Save</button>
+    </form>
+    <p id="nameError" role="status"></p>
+    <p id="profileStats"></p>
+    <ul id="history"></ul>
+    <button id="leaderboard" class="wide soon" type="button">Leaderboard · coming soon</button>
+    <button id="clearProfile" class="wide" type="button">Clear saved profile</button>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="catalog.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
