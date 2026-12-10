@@ -25,6 +25,22 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          selected=""
+          for app in $(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V); do
+            if [ -d "$app/Contents/Developer" ]; then
+              selected="$app"
+            fi
+          done
+          if [ -z "$selected" ]; then
+            echo "This runner has no Xcode 26. App Store Connect rejects the iOS 18 SDK."
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select -s "$selected"
+          xcodebuild -version
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
