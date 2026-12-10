@@ -59,8 +59,9 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet "pyjwt[crypto]"
-          python3 scripts/ensure_asc_app.py --reset-distribution-certs
+          python3 -m venv /tmp/asc-venv
+          /tmp/asc-venv/bin/pip install --quiet "pyjwt[crypto]"
+          /tmp/asc-venv/bin/python scripts/ensure_asc_app.py --reset-distribution-certs
           bundle install
           bundle exec fastlane beta
       - name: Add the account holder as an internal tester
@@ -71,5 +72,6 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet "pyjwt[crypto]"
-          python3 scripts/ensure_asc_app.py --testers
+          python3 -m venv /tmp/asc-venv
+          /tmp/asc-venv/bin/pip install --quiet "pyjwt[crypto]"
+          /tmp/asc-venv/bin/python scripts/ensure_asc_app.py --testers
