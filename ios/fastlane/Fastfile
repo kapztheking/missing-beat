@@ -11,6 +11,11 @@ platform :ios do
     keychain_path = File.expand_path(lane_context[SharedValues::KEYCHAIN_PATH])
     keychain_path += "-db" unless File.exist?(keychain_path) || keychain_path.end_with?("-db")
     keychain_password = ENV.fetch("MATCH_KEYCHAIN_PASSWORD")
+    # Unlock the temp keychain, keep it unlocked for the archive, and make it the default.
+    sh("security", "unlock-keychain", "-p", keychain_password, keychain_path)
+    sh("security", "set-keychain-settings", "-lut", "21600", keychain_path)
+    sh("security", "list-keychains", "-d", "user", "-s", keychain_path)
+    sh("security", "default-keychain", "-d", "user", "-s", keychain_path)
     sh("curl", "-fsSL", "-o", "/tmp/AppleWWDRCAG3.cer", "https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer")
     sh("security", "import", "/tmp/AppleWWDRCAG3.cer", "-k", keychain_path, "-T", "/usr/bin/codesign", "-T", "/usr/bin/security")
 
