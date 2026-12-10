@@ -5,7 +5,21 @@ on:
     tags:
       - "v*"
 jobs:
+  app-record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Register the bundle id and app record
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet "pyjwt[crypto]"
+          python3 ios/scripts/ensure_asc_app.py
   testflight:
+    needs: app-record
     # Same Intel pool as the unsigned iOS check. macos-latest is arm64 and is
     # being cancelled before a runner is assigned.
     runs-on: macos-15-intel
@@ -45,3 +59,13 @@ jobs:
           set -euo pipefail
           bundle install
           bundle exec fastlane beta
+      - name: Add the account holder as an internal tester
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet "pyjwt[crypto]"
+          python3 scripts/ensure_asc_app.py --testers
