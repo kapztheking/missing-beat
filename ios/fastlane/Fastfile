@@ -7,7 +7,9 @@ platform :ios do
 
     # setup_ci makes a temporary keychain. cert must import into that keychain.
     # The login keychain on the runner has no password, so the identity never shows up.
-    keychain_path = lane_context[SharedValues::KEYCHAIN_PATH]
+    # The stored path keeps a literal tilde, which `security` does not expand.
+    keychain_path = File.expand_path(lane_context[SharedValues::KEYCHAIN_PATH])
+    keychain_path += "-db" unless File.exist?(keychain_path) || keychain_path.end_with?("-db")
     keychain_password = ENV.fetch("MATCH_KEYCHAIN_PASSWORD")
     sh("curl", "-fsSL", "-o", "/tmp/AppleWWDRCAG3.cer", "https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer")
     sh("security", "import", "/tmp/AppleWWDRCAG3.cer", "-k", keychain_path, "-T", "/usr/bin/codesign", "-T", "/usr/bin/security")
