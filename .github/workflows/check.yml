@@ -27,7 +27,9 @@ jobs:
           name: android-debug
           path: build/app/outputs/flutter-apk/app-debug.apk
   ios:
-    runs-on: macos-latest
+    # macos-latest is the arm64 pool, which GitHub is cancelling after ~15 minutes
+    # with no runner ("not acquired"). macos-15-intel is the standard Intel pool.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
