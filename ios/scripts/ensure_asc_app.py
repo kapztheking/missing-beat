@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Register the Missing Beat bundle id and app record with the App Store Connect API.
+"""Confirm the existing Missing Beat app and add the account holder to TestFlight.
 
 Reads ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_P8 from the environment. Never prints the key.
-Pass --testers to add the account holder to an internal TestFlight group.
+Does not create an app record. Apple rejects that call, and the record already exists.
+Pass --testers to put the account holder in an internal group named Team.
 """
 import base64
 import json
@@ -16,9 +17,8 @@ import urllib.request
 import jwt
 
 BUNDLE = "uk.co.teexpress.missingbeat"
-SKU = "missingbeat001"
-NAMES = ("Missing Beat", "Missing Beat: Music Quiz")
-LOCALE = "en-GB"
+APP_ID = "6845731621"
+APP_NAME = "Missing Beat"
 
 
 def pem_text():
@@ -131,47 +131,22 @@ def find_app():
     return None
 
 
-def ensure_app(bundle_resource_id):
-    existing = find_app()
-    if existing:
-        attrs = existing["attributes"]
-        print(f"App record exists: {attrs.get('name')} sku={attrs.get('sku')} locale={attrs.get('primaryLocale')} id={existing['id']}")
-        return existing
-    last = ""
-    for name in NAMES:
-        status, payload = call(
-            "POST",
-            "/v1/apps",
-            {
-                "data": {
-                    "type": "apps",
-                    "attributes": {"name": name, "primaryLocale": LOCALE, "sku": SKU},
-                    "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle_resource_id}}},
-                }
-            },
-        )
-        if status in (200, 201) and payload.get("data"):
-            attrs = payload["data"]["attributes"]
-            print(f"Created app record: {attrs.get('name')} sku={attrs.get('sku')} locale={attrs.get('primaryLocale')} id={payload['data']['id']}")
-            return payload["data"]
-        last = f"{status} {details(payload)}"
-        print(f"Could not create '{name}': {last}")
-        if status == 409:
-            continue
-        break
-    existing = find_app()
-    if existing:
-        attrs = existing["attributes"]
-        print(f"App record exists: {attrs.get('name')} id={existing['id']}")
-        return existing
-    sys.exit(
-        "Apple's App Store Connect API will not create the app record "
-        f"({last}). The bundle id {BUNDLE} is registered. "
-        "The account holder has to create it once in App Store Connect: "
-        "Apps, New App, iOS, name Missing Beat, language English (UK), "
-        f"bundle id {BUNDLE}, SKU {SKU}. "
-        "If that name is taken, use Missing Beat: Music Quiz."
+def ensure_app(_bundle_resource_id):
+    status, payload = call("GET", "/v1/apps/" + APP_ID)
+    if status == 200 and payload.get("data"):
+        app = payload["data"]
+    else:
+        app = find_app()
+        if app is None:
+            sys.exit(f"Could not find existing app {APP_NAME} ({APP_ID}): {status} {details(payload)}")
+    attrs = app["attributes"]
+    print(
+        f"Using existing app: {attrs.get('name')} sku={attrs.get('sku')} "
+        f"locale={attrs.get('primaryLocale')} bundle={attrs.get('bundleId')} id={app['id']}"
     )
+    if str(app["id"]) != APP_ID or attrs.get("bundleId") not in (None, BUNDLE):
+        sys.exit(f"Found a different app than {APP_NAME} ({APP_ID}, {BUNDLE})")
+    return app
 
 
 def account_holder():
@@ -196,7 +171,8 @@ def ensure_internal_tester(app):
         sys.exit(f"Could not list TestFlight groups: {status} {details(payload)}")
     group = None
     for item in payload.get("data") or []:
-        if (item.get("attributes") or {}).get("isInternalGroup"):
+        group_attrs = item.get("attributes") or {}
+        if group_attrs.get("name") == "Team" and group_attrs.get("isInternalGroup"):
             group = item
             break
     if group is None:
@@ -206,7 +182,7 @@ def ensure_internal_tester(app):
             {
                 "data": {
                     "type": "betaGroups",
-                    "attributes": {"name": "Internal", "isInternalGroup": True},
+                    "attributes": {"name": "Team", "isInternalGroup": True},
                     "relationships": {"app": {"data": {"type": "apps", "id": app_id}}},
                 }
             },

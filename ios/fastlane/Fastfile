@@ -1,7 +1,7 @@
 default_platform(:ios)
 
 platform :ios do
-  desc "Create the app record when the API key allows it, sign with a distribution certificate, and upload to TestFlight"
+  desc "Sign with a distribution certificate and upload to the existing Missing Beat app"
   lane :beta do
     setup_ci
 
@@ -17,23 +17,8 @@ platform :ios do
     team_id = ENV.fetch("APPLE_TEAM_ID")
     app_identifier = "uk.co.teexpress.missingbeat"
 
-    # The App Store Connect API on this account can register a bundle id but refuses
-    # to CREATE an app record. If the record already exists, continue. If produce
-    # fails, the upload step reports that the app still needs to be created by hand.
-    begin
-      produce(
-        api_key: api_key,
-        app_identifier: app_identifier,
-        app_name: "Missing Beat",
-        sku: "missingbeat001",
-        language: "en-GB",
-        team_id: team_id,
-        skip_itc: false
-      )
-    rescue => error
-      UI.important("App record was not created from the API: #{error.message}")
-      UI.important("Create iOS app Missing Beat, bundle #{app_identifier}, SKU missingbeat001, language English (UK), then rerun.")
-    end
+    # The app record already exists (Apple ID 6845731621). Do not call produce.
+    UI.success("Uploading to existing app Missing Beat (6845731621), #{app_identifier}")
 
     get_certificates(
       api_key: api_key,
