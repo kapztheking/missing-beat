@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, last, muted = false, ctx, playing = false, settled = false, audioUnlocked = false;
-let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false;
+let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard';
+const DAILY_LEN = 10;
 const PROFILE_KEY = 'mb-profile';
 const DAILY_KEY = 'mb-daily';
 
@@ -22,19 +23,38 @@ function unlockAudio() {
   } catch { /* this phone has no Web Audio */ }
 }
 
-function tone(ok) {
+function buzz(pattern) { if (muted) return; try { navigator.vibrate?.(pattern); } catch { /* some browsers block vibration */ } }
+function burst() {
+  const layer = $('burst');
+  if (!layer) return;
+  layer.replaceChildren();
+  for (let i = 0; i < 16; i++) {
+    const bit = document.createElement('span');
+    bit.textContent = '♫';
+    bit.style.left = `${Math.random() * 100}%`;
+    bit.style.animationDelay = `${Math.random() * .12}s`;
+    layer.appendChild(bit);
+  }
+  setTimeout(() => layer.replaceChildren(), 900);
+}
+function tone(kind) {
+  const ok = kind === true || kind === 'ok' || kind === 'streak';
   if (muted) return;
   unlockAudio();
   if (!ctx) return;
+  const notes = kind === 'streak' ? [523, 659, 784] : [ok ? 660 : 180];
   try {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = ok ? 660 : 180;
-    gain.gain.setValueAtTime(.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .18);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + .2);
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + i * .09;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(.08, start);
+      gain.gain.exponentialRampToValueAtTime(.001, start + .16);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + .18);
+    });
   } catch { /* ignore a single missed beep */ }
 }
 
@@ -47,7 +67,7 @@ function show(id) {
 
 function menu() { show('menu'); renderWho(); }
 
-function blankProfile() { return { name: '', xp: 0, history: [] }; }
+function blankProfile() { return { name: '', xp: 0, history: [], played: 0, bestScore: 0, bestStreak: 0, correct: 0, attempts: 0 }; }
 
 function loadJSON(key, fallback) {
   try {
@@ -87,8 +107,16 @@ function remember(modeName, detail, xp, extra) {
 function settle() {
   if (settled) return;
   settled = true;
-  if (mode === 'duel') remember('Local battle', scores.join(' / '), Math.max(scores[0], scores[1]));
-  else remember(mode === 'hang' ? 'Hangman' : 'Solo', `${scores[0]} pts`, scores[0]);
+  const data = profile();
+  const score = mode === 'duel' ? Math.max(scores[0], scores[1]) : scores[0];
+  data.played = (data.played || 0) + 1;
+  data.bestScore = Math.max(data.bestScore || 0, score);
+  data.bestStreak = Math.max(data.bestStreak || 0, streak);
+  data.correct = (data.correct || 0) + hits;
+  data.attempts = (data.attempts || 0) + attempts;
+  saveJSON(PROFILE_KEY, data);
+  const label = mode === 'duel' ? 'Local battle' : mode === 'hang' ? 'Hangman' : mode === 'rush' ? 'Rush' : 'Solo';
+  remember(label, mode === 'duel' ? scores.join(' / ') : `${scores[0]} pts`, score);
 }
 
 function start(m) {
@@ -106,9 +134,9 @@ function start(m) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
-  index = active = misses = 0;
+  index = active = misses = streak = attempts = hits = 0;
   letters = new Set();
-  hints = 3;
+  hints = 1;
   clocks = m === 'duel' ? [45, 45] : [60];
   scores = [0, 0];
   settled = false;
@@ -162,11 +190,48 @@ function draw() {
   $('hint').disabled = !hints || mode === 'duel';
   $('hint').textContent = `Hint (${hints})`;
   $('answer').value = '';
+  const easy = difficulty === 'easy' && mode !== 'hang';
+  $('form').hidden = easy;
+  $('choices').hidden = !easy;
+  if (easy) {
+    const pool = [...new Set(deck.map(song => song.answer).filter(word => word.toLowerCase() !== question.answer.toLowerCase()))];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const options = [question.answer, ...pool.slice(0, 3)];
+    for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
+    $('choices').replaceChildren(...options.map(text => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'primary';
+      button.textContent = text;
+      button.onclick = () => guess(text);
+      return button;
+    }));
+  }
 }
 
+function points() { return 100 * Math.min(4, 1 + streak); }
+function distance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 0; i < a.length; i++) {
+    let last = i + 1;
+    for (let j = 0; j < b.length; j++) {
+      const next = Math.min(row[j + 1] + 1, last + 1, row[j] + (a[i] === b[j] ? 0 : 1));
+      row[j] = last;
+      last = next;
+    }
+    row[b.length] = last;
+  }
+  return row[b.length];
+}
+function matches(value, answer) {
+  if (value === answer) return true;
+  if (difficulty !== 'hard' || answer.length < 4 || Math.abs(value.length - answer.length) > 1) return false;
+  return distance(value, answer) <= 1;
+}
 function next() {
   index++;
   letters.clear();
+  hints = 1;
   if (index >= deck.length) { finish(); return; }
   draw();
 }
@@ -185,11 +250,14 @@ function guess(value, letter = false) {
       else draw();
       return;
     }
-  } else if (value === answer) {
+  } else if (matches(value, answer)) {
     win();
     return;
   }
-  tone(false);
+  streak = 0;
+  attempts++;
+  tone('bad');
+  buzz([45]);
   $('message').textContent = 'Try again';
   if (mode === 'hang') {
     misses++;
@@ -202,9 +270,15 @@ function guess(value, letter = false) {
 }
 
 function win() {
-  tone(true);
-  scores[active] += 100;
-  $('message').textContent = 'Correct! +100';
+  const pts = points();
+  scores[active] += pts;
+  streak++;
+  hits++;
+  attempts++;
+  tone(streak >= 3 ? 'streak' : 'ok');
+  buzz(streak >= 3 ? [12, 30, 12, 30, 24] : [18, 24, 18]);
+  burst();
+  $('message').textContent = `Correct! +${pts}`;
   if (mode === 'duel') active = 1 - active;
   next();
 }
@@ -242,18 +316,18 @@ async function buildDaily() {
   const ranked = [];
   for (const song of SONGS) ranked.push({ song, hex: await digestHex(day + song.artist + song.clue) });
   ranked.sort((a, b) => a.hex < b.hex ? -1 : a.hex > b.hex ? 1 : 0);
-  return ranked.slice(0, 5).map(item => item.song);
+  return ranked.slice(0, DAILY_LEN).map(item => item.song);
 }
 
 function loadDaily() {
   const day = utcDay();
   const saved = loadJSON(DAILY_KEY, null);
   if (!saved || saved.day !== day || !Number.isInteger(saved.index)) return { day, index: 0, score: 0 };
-  return { day, index: Math.min(5, saved.index), score: saved.score || 0 };
+  return { day, index: Math.min(DAILY_LEN, saved.index), score: saved.score || 0, marks: Array.isArray(saved.marks) ? saved.marks : [] };
 }
 
 function drawDaily() {
-  $('dailyStats').textContent = `Daily ${Math.min(dailyState.index, 5)}/5 · ${dailyState.score} correct`;
+  $('dailyStats').textContent = `Daily ${Math.min(dailyState.index, DAILY_LEN)}/${DAILY_LEN} · ${dailyState.score} correct`;
   $('dailyNext').hidden = true;
   if (!dailySongs.length) {
     $('dailyMeta').textContent = '';
@@ -268,16 +342,18 @@ function drawDaily() {
     $('dailyMessage').textContent = dailyReveal.correct ? 'Correct! +100' : `Answer: ${question.answer}`;
     $('dailyForm').hidden = true;
     $('dailyNext').hidden = false;
-    $('dailyNext').textContent = dailyState.index >= 5 ? 'See result' : 'Next';
+    $('dailyNext').textContent = dailyState.index >= DAILY_LEN ? 'See result' : 'Next';
     return;
   }
-  if (dailyState.index >= 5) {
-    $('dailyMeta').textContent = `${dailyState.day} UTC · resets at midnight UTC`;
-    $('dailyClue').textContent = 'That’s today’s five.';
-    $('dailyMessage').textContent = `${dailyState.score}/5 correct. Come back tomorrow.`;
+  if (dailyState.index >= DAILY_LEN) {
+    $('dailyMeta').textContent = `${dailyState.day} UTC · one attempt · resets at midnight UTC`;
+    $('dailyClue').textContent = 'That’s today’s ten.';
+    $('dailyMessage').textContent = `${(dailyState.marks || []).join('')}\n${dailyState.score}/${DAILY_LEN}. Come back tomorrow.`;
     $('dailyForm').hidden = true;
+    $('dailyShare').hidden = false;
     return;
   }
+  $('dailyShare').hidden = true;
   const question = dailySongs[dailyState.index];
   $('dailyMeta').textContent = `${question.artist} • ${question.category} • ${dailyState.day} UTC`;
   $('dailyClue').textContent = question.clue;
@@ -289,7 +365,7 @@ function drawDaily() {
 async function openDaily() {
   unlockAudio();
   show('daily');
-  $('dailyMessage').textContent = 'Picking today’s five…';
+  $('dailyMessage').textContent = 'Picking today’s ten…';
   $('dailyForm').hidden = true;
   try {
     dailySongs = await buildDaily();
@@ -304,17 +380,19 @@ async function openDaily() {
 }
 
 function submitDaily(value) {
-  if (submitDaily.lock || !dailyState || dailyState.index >= 5 || dailyReveal) return;
+  if (submitDaily.lock || !dailyState || dailyState.index >= DAILY_LEN || dailyReveal) return;
   submitDaily.lock = true;
   try {
     const question = dailySongs[dailyState.index];
     if (!question) return;
     const correct = value.trim().toLowerCase() === question.answer.toLowerCase();
+    dailyState.marks = dailyState.marks || [];
+    dailyState.marks.push(correct ? '🟩' : '🟥');
     if (correct) {
       dailyState.score++;
-      remember('Daily', `${dailyState.score}/5 · ${dailyState.day}`, 100, { day: dailyState.day });
+      remember('Daily', `${dailyState.score}/${DAILY_LEN} · ${dailyState.day}`, 100, { day: dailyState.day });
     } else {
-      remember('Daily', `${dailyState.score}/5 · ${dailyState.day}`, 0, { day: dailyState.day });
+      remember('Daily', `${dailyState.score}/${DAILY_LEN} · ${dailyState.day}`, 0, { day: dailyState.day });
     }
     dailyState.index++;
     saveJSON(DAILY_KEY, dailyState);
@@ -331,9 +409,8 @@ function renderProfile() {
   const data = profile();
   $('name').value = data.name;
   $('nameError').textContent = '';
-  $('profileStats').textContent = data.name
-    ? `${data.name} · ${data.xp} points saved on this phone`
-    : `${data.xp} points saved on this phone. Add a nickname if you want one.`;
+  const accuracy = data.attempts ? `${Math.round(100 * (data.correct || 0) / data.attempts)}%` : '–';
+  $('profileStats').textContent = `${data.name || 'Guest'} · ${data.xp} points. Best ${data.bestScore || 0}, best streak ${data.bestStreak || 0}. Games ${data.played || 0}, accuracy ${accuracy}.`;
   $('history').replaceChildren(...data.history.map(item => {
     const li = document.createElement('li');
     li.textContent = `${item.mode || 'Game'} · ${item.detail || ''}`.trim();
@@ -434,7 +511,7 @@ $('hint').onclick = () => {
   unlockAudio();
   if (!playing || !hints || mode === 'duel') return;
   const letter = [...deck[index].answer.toUpperCase()].find(char => !letters.has(char));
-  if (letter) { hints--; guess(letter, true); }
+  if (letter) { hints--; scores[active] = Math.max(0, scores[active] - 25); guess(letter, true); }
 };
 $('home').onclick = menu;
 $('again').onclick = menu;
@@ -448,6 +525,13 @@ $('dailyOpen').onclick = () => { openDaily(); };
 $('dailyHome').onclick = menu;
 $('dailyForm').onsubmit = event => { event.preventDefault(); unlockAudio(); submitDaily($('dailyAnswer').value); };
 $('dailyNext').onclick = () => { dailyReveal = null; drawDaily(); };
+$('dailyShare').onclick = () => {
+  const marks = (dailyState?.marks || []).join('');
+  const text = `Missing Beat ${dailyState?.day || ''}\n${marks}\n${dailyState?.score || 0}/${DAILY_LEN}`;
+  if (navigator.share) navigator.share({ title: 'Missing Beat', text }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { $('dailyMessage').textContent = 'Result copied'; }).catch(() => {});
+};
+$('difficulty').onchange = () => { difficulty = $('difficulty').value; };
 $('profileOpen').onclick = openProfile;
 $('profileHome').onclick = menu;
 $('nameForm').onsubmit = event => {

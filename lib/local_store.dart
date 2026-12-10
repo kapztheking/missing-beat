@@ -36,9 +36,14 @@ class LocalProfile {
     await LocalStore.write(LocalStore.profileKey, data);
   }
 
-  static Future<void> record(String mode, String detail, int xp) async {
+  static Future<void> record(String mode, String detail, int xp, {int streak = 0, int correct = 0, int attempts = 0}) async {
     final data = await load();
     data['xp'] = (data['xp'] as int) + xp;
+    data['played'] = ((data['played'] as int?) ?? 0) + 1;
+    data['bestScore'] = xp > ((data['bestScore'] as int?) ?? 0) ? xp : (data['bestScore'] as int?) ?? 0;
+    data['bestStreak'] = streak > ((data['bestStreak'] as int?) ?? 0) ? streak : (data['bestStreak'] as int?) ?? 0;
+    data['correct'] = ((data['correct'] as int?) ?? 0) + correct;
+    data['attempts'] = ((data['attempts'] as int?) ?? 0) + attempts;
     final history = (data['history'] as List).cast<dynamic>();
     history.insert(0, {'mode': mode, 'detail': detail});
     data['history'] = history.take(20).toList();

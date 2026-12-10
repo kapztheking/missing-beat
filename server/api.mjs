@@ -7,7 +7,7 @@ const deck=JSON.parse(readFileSync(new URL('./songs.json',import.meta.url)));
 export function createGameServer({now=Date.now,profileFile=null}={}){
  const rooms=new Map(), queue=new Map();
  const day=()=>new Date(now()).toISOString().slice(0,10);
- const dailyDeck=()=>[...deck].sort((a,b)=>createHash("sha256").update(day()+a.artist+a.clue).digest("hex").localeCompare(createHash("sha256").update(day()+b.artist+b.clue).digest("hex"))).slice(0,5);
+ const dailyDeck=()=>[...deck].sort((a,b)=>createHash("sha256").update(day()+a.artist+a.clue).digest("hex").localeCompare(createHash("sha256").update(day()+b.artist+b.clue).digest("hex"))).slice(0,10);
  const profiles=new Profiles(profileFile);
  const runs=profiles.data.daily ??= {};
  const settle=(id,r)=>{if(r.match?.winner!=null){profiles.record(id,r.players,r.match.winner,r.match.scores,r.ranked===true);for(const p of r.players)if(queue.get(p)?.result?.id===id)queue.delete(p);}};
@@ -37,7 +37,7 @@ export function createGameServer({now=Date.now,profileFile=null}={}){
  if(path==='/daily'&&req.method==='GET'){
  if(!identity)return send(401,{error:'Register first'});const key=identity+day();let run=runs[key];if(!run){run={index:0,score:0};runs[key]=run;profiles.save();}const q=dailyDeck()[run.index];return send(200,{day:day(),index:run.index,score:run.score,question:q?{clue:q.clue,artist:q.artist,category:q.category}:null});}
  if(path==='/daily'&&req.method==='POST'){
- if(!identity)return send(401,{error:'Register first'});const run=runs[identity+day()];if(!run||run.index>=5||body.index!==run.index||typeof body.answer!=='string')return send(409,{error:'Invalid or repeated attempt'});const q=dailyDeck()[run.index];const correct=body.answer.trim().toLowerCase()===q.answer.toLowerCase();if(correct)run.score++;run.index++;profiles.save();return send(200,{correct,score:run.score,index:run.index});}
+ if(!identity)return send(401,{error:'Register first'});const run=runs[identity+day()];if(!run||run.index>=10||body.index!==run.index||typeof body.answer!=='string')return send(409,{error:'Invalid or repeated attempt'});const q=dailyDeck()[run.index];const correct=body.answer.trim().toLowerCase()===q.answer.toLowerCase();if(correct)run.score++;run.index++;profiles.save();return send(200,{correct,score:run.score,index:run.index});}
  if(req.method==='POST'&&path==='/rooms'){
  for(const [id,r] of rooms)if(now()-r.created>3600000)rooms.delete(id);
  if(rooms.size>=1000)return send(503,{error:'Capacity reached'});

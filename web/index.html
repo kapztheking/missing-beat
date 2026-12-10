@@ -34,7 +34,7 @@
   main { max-width: 480px; width: 100%; margin: auto; }
   h1 { font-size: clamp(28px, 9vw, 36px); letter-spacing: -1px; margin: 8px 0; color: #e6baff; }
   h2 { overflow-wrap: anywhere; }
-  small, .muted { color: #cbb9e9; }
+  small, .muted { color: #efe4ff; }
   button, input, select {
     font: inherit;
     border: 1px solid #8266ac;
@@ -42,7 +42,7 @@
     padding: 12px;
     background: #30214e;
     color: white;
-    min-height: 44px;
+    min-height: 48px;
     touch-action: manipulation;
   }
   button { cursor: pointer; }
@@ -54,7 +54,11 @@
   nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   nav b, nav small { min-width: 0; overflow-wrap: anywhere; }
   #keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  #keys button { padding: 10px 0; min-width: 0; }
+  #keys button { padding: 10px 0; min-width: 0; min-height: 48px; }
+  #choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #burst { pointer-events: none; position: fixed; inset: 0; overflow: hidden; }
+  #burst span { position: absolute; top: 28%; font-size: 22px; color: #f3e8ff; animation: fall .8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(70vh) rotate(20deg); opacity: 0; } }
   #mask { font-size: clamp(18px, 5.2vw, 25px); letter-spacing: 2px; color: #e7a8ff; overflow-wrap: anywhere; }
   #menu button, #profile button.wide, #daily button.wide { display: block; width: 100%; margin: 10px 0; }
   form { display: flex; gap: 8px; margin: 12px 0; max-width: 100%; }
@@ -73,6 +77,7 @@
 </style>
 </head>
 <body>
+<div id="burst" aria-hidden="true"></div>
 <main>
   <nav>
     <small>THE MUSIC BATTLE</small>
@@ -97,7 +102,14 @@
     <button class="primary" type="button" data-mode="solo">Solo • 60 seconds</button>
     <button type="button" data-mode="duel">Local battle • 2 players</button>
     <button type="button" data-mode="hang">Hangman • 6 lives</button>
-    <button type="button" id="dailyOpen">Daily challenge • 5 questions</button>
+    <button type="button" data-mode="rush">Rush • 60 seconds</button>
+    <label>Difficulty
+      <select id="difficulty">
+        <option value="hard">Hard · type the word</option>
+        <option value="easy">Easy · multiple choice</option>
+      </select>
+    </label>
+    <button type="button" id="dailyOpen">Daily challenge • 10 songs</button>
     <button type="button" id="profileOpen">Profile • saved on this phone</button>
     <button type="button" class="soon" data-soon="ranked">Ranked match · coming soon</button>
     <button type="button" class="soon" data-soon="room">Online room · coming soon</button>
@@ -112,6 +124,7 @@
       <div id="mask"></div>
     </section>
     <div id="message" role="status"></div>
+    <div id="choices" hidden></div>
     <form id="form">
       <input id="answer" placeholder="Missing word" autocomplete="off" enterkeyhint="done" aria-label="Missing word">
       <button class="primary" type="submit">Guess</button>
@@ -135,6 +148,7 @@
       <button class="primary" type="submit">Guess</button>
     </form>
     <button id="dailyNext" class="primary wide" type="button" hidden>Next</button>
+    <button id="dailyShare" class="wide" type="button" hidden>Share result</button>
   </div>
   <div id="profile" hidden>
     <nav><b>Profile</b><button id="profileHome" type="button">Menu</button></nav>

@@ -3,12 +3,12 @@ import 'package:missing_beat/daily_logic.dart';
 import 'package:missing_beat/engine.dart';
 
 void main() {
-  test('daily uses five catalogue songs and is stable for a day', () {
+  test('daily uses ten catalogue songs and is stable for a day', () {
     expect(songs.length, 773);
     final day = DateTime.utc(2026, 12, 9);
     final first = dailySongs(day);
     final second = dailySongs(day);
-    expect(first.length, 5);
+    expect(first.length, 10);
     expect(first.map((s) => s.clue).toList(), second.map((s) => s.clue).toList());
     expect(first.map((s) => s.answer).every((a) => a.isNotEmpty), isTrue);
     expect(utcDay(day), '2026-12-09');

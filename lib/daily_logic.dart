@@ -13,5 +13,5 @@ List<Song> dailySongs([DateTime? now]) {
     final right = sha256.convert(utf8.encode('$day${b.artist}${b.clue}')).toString();
     return left.compareTo(right);
   });
-  return ranked.take(5).toList();
+  return ranked.take(10).toList();
 }

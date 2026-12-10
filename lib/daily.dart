@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'config.dart';
 import 'daily_logic.dart';
 import 'engine.dart';
@@ -21,6 +23,7 @@ class _DailyPageState extends State<DailyPage> {
   String message = '';
   bool revealed = false;
   String revealedAnswer = '';
+  List<String> marks = [];
 
   @override void initState() {
     super.initState();
@@ -73,7 +76,9 @@ class _DailyPageState extends State<DailyPage> {
       saved['day'] = day;
       saved['index'] = 0;
       saved['score'] = 0;
+      saved['marks'] = <String>[];
     }
+    marks = ((saved['marks'] as List?) ?? []).map((e) => '$e').toList();
     var index = saved['index'] is int ? saved['index'] as int : 0;
     var score = saved['score'] is int ? saved['score'] as int : 0;
     if (submit && !revealed && index < deck.length) {
@@ -81,11 +86,13 @@ class _DailyPageState extends State<DailyPage> {
       final correct = answer.text.trim().toLowerCase() == song.answer.toLowerCase();
       if (correct) {
         score += 1;
-        await LocalProfile.record('Daily', '$score/5 · $day', 100);
+        await LocalProfile.record('Daily', '$score/10 · $day', 100);
       }
+      marks.add(correct ? '🟩' : '🟥');
       index += 1;
       saved['index'] = index;
       saved['score'] = score;
+      saved['marks'] = marks;
       await LocalStore.write(LocalStore.dailyKey, saved);
       revealed = true;
       revealedAnswer = song.answer;
@@ -99,6 +106,12 @@ class _DailyPageState extends State<DailyPage> {
       'question': (!revealed && index < deck.length) ? {'clue': deck[index].clue, 'artist': deck[index].artist, 'category': deck[index].category} : null,
     };
     if (mounted) setState(() {});
+  }
+
+  Future<void> shareResult() async {
+    final grid = marks.join();
+    final text = 'Missing Beat ${data?['day']}\n$grid\n${data?['score']}/10';
+    try { await Share.share(text); } catch (_) { await Clipboard.setData(ClipboardData(text: text)); if (mounted) setState(() => message = 'Result copied'); }
   }
 
   void nextLocal() {
@@ -123,9 +136,9 @@ class _DailyPageState extends State<DailyPage> {
         const Text('Five songs. One challenge every day.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         if (!gameApiEnabled) const Text('Played on this iPhone. Resets at midnight UTC.'),
         if (data != null) ...[
-          Text('${data!['day']} • Score ${data!['score']}/5'),
+          Text('${data!['day']} • Score ${data!['score']}/10'),
           if (q != null) ...[
-            Text('Question ${(data!['index'] as int) + 1}/5'),
+            Text('Question ${(data!['index'] as int) + 1}/10'),
             Card(child: Padding(padding: const EdgeInsets.all(24), child: Column(children: [
               Text(q['clue'], style: const TextStyle(fontSize: 28)),
               Text(q['artist']),
@@ -134,9 +147,11 @@ class _DailyPageState extends State<DailyPage> {
             FilledButton(onPressed: busy ? null : () => load(submit: true), child: const Text('Submit')),
           ] else if (revealed) ...[
             Text(message),
-            FilledButton(onPressed: nextLocal, child: Text((data!['index'] as int) >= 5 ? 'See result' : 'Next')),
-          ] else if (done)
-            const Text('Challenge complete! Come back tomorrow.'),
+            FilledButton(onPressed: nextLocal, child: Text((data!['index'] as int) >= 10 ? 'See result' : 'Next')),
+          ] else if (done) ...[
+            const Text('That’s today’s ten. Come back tomorrow.'),
+            FilledButton(onPressed: shareResult, child: const Text('Share result')),
+          ],
         ],
         Text(revealed ? '' : message),
         if (busy) const LinearProgressIndicator(),

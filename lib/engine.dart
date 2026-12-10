@@ -1,5 +1,6 @@
 import 'dart:math';
-enum Mode { solo, duel, hangman }
+enum Mode { solo, duel, hangman, rush }
+enum Difficulty { easy, hard }
 class Song {
  final String clue, answer, artist, category;
  const Song(this.clue,this.answer,this.artist,this.category);
@@ -780,19 +781,23 @@ const songs = [
  Song("Wish You the ___","Best","Lewis Capaldi","Modern"),
 ];
 class Game {
- final Mode mode; final List<Song> deck; final bool hard;
+ final Mode mode; final List<Song> deck; final bool hard; final Difficulty difficulty; final Random _random;
  final scores=[0,0], clocks=[45,45]; final guessed=<String>{};
- int active=0,index=0,misses=0,streak=0,hints=3; bool ended=false;
+ int active=0,index=0,misses=0,streak=0,hints=1,hits=0,attempts=0; bool ended=false;
  String message='';
- Game(this.mode,{String category='All',this.hard=false,Random? random}):deck=songs.where((s)=>category=='All'||s.category==category).toList(){deck.shuffle(random); if(mode==Mode.solo)clocks[0]=60; if(hard){clocks[0]=30;clocks[1]=30;hints=1;}}
+ Game(this.mode,{String category='All',this.hard=false,this.difficulty=Difficulty.hard,Random? random}):_random=random??Random(),deck=songs.where((s)=>category=='All'||s.category==category).toList(){deck.shuffle(_random); if(mode==Mode.solo||mode==Mode.rush)clocks[0]=60; if(hard){clocks[0]=30;clocks[1]=30;}}
  Song get song=>deck[index];
+ int get multiplier=>1+(streak>3?3:streak);
  String get mask=>song.answer.toUpperCase().split('').map((c)=>guessed.contains(c)?c:'_').join(' ');
  void tick(){if(ended||mode==Mode.hangman)return; if(--clocks[active]<=0){clocks[active]=0;ended=true;}}
- void advance({bool correct=false}){if(ended)return; if(correct){scores[active]+=100;streak++;}else{streak=0;} index++; guessed.clear();misses=0;if(index>=deck.length){ended=true;return;}if(mode==Mode.duel&&correct)active=1-active;}
- bool submit(String value){if(ended)return false; if(value.trim().toLowerCase()==song.answer.toLowerCase()){message='Correct!';advance(correct:true);return true;}message='Try again';if(mode==Mode.hangman){misses++;if(misses>=6){message='Answer: ${song.answer}';advance();}}else{penalty(3);}return false;}
+ void advance({bool correct=false}){if(ended)return; if(correct){scores[active]+=100*multiplier;streak++;hits++;}else{streak=0;} attempts++; index++; guessed.clear();misses=0;hints=1;if(index>=deck.length){ended=true;return;}if(mode==Mode.duel&&correct)active=1-active;}
+ bool _matches(String value){final got=value.trim().toLowerCase(),want=song.answer.toLowerCase();if(got==want)return true;if(difficulty!=Difficulty.hard||want.length<4||(got.length-want.length).abs()>1)return false;return _distance(got,want)<=1;}
+ static int _distance(String a,String b){final row=List<int>.generate(b.length+1,(i)=>i);for(var i=0;i<a.length;i++){var last=i+1;for(var j=0;j<b.length;j++){final next=min(min(row[j+1]+1,last+1),row[j]+(a[i]==b[j]?0:1));row[j]=last;last=next;}row[b.length]=last;}return row[b.length];}
+ bool submit(String value){if(ended)return false; if(_matches(value)){message='Correct! +${100*multiplier}';advance(correct:true);return true;}message='Try again';streak=0;attempts++;if(mode==Mode.hangman){misses++;if(misses>=6){message='Answer: ${song.answer}';advance();}}else{penalty(3);}return false;}
  void penalty(int seconds){clocks[active]=max(0,clocks[active]-seconds);if(clocks[active]==0)ended=true;}
- void letter(String value){if(ended)return;final c=value.toUpperCase();if(!RegExp(r'^[A-Z]$').hasMatch(c)||!guessed.add(c))return;if(!song.answer.toUpperCase().contains(c)){misses++;if(mode!=Mode.hangman)penalty(2);if(mode==Mode.hangman&&misses>=6){message='Answer: ${song.answer}';advance();return;}}if(!ended&&!mask.contains('_')){message='Correct!';advance(correct:true);}}
- void hint(){if(ended||hints<=0||mode==Mode.duel)return;final remaining=song.answer.toUpperCase().split('').where((c)=>!guessed.contains(c));if(remaining.isEmpty)return;hints--;letter(remaining.first);}
- void pass(){if(ended)return;message='Answer: ${song.answer}';if(mode!=Mode.hangman)penalty(5);advance();}
+ void letter(String value){if(ended)return;final c=value.toUpperCase();if(!RegExp(r'^[A-Z]$').hasMatch(c)||!guessed.add(c))return;if(!song.answer.toUpperCase().contains(c)){misses++;streak=0;attempts++;if(mode!=Mode.hangman)penalty(2);if(mode==Mode.hangman&&misses>=6){message='Answer: ${song.answer}';advance();return;}}if(!ended&&!mask.contains('_')){message='Correct! +${100*multiplier}';advance(correct:true);}}
+ void hint(){if(ended||hints<=0||mode==Mode.duel)return;final remaining=song.answer.toUpperCase().split('').where((c)=>!guessed.contains(c));if(remaining.isEmpty)return;hints--;scores[active]=max(0,scores[active]-25);letter(remaining.first);}
+ void pass(){if(ended)return;message='Answer: ${song.answer}';streak=0;if(mode!=Mode.hangman)penalty(5);advance();}
+ List<String> choices(){final pool=deck.map((s)=>s.answer).where((a)=>a.toLowerCase()!=song.answer.toLowerCase()).toSet().toList()..shuffle(_random);final opts=<String>[song.answer,...pool.take(3)]..shuffle(_random);return opts;}
  String get result=>mode==Mode.duel?(clocks[0]==0?'Player 2 wins':clocks[1]==0?'Player 1 wins':scores[0]==scores[1]?'Draw':scores[0]>scores[1]?'Player 1 wins':'Player 2 wins'):'Challenge complete';
 }
