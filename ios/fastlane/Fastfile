@@ -17,17 +17,23 @@ platform :ios do
     team_id = ENV.fetch("APPLE_TEAM_ID")
     app_identifier = "uk.co.teexpress.missingbeat"
 
-    # produce can create the bundle id and the App Store Connect app from an Admin API key.
-    # Some fastlane versions still ask for an Apple ID login. The setup note tells Kapil how to create the record by hand if this step fails.
-    produce(
-      api_key: api_key,
-      app_identifier: app_identifier,
-      app_name: "Missing Beat",
-      sku: "missingbeat001",
-      language: "en-GB",
-      team_id: team_id,
-      skip_itc: false
-    )
+    # The App Store Connect API on this account can register a bundle id but refuses
+    # to CREATE an app record. If the record already exists, continue. If produce
+    # fails, the upload step reports that the app still needs to be created by hand.
+    begin
+      produce(
+        api_key: api_key,
+        app_identifier: app_identifier,
+        app_name: "Missing Beat",
+        sku: "missingbeat001",
+        language: "en-GB",
+        team_id: team_id,
+        skip_itc: false
+      )
+    rescue => error
+      UI.important("App record was not created from the API: #{error.message}")
+      UI.important("Create iOS app Missing Beat, bundle #{app_identifier}, SKU missingbeat001, language English (UK), then rerun.")
+    end
 
     get_certificates(
       api_key: api_key,
