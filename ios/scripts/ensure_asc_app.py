@@ -223,7 +223,38 @@ def ensure_internal_tester(app):
     print("The account holder can still open TestFlight; that role already sees internal builds.")
 
 
+def reset_distribution_certs():
+    """Delete distribution certificates left by earlier runners.
+
+    Those runners created the certificates and then exited, so the private
+    keys are gone. The first TestFlight run found none on the account, so
+    every distribution certificate here came from these attempts.
+    """
+    status, payload = call("GET", "/v1/certificates?limit=50")
+    if status != 200:
+        sys.exit(f"Could not list certificates: {status} {details(payload)}")
+    removed = 0
+    for cert in payload.get("data") or []:
+        attrs = cert.get("attributes") or {}
+        kind = attrs.get("certificateType") or ""
+        if kind not in ("DISTRIBUTION", "IOS_DISTRIBUTION"):
+            print(f"Keeping certificate {cert['id']} type={kind}")
+            continue
+        status, response = call("DELETE", "/v1/certificates/" + cert["id"])
+        if status in (200, 204):
+            removed += 1
+            print(f"Revoked unused distribution certificate {cert['id']} type={kind}")
+        elif status == 404:
+            print(f"Certificate {cert['id']} was already gone")
+        else:
+            sys.exit(f"Could not revoke certificate {cert['id']}: {status} {details(response)}")
+    print(f"Revoked {removed} distribution certificate(s)")
+
+
 def main():
+    if "--reset-distribution-certs" in sys.argv:
+        reset_distribution_certs()
+        return
     bundle_id = ensure_bundle()
     app = ensure_app(bundle_id)
     if "--testers" in sys.argv:
