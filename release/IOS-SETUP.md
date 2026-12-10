@@ -1,6 +1,6 @@
 # Missing Beat on your iPhone
 
-The iOS project is already in this repo. Version **1.0.0**, build **11** (`pubspec.yaml` is `1.0.0+11`). The app plays offline: 773 songs, a daily challenge, and a profile saved on the phone. Ranked matches and online rooms stay on “coming soon” until a build is made with a server address.
+The iOS project is already in this repo. Version **1.0.0**, build **12** (`pubspec.yaml` is `1.0.0+12`). The app plays offline: 773 songs, a daily challenge, and a profile saved on the phone. Ranked matches and online rooms stay on “coming soon” until a build is made with a server address.
 
 You do not need a Mac. After Apple accepts your Developer Program enrolment, do the steps below on a Windows PC or on the iPhone’s browser. Then GitHub Actions builds the app and sends it to TestFlight.
 
@@ -40,7 +40,7 @@ If the log says it needs an Apple ID login, create the record yourself (no Mac):
 
 GitHub → **Actions** → **iOS TestFlight** → **Run workflow**. It also runs when you push a tag such as `v1.0.0`.
 
-The macOS runner signs with an Apple Distribution certificate and an App Store profile created through the API key (`get_certificates` and `get_provisioning_profile`), then uploads the IPA. The first run can take a while. Each later upload needs a higher build number: change `1.0.0+11` in `pubspec.yaml` to `1.0.0+12`, commit, and run the workflow again.
+The macOS runner signs with an Apple Distribution certificate and an App Store profile created through the API key (`get_certificates` and `get_provisioning_profile`), then uploads the IPA. The first run can take a while. Each later upload needs a higher build number: change `1.0.0+12` in `pubspec.yaml` to `1.0.0+13`, commit, and run the workflow again.
 
 Apple allows only a few distribution certificates. If a later run says the certificate limit is reached, revoke an unused “Apple Distribution” certificate under Certificates, Identifiers & Profiles and run the workflow again. The private key from an old runner is not reusable.
 

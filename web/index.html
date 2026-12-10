@@ -52,6 +52,8 @@
   button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #e6baff; outline-offset: 2px; }
   section { background: #21163d; border: 1px solid #64498b; border-radius: 20px; padding: 20px; margin: 16px 0; text-align: center; max-width: 100%; }
   nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .toggles { display: flex; gap: 6px; flex: 0 0 auto; }
+  .toggles button { width: auto; min-height: 44px; padding: 8px 10px; }
   nav b, nav small { min-width: 0; overflow-wrap: anywhere; }
   #keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   #keys button { padding: 10px 0; min-width: 0; min-height: 48px; }
@@ -81,7 +83,10 @@
 <main>
   <nav>
     <small>THE MUSIC BATTLE</small>
-    <button id="sound" type="button" aria-label="Toggle sound">Sound on</button>
+    <span class="toggles">
+      <button id="sfx" type="button" aria-label="Toggle sound effects">SFX on</button>
+      <button id="music" type="button" aria-label="Toggle music">Music on</button>
+    </span>
   </nav>
   <div id="hero">
     <h1>MISSING BEAT ♫</h1>
@@ -90,6 +95,7 @@
   <div id="menu">
     <h2>Know your music?</h2>
     <p>Find the missing word. Beat the clock.</p>
+    <p id="audioNote" class="muted">iPhone silent switch mutes web audio.</p>
     <p id="net" class="muted">Offline on this phone. No server needed.</p>
     <label>Category
       <select id="category">

@@ -23,6 +23,103 @@ function unlockAudio() {
   } catch { /* this phone has no Web Audio */ }
 }
 
+let musicOn = true;
+let musicTimer = null;
+let musicAt = 0;
+let musicStep = 0;
+let musicGain = null;
+function loadAudioPrefs() {
+  try {
+    muted = localStorage.getItem('mb-sfx') === '0';
+    musicOn = localStorage.getItem('mb-music') !== '0';
+  } catch { /* keep defaults: effects on, music on */ }
+}
+function saveAudioPrefs() {
+  try {
+    localStorage.setItem('mb-sfx', muted ? '0' : '1');
+    localStorage.setItem('mb-music', musicOn ? '1' : '0');
+  } catch { /* private mode */ }
+}
+function paintAudioButtons() {
+  if ($('sfx')) $('sfx').textContent = muted ? 'SFX off' : 'SFX on';
+  if ($('music')) $('music').textContent = musicOn ? 'Music on' : 'Music off';
+}
+function musicTempo() { return mode === 'rush' && playing ? 126 : 100; }
+function stopMusic() {
+  clearInterval(musicTimer);
+  musicTimer = null;
+  if (musicGain && ctx) {
+    const now = ctx.currentTime;
+    musicGain.gain.cancelScheduledValues(now);
+    musicGain.gain.setValueAtTime(0, now);
+  }
+}
+function duckMusic() {
+  if (!musicGain || !ctx || !musicOn) return;
+  const now = ctx.currentTime;
+  musicGain.gain.cancelScheduledValues(now);
+  musicGain.gain.setValueAtTime(0.045, now);
+  musicGain.gain.linearRampToValueAtTime(0.12, now + 0.35);
+}
+function blip(time, freq, length, amp, shape) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = shape;
+  osc.frequency.setValueAtTime(freq, time);
+  gain.gain.setValueAtTime(amp, time);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+  osc.connect(gain).connect(musicGain);
+  osc.start(time);
+  osc.stop(time + length + 0.02);
+}
+function hat(time, amp) {
+  const length = 0.04;
+  const frames = Math.floor(ctx.sampleRate * length);
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-18 * i / frames);
+  const src = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  src.buffer = buffer;
+  gain.gain.value = amp;
+  src.connect(gain).connect(musicGain);
+  src.start(time);
+}
+function ensureMusic() {
+  unlockAudio();
+  if (!ctx || !musicOn || document.hidden) return;
+  if (!musicGain) {
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0.12;
+    musicGain.connect(ctx.destination);
+  } else {
+    musicGain.gain.setTargetAtTime(0.12, ctx.currentTime, 0.05);
+  }
+  if (musicTimer) return;
+  musicAt = ctx.currentTime + 0.06;
+  musicStep = 0;
+  musicTimer = setInterval(scheduleMusic, 200);
+  scheduleMusic();
+}
+function scheduleMusic() {
+  if (!ctx || !musicOn || document.hidden || !musicGain) return;
+  const beat = 60 / musicTempo();
+  const stepTime = beat / 2;
+  const chords = [[130.81, 164.81, 196], [98, 123.47, 146.83], [110, 130.81, 164.81], [87.31, 110, 130.81]];
+  while (musicAt < ctx.currentTime + 0.55) {
+    const step = musicStep % 32;
+    const chord = chords[Math.floor(step / 8) % chords.length];
+    if (step % 8 === 0 || step % 8 === 4) blip(musicAt, step % 8 === 0 ? 70 : 160, 0.12, step % 8 === 0 ? 0.22 : 0.08, 'sine');
+    if (step % 8 === 4) hat(musicAt, 0.12);
+    if (step % 2 === 0) hat(musicAt, 0.05);
+    if (step % 4 === 0) {
+      chord.forEach(freq => blip(musicAt, freq, 0.28, 0.045, 'triangle'));
+      blip(musicAt, chord[0] / 2, 0.22, 0.16, 'sine');
+    }
+    musicAt += stepTime;
+    musicStep++;
+  }
+}
 function buzz(pattern) { if (muted) return; try { navigator.vibrate?.(pattern); } catch { /* some browsers block vibration */ } }
 function burst() {
   const layer = $('burst');
@@ -41,6 +138,7 @@ function tone(kind) {
   const ok = kind === true || kind === 'ok' || kind === 'streak';
   if (muted) return;
   unlockAudio();
+  duckMusic();
   if (!ctx) return;
   const notes = kind === 'streak' ? [523, 659, 784] : [ok ? 660 : 180];
   try {
@@ -515,10 +613,19 @@ $('hint').onclick = () => {
 };
 $('home').onclick = menu;
 $('again').onclick = menu;
-$('sound').onclick = () => {
+$('sfx').onclick = () => {
   unlockAudio();
   muted = !muted;
-  $('sound').textContent = muted ? 'Sound off' : 'Sound on';
+  saveAudioPrefs();
+  paintAudioButtons();
+};
+$('music').onclick = () => {
+  unlockAudio();
+  musicOn = !musicOn;
+  saveAudioPrefs();
+  paintAudioButtons();
+  if (musicOn) ensureMusic();
+  else stopMusic();
 };
 document.querySelectorAll('[data-mode]').forEach(button => { button.onclick = () => start(button.dataset.mode); });
 $('dailyOpen').onclick = () => { openDaily(); };
@@ -553,8 +660,29 @@ $('clearProfile').onclick = () => {
   $('nameError').textContent = 'Cleared from this phone.';
 };
 for (const input of document.querySelectorAll('input')) keepInputVisible(input);
-addEventListener('pointerdown', unlockAudio);
-addEventListener('touchstart', unlockAudio, { passive: true });
+loadAudioPrefs();
+paintAudioButtons();
+addEventListener('pointerdown', event => {
+  unlockAudio();
+  const toggle = event.target && event.target.closest && event.target.closest('#music, #sfx');
+  if (!toggle && musicOn) ensureMusic();
+});
+addEventListener('touchstart', event => {
+  unlockAudio();
+  const toggle = event.target && event.target.closest && event.target.closest('#music, #sfx');
+  if (!toggle && musicOn) ensureMusic();
+}, { passive: true });
+function resumeMusic() {
+  if (!ctx || !audioUnlocked || !musicOn || document.hidden) return;
+  ctx.resume().then(() => ensureMusic()).catch(() => {});
+}
+addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend();
+  else resumeMusic();
+});
+addEventListener('pagehide', () => { if (ctx) ctx.suspend(); });
+addEventListener('pageshow', resumeMusic);
 renderWho();
 probeApi();
 
