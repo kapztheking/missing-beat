@@ -20,6 +20,7 @@ flutter:
   assets:
     - assets/music/groove.wav
     - assets/music/rush.wav
+    - assets/brand/wordmark.png
 flutter_launcher_icons:
   android: true
   ios: true

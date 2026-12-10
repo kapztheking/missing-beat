@@ -1,4 +1,4 @@
-const CACHE = 'missing-beat-web-v5';
+const CACHE = 'missing-beat-web-v6';
 const FILES = [
   'index.html',
   'game.js',
@@ -7,7 +7,8 @@ const FILES = [
   'manifest.webmanifest',
   'apple-touch-icon.png',
   'icon-192.png',
-  'icon-512.png'
+  'icon-512.png',
+  'wordmark.png'
 ];
 
 self.addEventListener('install', event => {
