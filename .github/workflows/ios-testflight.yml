@@ -31,7 +31,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - name: Prepare the iOS project and Swift packages
-        run: flutter build ios --config-only --release
+        run: flutter build ios --config-only --release --no-codesign
       - name: Prepare the App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
