@@ -48,7 +48,7 @@
   }
   button { cursor: pointer; }
   button:disabled { opacity: .3; }
-  button.primary { background: #8545d9; border: 0; font-weight: bold; }
+  button.primary { background: #c026d3; border: 0; font-weight: 800; font-size: 18px; min-height: 56px; }
   button.soon { background: transparent; }
   button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #e6baff; outline-offset: 2px; }
   section { background: #21163d; border: 1px solid #64498b; border-radius: 20px; padding: 20px; margin: 16px 0; text-align: center; max-width: 100%; }
@@ -98,6 +98,10 @@
     <p>Find the missing word. Beat the clock.</p>
     <p id="audioNote" class="muted">iPhone silent switch mutes web audio.</p>
     <p id="net" class="muted">Offline on this phone. No server needed.</p>
+    <button class="primary" type="button" data-mode="rush">Rush • 60 seconds</button>
+    <button type="button" data-mode="solo">Solo • 60 seconds</button>
+    <button type="button" data-mode="duel">Local battle • 2 players</button>
+    <button type="button" data-mode="hang">Hangman • 6 lives</button>
     <label>Category
       <select id="category">
         <option>All</option>
@@ -106,10 +110,6 @@
         <option>Modern</option>
       </select>
     </label>
-    <button class="primary" type="button" data-mode="solo">Solo • 60 seconds</button>
-    <button type="button" data-mode="duel">Local battle • 2 players</button>
-    <button type="button" data-mode="hang">Hangman • 6 lives</button>
-    <button type="button" data-mode="rush">Rush • 60 seconds</button>
     <label>Difficulty
       <select id="difficulty">
         <option value="hard">Hard · type the word</option>

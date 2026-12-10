@@ -19,6 +19,7 @@ import jwt
 BUNDLE = "uk.co.teexpress.missingbeat"
 APP_ID = "6845731621"
 APP_NAME = "Missing Beat"
+TEAM_GROUP = "9ce85793-3de1-4039-bd18-02762dc0fd6f"
 
 
 def pem_text():
@@ -160,6 +161,56 @@ def account_holder():
     sys.exit("No account holder user was returned by the API")
 
 
+def newest_valid_build(app_id):
+    status, payload = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10")
+    if status != 200:
+        sys.exit(f"Could not list builds: {status} {details(payload)}")
+    valid = []
+    for build in payload.get("data") or []:
+        attrs = build.get("attributes") or {}
+        if attrs.get("processingState") == "VALID":
+            valid.append(build)
+    if not valid:
+        return None
+
+    def version_number(build):
+        raw = (build.get("attributes") or {}).get("version") or "0"
+        try:
+            return int(raw)
+        except ValueError:
+            return 0
+
+    return max(valid, key=version_number)
+
+
+def add_build_to_team(app):
+    """The Team group does not receive new builds on its own."""
+    build = None
+    for _ in range(8):
+        build = newest_valid_build(app["id"])
+        if build is not None:
+            break
+        time.sleep(15)
+    if build is None:
+        sys.exit("No VALID build was available to add to the Team group")
+    attrs = build.get("attributes") or {}
+    print(f"Adding build {attrs.get('version')} ({build['id']}) state={attrs.get('processingState')} to Team {TEAM_GROUP}")
+    status, payload = call(
+        "POST",
+        f"/v1/betaGroups/{TEAM_GROUP}/relationships/builds",
+        {"data": [{"type": "builds", "id": build["id"]}]},
+    )
+    if status not in (200, 201, 204, 409):
+        sys.exit(f"Could not add build {build['id']} to Team: {status} {details(payload)}")
+    status, payload = call("GET", f"/v1/betaGroups/{TEAM_GROUP}/builds?limit=20")
+    if status != 200:
+        sys.exit(f"Could not list Team builds: {status} {details(payload)}")
+    found = [item for item in (payload.get("data") or []) if item.get("id") == build["id"]]
+    if not found:
+        sys.exit(f"Build {attrs.get('version')} ({build['id']}) is not listed on Team {TEAM_GROUP}")
+    print(f"Build {attrs.get('version')} is in Team and processingState={found[0].get('attributes', {}).get('processingState')}")
+
+
 def ensure_internal_tester(app):
     app_id = app["id"]
     holder = account_holder()
@@ -190,6 +241,7 @@ def ensure_internal_tester(app):
         if status not in (200, 201) or not payload.get("data"):
             print(f"Could not create an internal group: {status} {details(payload)}")
             print("The account holder can still open TestFlight; that role already sees internal builds.")
+            add_build_to_team(app)
             return
         group = payload["data"]
         print(f"Created internal group {group['attributes'].get('name')} ({group['id']})")
@@ -214,13 +266,14 @@ def ensure_internal_tester(app):
     )
     if status in (200, 201):
         print("Account holder is an internal tester")
-        return
-    text = details(payload).lower()
-    if status in (409, 422) or "already" in text or "exist" in text:
-        print(f"Account holder is already on TestFlight ({status})")
-        return
-    print(f"Could not add the account holder as a tester: {status} {details(payload)}")
-    print("The account holder can still open TestFlight; that role already sees internal builds.")
+    else:
+        text = details(payload).lower()
+        if status in (409, 422) or "already" in text or "exist" in text:
+            print(f"Account holder is already on TestFlight ({status})")
+        else:
+            print(f"Could not add the account holder as a tester: {status} {details(payload)}")
+            print("The account holder can still open TestFlight; that role already sees internal builds.")
+    add_build_to_team(app)
 
 
 def reset_distribution_certs():
