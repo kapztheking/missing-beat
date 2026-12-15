@@ -390,20 +390,36 @@ def pricing(info_unused=None):
         BLOCKERS.append(f"pricing: {details(payload)}")
         return
     note("Set the price to free in the UK base territory")
+    status, payload = call("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2")
+    if status == 200 and payload.get("data"):
+        note("Availability is already set")
+        return
     status, payload, territories = all_territories()
     if status != 200 or not territories:
         note(f"Could not list territories: {status} {details(payload)}")
         BLOCKERS.append("territories: could not list them")
         return
-    status, payload = call("POST", "/v1/appAvailabilities", {
+    included = []
+    links = []
+    for territory in territories:
+        local_id = "${" + territory + "}"
+        links.append({"type": "territoryAvailabilities", "id": local_id})
+        included.append({
+            "type": "territoryAvailabilities",
+            "id": local_id,
+            "attributes": {"available": True},
+            "relationships": {"territory": {"data": {"type": "territories", "id": territory}}},
+        })
+    status, payload = call("POST", "/v2/appAvailabilities", {
         "data": {
             "type": "appAvailabilities",
             "attributes": {"availableInNewTerritories": True},
             "relationships": {
                 "app": {"data": {"type": "apps", "id": APP_ID}},
-                "availableTerritories": {"data": [{"type": "territories", "id": territory} for territory in territories]},
+                "territoryAvailabilities": {"data": links},
             },
-        }
+        },
+        "included": included,
     })
     if status not in (200, 201):
         note(f"Could not set availability: {status} {details(payload)}")
@@ -431,11 +447,14 @@ def export_compliance(build):
             "attributes": {"usesNonExemptEncryption": False},
         }
     })
-    if status not in (200, 201):
-        note(f"Could not set export compliance: {status} {details(payload)}")
-        BLOCKERS.append(f"export compliance: {details(payload)}")
-    else:
+    text = details(payload)
+    if status in (200, 201):
         note("Set usesNonExemptEncryption to false on build 15")
+    elif "already set" in text.lower():
+        note("Export compliance was already set, so it was left unchanged")
+    else:
+        note(f"Could not set export compliance: {status} {text}")
+        BLOCKERS.append(f"export compliance: {text}")
 
 
 def attach_build(version, build):
@@ -574,7 +593,8 @@ def main():
     review_details(version)
     upload_screenshots(localization)
     note("BLOCKERS " + ("; ".join(BLOCKERS) if BLOCKERS else "none"))
-    if any(not item.startswith("review phone") and not item.startswith("pricing") and not item.startswith("availability") for item in BLOCKERS):
+    serious = [item for item in BLOCKERS if not item.startswith("review phone")]
+    if serious:
         sys.exit(1)
 
 
