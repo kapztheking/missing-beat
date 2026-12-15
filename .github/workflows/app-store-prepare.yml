@@ -1,0 +1,21 @@
+name: Prepare App Store listing
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/app-store-review-fa8b
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill the 1.0 listing without submitting
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/asc-venv
+          /tmp/asc-venv/bin/pip install --quiet "pyjwt[crypto]"
+          /tmp/asc-venv/bin/python ios/scripts/prepare_review.py

@@ -8,7 +8,9 @@ const FILES = [
   'apple-touch-icon.png',
   'icon-192.png',
   'icon-512.png',
-  'wordmark.png'
+  'wordmark.png',
+  'privacy.html',
+  'support.html'
 ];
 
 self.addEventListener('install', event => {

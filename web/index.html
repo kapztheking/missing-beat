@@ -49,6 +49,8 @@
   button { cursor: pointer; }
   button:disabled { opacity: .3; }
   button.primary { background: #c026d3; border: 0; font-weight: 800; font-size: 18px; min-height: 56px; }
+  a, a:visited { color: #e6baff; }
+  footer { margin-top: 18px; font-size: 13px; text-align: center; }
   button.soon { background: transparent; }
   button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #e6baff; outline-offset: 2px; }
   section { background: #21163d; border: 1px solid #64498b; border-radius: 20px; padding: 20px; margin: 16px 0; text-align: center; max-width: 100%; }
@@ -142,6 +144,7 @@
     <button type="button" class="soon" data-soon="ranked">Ranked match · coming soon</button>
     <button type="button" class="soon" data-soon="room">Online room · coming soon</button>
     <p id="soonNote" hidden></p>
+    <footer><a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></footer>
   </div>
   <div id="game" hidden>
     <nav><b id="stats"></b><button id="home" type="button">Menu</button></nav>
