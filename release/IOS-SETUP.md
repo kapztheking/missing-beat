@@ -1,6 +1,6 @@
 # Missing Beat on your iPhone
 
-The iOS project is already in this repo. Version **1.0.0**, build **12** (`pubspec.yaml` is `1.0.0+12`). The app plays offline: 773 songs, a daily challenge, and a profile saved on the phone. Ranked matches and online rooms stay on “coming soon” until a build is made with a server address.
+The iOS project is already in this repo. Version **1.0.0**, build **12** (`pubspec.yaml` is `1.0.0+12`). The app plays offline: 1416 songs, a daily challenge, and a profile saved on the phone. Ranked matches and online rooms stay on “coming soon” until a build is made with a server address.
 
 You do not need a Mac. After Apple accepts your Developer Program enrolment, do the steps below on a Windows PC or on the iPhone’s browser. Then GitHub Actions builds the app and sends it to TestFlight.
 
