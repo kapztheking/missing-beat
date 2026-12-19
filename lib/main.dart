@@ -30,6 +30,11 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {Game? game;T
 }
 
 class LetterKeys extends StatelessWidget {
+  static const rows = [
+    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+    ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+  ];
   final bool Function(String letter) guessed;
   final void Function(String letter) onLetter;
   const LetterKeys({super.key, required this.guessed, required this.onLetter});
@@ -37,38 +42,45 @@ class LetterKeys extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       const gap = 4.0;
-      final columns = constraints.maxWidth >= 280 ? 6 : 5;
+      const columns = 10;
       final keyWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
-      final rows = (26 + columns - 1) ~/ columns;
-      final budget = MediaQuery.sizeOf(context).height <= 640 ? 250.0 : 340.0;
-      var keyHeight = keyWidth.clamp(44.0, 56.0);
-      final natural = rows * keyHeight + gap * (rows - 1);
-      if (natural > budget) keyHeight = ((budget - gap * (rows - 1)) / rows).clamp(44.0, 56.0);
-      final letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: letters.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          mainAxisSpacing: gap,
-          crossAxisSpacing: gap,
-          mainAxisExtent: keyHeight,
-        ),
-        itemBuilder: (context, index) {
-          final letter = letters[index];
-          return OutlinedButton(
+      final compact = MediaQuery.sizeOf(context).height <= 640;
+      final keyHeight = compact ? 46.0 : 52.0;
+      final fontSize = keyWidth < 30 ? 16.0 : (keyHeight >= 50 ? 20.0 : 18.0);
+      Widget key(String letter) {
+        return SizedBox(
+          width: keyWidth,
+          height: keyHeight,
+          child: OutlinedButton(
             key: ValueKey('letter-$letter'),
             style: OutlinedButton.styleFrom(
               padding: EdgeInsets.zero,
               minimumSize: Size(keyWidth, keyHeight),
+              maximumSize: Size(keyWidth, keyHeight),
+              fixedSize: Size(keyWidth, keyHeight),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              textStyle: TextStyle(fontSize: keyHeight >= 50 ? 20 : 18, fontWeight: FontWeight.w700),
+              textStyle: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700),
             ),
             onPressed: guessed(letter) ? null : () => onLetter(letter),
-            child: Text(letter),
-          );
-        },
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(letter)),
+          ),
+        );
+      }
+      return Column(
+        children: [
+          for (var r = 0; r < rows.length; r++) ...[
+            if (r > 0) const SizedBox(height: gap),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < rows[r].length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  key(rows[r][i]),
+                ],
+              ],
+            ),
+          ],
+        ],
       );
     });
   }

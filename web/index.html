@@ -59,25 +59,32 @@
   .toggles button { width: auto; min-height: 44px; padding: 8px 10px; }
   nav b, nav small { min-width: 0; overflow-wrap: anywhere; }
   #keys {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 4px;
     width: calc(100% + 16px);
     margin-inline: -8px;
   }
+  #keys .key-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
   #keys button {
-    min-width: 44px;
+    flex: 0 0 calc((100% - 36px) / 10);
+    width: calc((100% - 36px) / 10);
+    min-width: 0;
     min-height: 52px;
     height: 52px;
     padding: 0;
-    font-size: 20px;
+    font-size: clamp(15px, 4.6vw, 20px);
     font-weight: 700;
     line-height: 1;
   }
   body[data-screen="game"] section { padding: 12px; margin: 8px 0; }
   body[data-screen="game"] h2 { font-size: 22px; margin: 4px 0; }
   @media (max-height: 640px) {
-    #keys button { min-height: 46px; height: 46px; font-size: 18px; }
+    #keys button { min-height: 46px; height: 46px; font-size: clamp(15px, 4.6vw, 18px); }
     body[data-screen="game"] section { padding: 8px 10px; margin: 4px 0; }
     body[data-screen="game"] form { margin: 6px 0; }
   }
