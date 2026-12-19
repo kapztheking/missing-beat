@@ -6,7 +6,7 @@ import 'package:missing_beat/main.dart';
 Future<void> pumpPastSplash(WidgetTester tester) async {
   await tester.pumpWidget(const MissingBeat());
   expect(find.text('Know your music?'), findsNothing);
-  await tester.pump(const Duration(milliseconds: 1000));
+  await tester.pump(const Duration(milliseconds: 3000));
   await tester.pump(const Duration(milliseconds: 280));
 }
 
@@ -24,11 +24,11 @@ Song songOnScreen() {
 }
 
 void main() {
-  testWidgets('splash shows the logo for one second, then home', (tester) async {
+  testWidgets('splash shows the logo for three seconds, then home', (tester) async {
     await tester.pumpWidget(const MissingBeat());
     expect(find.byType(Image), findsWidgets);
     expect(find.text('Know your music?'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 999));
+    await tester.pump(const Duration(milliseconds: 2999));
     expect(find.text('Know your music?'), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump(const Duration(milliseconds: 280));
@@ -38,7 +38,7 @@ void main() {
   testWidgets('splash timer is cancelled when the widget is disposed', (tester) async {
     await tester.pumpWidget(const MissingBeat());
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 3000));
   });
 
   testWidgets('home offers offline play', (tester) async {

@@ -37,7 +37,7 @@ class _LaunchSplashState extends State<LaunchSplash> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1000), () {
+    _timer = Timer(const Duration(milliseconds: 3000), () {
       if (mounted) setState(() => _ready = true);
     });
   }
