@@ -6,7 +6,7 @@ import 'package:missing_beat/main.dart';
 Future<void> pumpPastSplash(WidgetTester tester) async {
   await tester.pumpWidget(const MissingBeat());
   expect(find.text('Know your music?'), findsNothing);
-  await tester.pump(const Duration(milliseconds: 1000));
+  await tester.pump(const Duration(milliseconds: 3000));
   await tester.pump(const Duration(milliseconds: 280));
 }
 
@@ -24,21 +24,38 @@ Song songOnScreen() {
 }
 
 void main() {
-  testWidgets('splash shows the logo for one second, then home', (tester) async {
+  testWidgets('splash shows the logo for three seconds, then home', (tester) async {
     await tester.pumpWidget(const MissingBeat());
     expect(find.byType(Image), findsWidgets);
+    expect(find.text('How well do you know song titles?'), findsOneWidget);
     expect(find.text('Know your music?'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 999));
+    await tester.pump(const Duration(milliseconds: 2999));
+    expect(find.text('How well do you know song titles?'), findsOneWidget);
     expect(find.text('Know your music?'), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump(const Duration(milliseconds: 280));
     expect(find.text('Know your music?'), findsOneWidget);
   });
 
+  testWidgets('splash tagline stays centered under the logo on iPhone sizes', (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final size in const [Size(320, 568), Size(390, 844), Size(430, 932)]) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(const MissingBeat());
+      final logo = tester.getRect(find.byType(Image).first);
+      final tagline = tester.getRect(find.text('How well do you know song titles?'));
+      expect(tagline.top, greaterThan(logo.bottom));
+      expect(tagline.left, greaterThanOrEqualTo(16));
+      expect(tagline.right, lessThanOrEqualTo(size.width - 16));
+      expect((tagline.center.dx - size.width / 2).abs(), lessThan(1));
+      expect(tagline.bottom, lessThan(size.height));
+    }
+  });
+
   testWidgets('splash timer is cancelled when the widget is disposed', (tester) async {
     await tester.pumpWidget(const MissingBeat());
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 3000));
   });
 
   testWidgets('home offers offline play', (tester) async {

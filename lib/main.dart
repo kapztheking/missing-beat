@@ -37,7 +37,7 @@ class _LaunchSplashState extends State<LaunchSplash> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1000), () {
+    _timer = Timer(const Duration(milliseconds: 3000), () {
       if (mounted) setState(() => _ready = true);
     });
   }
@@ -54,14 +54,38 @@ class _LaunchSplashState extends State<LaunchSplash> {
       duration: const Duration(milliseconds: 280),
       child: _ready
           ? const Arena(key: ValueKey('home'))
-          : const Scaffold(
-              key: ValueKey('splash'),
-              backgroundColor: Color(0xff100b25),
-              body: Center(
-                child: Image(
-                  image: AssetImage('assets/brand/wordmark.png'),
-                  width: 280,
-                  fit: BoxFit.contain,
+          : Scaffold(
+              key: const ValueKey('splash'),
+              backgroundColor: const Color(0xff100b25),
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: const Image(
+                            image: AssetImage('assets/brand/wordmark.png'),
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          'How well do you know song titles?',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xffe6baff),
+                            height: 1.35,
+                            letterSpacing: 0.15,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
