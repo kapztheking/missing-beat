@@ -277,13 +277,19 @@ function draw() {
   $('artist').textContent = `${question.artist} • ${question.category}`;
   $('clue').textContent = question.clue;
   $('mask').textContent = [...question.answer.toUpperCase()].map(letter => letters.has(letter) ? letter : '_').join(' ');
-  $('keys').replaceChildren(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = letter;
-    button.disabled = letters.has(letter);
-    button.onclick = () => guess(letter, true);
-    return button;
+  const qwerty = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+  $('keys').replaceChildren(...qwerty.map(row => {
+    const line = document.createElement('div');
+    line.className = 'key-row';
+    line.append(...[...row].map(letter => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = letter;
+      button.disabled = letters.has(letter);
+      button.onclick = () => guess(letter, true);
+      return button;
+    }));
+    return line;
   }));
   $('hint').disabled = !hints || mode === 'duel';
   $('hint').textContent = `Hint (${hints})`;

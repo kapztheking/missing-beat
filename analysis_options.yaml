@@ -15,6 +15,10 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+  errors:
+    # Flutter 3.50 reports material.dart as deprecated in favor of material_ui,
+    # which is not part of this app's current SDK/package setup.
+    deprecated_member_use: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the

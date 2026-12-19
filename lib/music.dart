@@ -74,8 +74,11 @@ class GameMusic {
   Future<void> toggleMusic({bool rush = false}) async {
     musicOn = !musicOn;
     await _save();
-    if (musicOn) await play(rush: rush);
-    else await pause();
+    if (musicOn) {
+      await play(rush: rush);
+    } else {
+      await pause();
+    }
   }
 
   Future<void> toggleSfx() async {
