@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:missing_beat/artist_photos.dart';
 import 'package:missing_beat/engine.dart';
 import 'package:missing_beat/main.dart';
 
@@ -10,7 +11,8 @@ Future<void> pumpPastSplash(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 280));
 }
 
-Future<void> startMode(WidgetTester tester, String modeLabel, {String category = allSongsCategory}) async {
+Future<void> startMode(WidgetTester tester, String modeLabel,
+    {String category = allSongsCategory}) async {
   await tester.scrollUntilVisible(find.text(modeLabel), 120);
   await tester.tap(find.text(modeLabel));
   await tester.pump();
@@ -20,11 +22,35 @@ Future<void> startMode(WidgetTester tester, String modeLabel, {String category =
 }
 
 Song songOnScreen() {
-  return songs.firstWhere((song) => find.text(song.clue).evaluate().isNotEmpty && find.text(song.artist).evaluate().isNotEmpty);
+  final candidates = songs
+      .where((song) =>
+          find.text(song.clue).evaluate().isNotEmpty &&
+          find.text(song.artist).evaluate().isNotEmpty)
+      .toList();
+  if (candidates.length == 1) return candidates.single;
+  final masked = candidates.where((song) {
+    final blank = List.filled(song.answer.length, '_').join(' ');
+    return find.text(blank).evaluate().isNotEmpty ||
+        find.text(song.answer).evaluate().isNotEmpty;
+  }).toList();
+  if (masked.length == 1) return masked.single;
+  final withCategory = (masked.isEmpty ? candidates : masked)
+      .where((song) => find.text(song.category).evaluate().isNotEmpty)
+      .toList();
+  return withCategory.first;
 }
 
 void main() {
-  testWidgets('splash shows the logo for three seconds, then home', (tester) async {
+  setUp(() {
+    ArtistPhotos.resetForTests();
+  });
+
+  tearDown(() {
+    ArtistPhotos.resetForTests();
+  });
+
+  testWidgets('splash shows the logo for three seconds, then home',
+      (tester) async {
     await tester.pumpWidget(const MissingBeat());
     expect(find.byType(Image), findsWidgets);
     expect(find.text('How well do you know song titles?'), findsOneWidget);
@@ -37,13 +63,15 @@ void main() {
     expect(find.text('Know your music?'), findsOneWidget);
   });
 
-  testWidgets('splash tagline stays centered under the logo on iPhone sizes', (tester) async {
+  testWidgets('splash tagline stays centered under the logo on iPhone sizes',
+      (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     for (final size in const [Size(320, 568), Size(390, 844), Size(430, 932)]) {
       await tester.binding.setSurfaceSize(size);
       await tester.pumpWidget(const MissingBeat());
       final logo = tester.getRect(find.byType(Image).first);
-      final tagline = tester.getRect(find.text('How well do you know song titles?'));
+      final tagline =
+          tester.getRect(find.text('How well do you know song titles?'));
       expect(tagline.top, greaterThan(logo.bottom));
       expect(tagline.left, greaterThanOrEqualTo(16));
       expect(tagline.right, lessThanOrEqualTo(size.width - 16));
@@ -52,7 +80,8 @@ void main() {
     }
   });
 
-  testWidgets('splash timer is cancelled when the widget is disposed', (tester) async {
+  testWidgets('splash timer is cancelled when the widget is disposed',
+      (tester) async {
     await tester.pumpWidget(const MissingBeat());
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 3000));
@@ -66,22 +95,34 @@ void main() {
     expect(find.text('Rush · 60 seconds'), findsOneWidget);
     expect(find.text('Solo challenge'), findsOneWidget);
     expect(find.text('Online battle · coming soon'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Rush · 60 seconds')).dy, lessThan(tester.getTopLeft(find.text('Solo challenge')).dy));
-    expect(tester.getTopLeft(find.text('Solo challenge')).dy, lessThan(tester.getTopLeft(find.text('Daily challenge')).dy));
-    expect(tester.getTopLeft(find.text('Daily challenge')).dy, lessThan(tester.getTopLeft(find.text('Online battle · coming soon')).dy));
+    expect(tester.getTopLeft(find.text('Rush · 60 seconds')).dy,
+        lessThan(tester.getTopLeft(find.text('Solo challenge')).dy));
+    expect(tester.getTopLeft(find.text('Solo challenge')).dy,
+        lessThan(tester.getTopLeft(find.text('Daily challenge')).dy));
+    expect(
+        tester.getTopLeft(find.text('Daily challenge')).dy,
+        lessThan(
+            tester.getTopLeft(find.text('Online battle · coming soon')).dy));
   });
 
-  testWidgets('tapping a mode opens the category picker before play', (tester) async {
+  testWidgets('tapping a mode opens the category picker before play',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     await tester.tap(find.text('Rush · 60 seconds'));
     await tester.pump();
     expect(find.text('Choose a category'), findsOneWidget);
-    expect(find.text('All Songs · ${songCountFor(allSongsCategory)} songs'), findsOneWidget);
-    expect(find.text('Classics · ${songCountFor('Classics')} songs'), findsOneWidget);
-    expect(find.text('90s & 00s · ${songCountFor('90s & 00s')} songs'), findsOneWidget);
-    expect(find.text('Modern · ${songCountFor('Modern')} songs'), findsOneWidget);
+    expect(find.text('All Songs · ${songCountFor(allSongsCategory)} songs'),
+        findsOneWidget);
+    expect(find.text('Classics · ${songCountFor('Classics')} songs'),
+        findsOneWidget);
+    expect(find.text('90s & 00s · ${songCountFor('90s & 00s')} songs'),
+        findsOneWidget);
+    expect(
+        find.text('Modern · ${songCountFor('Modern')} songs'), findsOneWidget);
+    expect(find.text('TikTok Songs · ${songCountFor('TikTok Songs')} songs'),
+        findsOneWidget);
     expect(find.byKey(const ValueKey('letter-Q')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('category-Classics')));
     await tester.pump();
@@ -90,7 +131,8 @@ void main() {
     expect(songOnScreen().category, 'Classics');
   });
 
-  testWidgets('letter keys are large enough to tap on an iPhone SE', (tester) async {
+  testWidgets('letter keys are large enough to tap on an iPhone SE',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
@@ -100,8 +142,10 @@ void main() {
     final size = tester.getSize(key);
     expect(size.width, greaterThan(24));
     expect(size.height, greaterThanOrEqualTo(44));
-    expect(tester.getRect(find.byKey(const ValueKey('letter-Q'))).left, greaterThanOrEqualTo(0));
-    expect(tester.getRect(find.byKey(const ValueKey('letter-P'))).right, lessThanOrEqualTo(320));
+    expect(tester.getRect(find.byKey(const ValueKey('letter-Q'))).left,
+        greaterThanOrEqualTo(0));
+    expect(tester.getRect(find.byKey(const ValueKey('letter-P'))).right,
+        lessThanOrEqualTo(320));
   });
 
   Future<void> expectQwertyRows(WidgetTester tester, Size surface) async {
@@ -119,8 +163,10 @@ void main() {
       expect(find.byKey(ValueKey('letter-$letter')), findsOneWidget);
     }
 
-    Offset pos(String letter) => tester.getTopLeft(find.byKey(ValueKey('letter-$letter')));
-    Size keySize(String letter) => tester.getSize(find.byKey(ValueKey('letter-$letter')));
+    Offset pos(String letter) =>
+        tester.getTopLeft(find.byKey(ValueKey('letter-$letter')));
+    Size keySize(String letter) =>
+        tester.getSize(find.byKey(ValueKey('letter-$letter')));
     final expectedSize = keySize('Q');
     for (var r = 0; r < rows.length; r++) {
       final row = rows[r];
@@ -130,19 +176,25 @@ void main() {
         expect(keySize(row[i]), expectedSize);
         if (i > 0) expect(pos(row[i]).dx, greaterThan(pos(row[i - 1]).dx));
       }
-      if (r > 0) expect(pos(row.first).dy, greaterThan(pos(rows[r - 1].first).dy));
+      if (r > 0) {
+        expect(pos(row.first).dy, greaterThan(pos(rows[r - 1].first).dy));
+      }
     }
     expect(pos('A').dx, greaterThan(pos('Q').dx));
     expect(pos('Z').dx, greaterThan(pos('A').dx));
-    expect(tester.getRect(find.byKey(const ValueKey('letter-Q'))).left, greaterThanOrEqualTo(0));
-    expect(tester.getRect(find.byKey(const ValueKey('letter-P'))).right, lessThanOrEqualTo(surface.width));
+    expect(tester.getRect(find.byKey(const ValueKey('letter-Q'))).left,
+        greaterThanOrEqualTo(0));
+    expect(tester.getRect(find.byKey(const ValueKey('letter-P'))).right,
+        lessThanOrEqualTo(surface.width));
   }
 
-  testWidgets('letter keys render in QWERTY rows on a standard iPhone', (tester) async {
+  testWidgets('letter keys render in QWERTY rows on a standard iPhone',
+      (tester) async {
     await expectQwertyRows(tester, const Size(390, 844));
   });
 
-  testWidgets('letter keys render in QWERTY rows on a compact iPhone', (tester) async {
+  testWidgets('letter keys render in QWERTY rows on a compact iPhone',
+      (tester) async {
     await expectQwertyRows(tester, const Size(320, 568));
   });
 
@@ -153,12 +205,18 @@ void main() {
     await startMode(tester, 'Classic Hangman');
     await tester.tap(find.byKey(const ValueKey('letter-Q')));
     await tester.pump();
-    final button = tester.widget<OutlinedButton>(find.byKey(const ValueKey('letter-Q')));
+    final button =
+        tester.widget<OutlinedButton>(find.byKey(const ValueKey('letter-Q')));
     expect(button.onPressed, isNull);
-    expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('letter-W'))).onPressed, isNotNull);
+    expect(
+        tester
+            .widget<OutlinedButton>(find.byKey(const ValueKey('letter-W')))
+            .onPressed,
+        isNotNull);
   });
 
-  testWidgets('three correct answers raise the level without blocking play', (tester) async {
+  testWidgets('three correct answers raise the level without blocking play',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
@@ -182,7 +240,8 @@ void main() {
     expect(find.text('Level Up!'), findsNothing);
   });
 
-  testWidgets('game over shows the missed song title and artist', (tester) async {
+  testWidgets('game over shows the missed song title and artist',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
@@ -191,6 +250,48 @@ void main() {
     await tester.pump(const Duration(seconds: 60));
     expect(find.text('Challenge complete'), findsOneWidget);
     expect(find.text('Level 1'), findsOneWidget);
-    expect(find.text('The answer was: ${song.title} — ${song.artist}'), findsOneWidget);
+    expect(find.text('The answer was: ${song.title} — ${song.artist}'),
+        findsOneWidget);
+  });
+
+  testWidgets('TikTok Songs category starts a TikTok round', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startMode(tester, 'Solo challenge', category: 'TikTok Songs');
+    expect(find.text('TikTok Songs'), findsWidgets);
+    expect(songOnScreen().category, 'TikTok Songs');
+    expect(find.byKey(const ValueKey('artist-background')), findsOneWidget);
+  });
+
+  testWidgets('artist background falls back when lookup returns nothing',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    ArtistPhotos.resetForTests(resolver: (_) async => null);
+    await pumpPastSplash(tester);
+    await startMode(tester, 'Classic Hangman');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('artist-background')), findsOneWidget);
+    expect(find.byKey(const ValueKey('artist-fallback')), findsWidgets);
+    expect(find.byKey(const ValueKey('letter-Q')), findsOneWidget);
+    expect(songOnScreen().clue, isNotEmpty);
+  });
+
+  testWidgets(
+      'artist background renders a resolved portrait without blocking play',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    ArtistPhotos.resetForTests(
+        resolver: (_) async => 'https://example.invalid/artist.jpg');
+    await pumpPastSplash(tester);
+    await startMode(tester, 'Rush · 60 seconds');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byKey(const ValueKey('artist-background')), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);
+    expect(find.byKey(const ValueKey('letter-Q')), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
   });
 }
