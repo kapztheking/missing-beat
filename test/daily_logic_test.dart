@@ -4,7 +4,7 @@ import 'package:missing_beat/engine.dart';
 
 void main() {
   test('daily uses ten catalogue songs and is stable for a day', () {
-    expect(songs.length, 773);
+    expect(songs.length, 1416);
     final day = DateTime.utc(2026, 12, 9);
     final first = dailySongs(day);
     final second = dailySongs(day);

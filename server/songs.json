@@ -1194,63 +1194,9 @@
     "category": "Classics"
   },
   {
-    "clue": "Jumpin' Jack ___",
-    "answer": "Flash",
-    "artist": "The Rolling Stones",
-    "category": "Classics"
-  },
-  {
-    "clue": "Honky Tonk ___",
-    "answer": "Women",
-    "artist": "The Rolling Stones",
-    "category": "Classics"
-  },
-  {
-    "clue": "Brown ___",
-    "answer": "Sugar",
-    "artist": "The Rolling Stones",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ You",
-    "answer": "Miss",
-    "artist": "The Rolling Stones",
-    "category": "Classics"
-  },
-  {
-    "clue": "Under the ___",
-    "answer": "Boardwalk",
-    "artist": "The Drifters",
-    "category": "Classics"
-  },
-  {
     "clue": "___ By Me",
     "answer": "Stand",
     "artist": "Ben E. King",
-    "category": "Classics"
-  },
-  {
-    "clue": "Save the Last ___ for Me",
-    "answer": "Dance",
-    "artist": "The Drifters",
-    "category": "Classics"
-  },
-  {
-    "clue": "Up on the ___",
-    "answer": "Roof",
-    "artist": "The Drifters",
-    "category": "Classics"
-  },
-  {
-    "clue": "This ___ Moment",
-    "answer": "Magic",
-    "artist": "The Drifters",
-    "category": "Classics"
-  },
-  {
-    "clue": "On ___",
-    "answer": "Broadway",
-    "artist": "The Drifters",
     "category": "Classics"
   },
   {
@@ -1260,80 +1206,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Baby I ___ You",
-    "answer": "Love",
-    "artist": "The Ronettes",
-    "category": "Classics"
-  },
-  {
-    "clue": "Walking in the ___",
-    "answer": "Rain",
-    "artist": "The Ronettes",
-    "category": "Classics"
-  },
-  {
-    "clue": "Da ___ Ron Ron",
-    "answer": "Doo",
-    "artist": "The Crystals",
-    "category": "Classics"
-  },
-  {
-    "clue": "Then He ___ Me",
-    "answer": "Kissed",
-    "artist": "The Crystals",
-    "category": "Classics"
-  },
-  {
-    "clue": "Leader of the ___",
-    "answer": "Pack",
-    "artist": "The Shangri-Las",
-    "category": "Classics"
-  },
-  {
-    "clue": "Remember Walking in the ___",
-    "answer": "Sand",
-    "artist": "The Shangri-Las",
-    "category": "Classics"
-  },
-  {
-    "clue": "Will You Love Me ___",
-    "answer": "Tomorrow",
-    "artist": "The Shirelles",
-    "category": "Classics"
-  },
-  {
-    "clue": "My Boyfriend's ___",
-    "answer": "Back",
-    "artist": "The Angels",
-    "category": "Classics"
-  },
-  {
-    "clue": "Chapel of ___",
-    "answer": "Love",
-    "artist": "The Dixie Cups",
-    "category": "Classics"
-  },
-  {
-    "clue": "It's My ___",
-    "answer": "Party",
-    "artist": "Lesley Gore",
-    "category": "Classics"
-  },
-  {
-    "clue": "You Don't ___ Me",
-    "answer": "Own",
-    "artist": "Lesley Gore",
-    "category": "Classics"
-  },
-  {
     "clue": "Where Did Our Love ___",
     "answer": "Go",
-    "artist": "The Supremes",
-    "category": "Classics"
-  },
-  {
-    "clue": "Baby ___",
-    "answer": "Love",
     "artist": "The Supremes",
     "category": "Classics"
   },
@@ -1350,99 +1224,15 @@
     "category": "Classics"
   },
   {
-    "clue": "Come ___ About Me",
-    "answer": "See",
-    "artist": "The Supremes",
-    "category": "Classics"
-  },
-  {
-    "clue": "Ain't Too ___ to Beg",
-    "answer": "Proud",
-    "artist": "The Temptations",
-    "category": "Classics"
-  },
-  {
-    "clue": "Just My ___",
-    "answer": "Imagination",
-    "artist": "The Temptations",
-    "category": "Classics"
-  },
-  {
     "clue": "Papa Was a Rollin' ___",
     "answer": "Stone",
     "artist": "The Temptations",
     "category": "Classics"
   },
   {
-    "clue": "Get ___",
-    "answer": "Ready",
-    "artist": "The Temptations",
-    "category": "Classics"
-  },
-  {
-    "clue": "The Way You Do the ___ You Do",
-    "answer": "Things",
-    "artist": "The Temptations",
-    "category": "Classics"
-  },
-  {
-    "clue": "I Can't Help ___",
-    "answer": "Myself",
-    "artist": "Four Tops",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Out I'll Be There",
-    "answer": "Reach",
-    "artist": "Four Tops",
-    "category": "Classics"
-  },
-  {
-    "clue": "Baby I Need Your ___",
-    "answer": "Loving",
-    "artist": "Four Tops",
-    "category": "Classics"
-  },
-  {
-    "clue": "Standing in the ___ of Love",
-    "answer": "Shadows",
-    "artist": "Four Tops",
-    "category": "Classics"
-  },
-  {
-    "clue": "It's the Same Old ___",
-    "answer": "Song",
-    "artist": "Four Tops",
-    "category": "Classics"
-  },
-  {
     "clue": "Dancing in the ___",
     "answer": "Street",
     "artist": "Martha and the Vandellas",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Wave",
-    "answer": "Heat",
-    "artist": "Martha and the Vandellas",
-    "category": "Classics"
-  },
-  {
-    "clue": "Jimmy ___",
-    "answer": "Mack",
-    "artist": "Martha and the Vandellas",
-    "category": "Classics"
-  },
-  {
-    "clue": "Nowhere to ___",
-    "answer": "Run",
-    "artist": "Martha and the Vandellas",
-    "category": "Classics"
-  },
-  {
-    "clue": "Please Mr ___",
-    "answer": "Postman",
-    "artist": "The Marvelettes",
     "category": "Classics"
   },
   {
@@ -1464,38 +1254,14 @@
     "category": "Classics"
   },
   {
-    "clue": "Sexual ___",
-    "answer": "Healing",
-    "artist": "Marvin Gaye",
-    "category": "Classics"
-  },
-  {
     "clue": "Ain't No ___ High Enough",
     "answer": "Mountain",
     "artist": "Marvin Gaye and Tammi Terrell",
     "category": "Classics"
   },
   {
-    "clue": "It Takes ___",
-    "answer": "Two",
-    "artist": "Marvin Gaye and Kim Weston",
-    "category": "Classics"
-  },
-  {
-    "clue": "Mercy Mercy ___",
-    "answer": "Me",
-    "artist": "Marvin Gaye",
-    "category": "Classics"
-  },
-  {
     "clue": "I Want You ___",
     "answer": "Back",
-    "artist": "The Jackson 5",
-    "category": "Classics"
-  },
-  {
-    "clue": "The Love You ___",
-    "answer": "Save",
     "artist": "The Jackson 5",
     "category": "Classics"
   },
@@ -1506,68 +1272,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Never Can Say ___",
-    "answer": "Goodbye",
-    "artist": "The Jackson 5",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Machine",
-    "answer": "Dancing",
-    "artist": "The Jackson 5",
-    "category": "Classics"
-  },
-  {
-    "clue": "Rockin' ___",
-    "answer": "Robin",
-    "artist": "Michael Jackson",
-    "category": "Classics"
-  },
-  {
-    "clue": "Blame It on the ___",
-    "answer": "Boogie",
-    "artist": "The Jacksons",
-    "category": "Classics"
-  },
-  {
-    "clue": "Can You ___ It",
-    "answer": "Feel",
-    "artist": "The Jacksons",
-    "category": "Classics"
-  },
-  {
-    "clue": "Shake Your ___",
-    "answer": "Body",
-    "artist": "The Jacksons",
-    "category": "Classics"
-  },
-  {
-    "clue": "Sir ___",
-    "answer": "Duke",
-    "artist": "Stevie Wonder",
-    "category": "Classics"
-  },
-  {
-    "clue": "Isn't She ___",
-    "answer": "Lovely",
-    "artist": "Stevie Wonder",
-    "category": "Classics"
-  },
-  {
     "clue": "I Just ___ to Say I Love You",
     "answer": "Called",
-    "artist": "Stevie Wonder",
-    "category": "Classics"
-  },
-  {
-    "clue": "Signed Sealed ___ I'm Yours",
-    "answer": "Delivered",
-    "artist": "Stevie Wonder",
-    "category": "Classics"
-  },
-  {
-    "clue": "You Are the ___ of My Life",
-    "answer": "Sunshine",
     "artist": "Stevie Wonder",
     "category": "Classics"
   },
@@ -1584,50 +1290,8 @@
     "category": "Classics"
   },
   {
-    "clue": "I Say a Little ___",
-    "answer": "Prayer",
-    "artist": "Aretha Franklin",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Steady",
-    "answer": "Rock",
-    "artist": "Aretha Franklin",
-    "category": "Classics"
-  },
-  {
-    "clue": "Until You Come ___ to Me",
-    "answer": "Back",
-    "artist": "Aretha Franklin",
-    "category": "Classics"
-  },
-  {
     "clue": "Son of a ___ Man",
     "answer": "Preacher",
-    "artist": "Dusty Springfield",
-    "category": "Classics"
-  },
-  {
-    "clue": "You Don't Have to ___ You Love Me",
-    "answer": "Say",
-    "artist": "Dusty Springfield",
-    "category": "Classics"
-  },
-  {
-    "clue": "I ___ Want to Be with You",
-    "answer": "Only",
-    "artist": "Dusty Springfield",
-    "category": "Classics"
-  },
-  {
-    "clue": "Wishin' and ___'",
-    "answer": "Hopin",
-    "artist": "Dusty Springfield",
-    "category": "Classics"
-  },
-  {
-    "clue": "The ___ of Love",
-    "answer": "Look",
     "artist": "Dusty Springfield",
     "category": "Classics"
   },
@@ -1638,152 +1302,14 @@
     "category": "Classics"
   },
   {
-    "clue": "If I Were Your ___",
-    "answer": "Woman",
-    "artist": "Gladys Knight and the Pips",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ One of Us",
-    "answer": "Neither",
-    "artist": "Gladys Knight and the Pips",
-    "category": "Classics"
-  },
-  {
-    "clue": "Best Thing That Ever ___ to Me",
-    "answer": "Happened",
-    "artist": "Gladys Knight and the Pips",
-    "category": "Classics"
-  },
-  {
-    "clue": "I Am ___ I Am",
-    "answer": "What",
-    "artist": "Gloria Gaynor",
-    "category": "Classics"
-  },
-  {
-    "clue": "Last ___",
-    "answer": "Dance",
-    "artist": "Donna Summer",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Girls",
-    "answer": "Bad",
-    "artist": "Donna Summer",
-    "category": "Classics"
-  },
-  {
-    "clue": "Love to Love You ___",
-    "answer": "Baby",
-    "artist": "Donna Summer",
-    "category": "Classics"
-  },
-  {
-    "clue": "MacArthur ___",
-    "answer": "Park",
-    "artist": "Donna Summer",
-    "category": "Classics"
-  },
-  {
-    "clue": "On the ___",
-    "answer": "Radio",
-    "artist": "Donna Summer",
-    "category": "Classics"
-  },
-  {
     "clue": "How ___ Is Your Love",
     "answer": "Deep",
     "artist": "Bee Gees",
     "category": "Classics"
   },
   {
-    "clue": "More Than a ___",
-    "answer": "Woman",
-    "artist": "Bee Gees",
-    "category": "Classics"
-  },
-  {
-    "clue": "Jive ___'",
-    "answer": "Talkin",
-    "artist": "Bee Gees",
-    "category": "Classics"
-  },
-  {
-    "clue": "You Should Be ___",
-    "answer": "Dancing",
-    "artist": "Bee Gees",
-    "category": "Classics"
-  },
-  {
-    "clue": "Too Much ___",
-    "answer": "Heaven",
-    "artist": "Bee Gees",
-    "category": "Classics"
-  },
-  {
-    "clue": "If I Can't ___ You",
-    "answer": "Have",
-    "artist": "Yvonne Elliman",
-    "category": "Classics"
-  },
-  {
-    "clue": "Boogie ___",
-    "answer": "Wonderland",
-    "artist": "Earth, Wind and Fire",
-    "category": "Classics"
-  },
-  {
-    "clue": "Shining ___",
-    "answer": "Star",
-    "artist": "Earth, Wind and Fire",
-    "category": "Classics"
-  },
-  {
-    "clue": "___'s Groove",
-    "answer": "Let",
-    "artist": "Earth, Wind and Fire",
-    "category": "Classics"
-  },
-  {
-    "clue": "After the Love Has ___",
-    "answer": "Gone",
-    "artist": "Earth, Wind and Fire",
-    "category": "Classics"
-  },
-  {
-    "clue": "Serpentine ___",
-    "answer": "Fire",
-    "artist": "Earth, Wind and Fire",
-    "category": "Classics"
-  },
-  {
     "clue": "Le ___",
     "answer": "Freak",
-    "artist": "Chic",
-    "category": "Classics"
-  },
-  {
-    "clue": "Good ___",
-    "answer": "Times",
-    "artist": "Chic",
-    "category": "Classics"
-  },
-  {
-    "clue": "I Want Your ___",
-    "answer": "Love",
-    "artist": "Chic",
-    "category": "Classics"
-  },
-  {
-    "clue": "Everybody ___",
-    "answer": "Dance",
-    "artist": "Chic",
-    "category": "Classics"
-  },
-  {
-    "clue": "My ___ Lover",
-    "answer": "Forbidden",
     "artist": "Chic",
     "category": "Classics"
   },
@@ -1794,110 +1320,14 @@
     "category": "Classics"
   },
   {
-    "clue": "He's the Greatest ___",
-    "answer": "Dancer",
-    "artist": "Sister Sledge",
-    "category": "Classics"
-  },
-  {
-    "clue": "Lost in ___",
-    "answer": "Music",
-    "artist": "Sister Sledge",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ of You",
-    "answer": "Thinking",
-    "artist": "Sister Sledge",
-    "category": "Classics"
-  },
-  {
-    "clue": "He's a ___",
-    "answer": "Rebel",
-    "artist": "The Crystals",
-    "category": "Classics"
-  },
-  {
     "clue": "___ Vibrations",
     "answer": "Good",
     "artist": "The Beach Boys",
     "category": "Classics"
   },
   {
-    "clue": "God Only ___",
-    "answer": "Knows",
-    "artist": "The Beach Boys",
-    "category": "Classics"
-  },
-  {
-    "clue": "Wouldn't It Be ___",
-    "answer": "Nice",
-    "artist": "The Beach Boys",
-    "category": "Classics"
-  },
-  {
-    "clue": "Surfin' ___",
-    "answer": "USA",
-    "artist": "The Beach Boys",
-    "category": "Classics"
-  },
-  {
-    "clue": "I Get ___",
-    "answer": "Around",
-    "artist": "The Beach Boys",
-    "category": "Classics"
-  },
-  {
-    "clue": "Do You ___ Me",
-    "answer": "Love",
-    "artist": "The Contours",
-    "category": "Classics"
-  },
-  {
-    "clue": "Let's Twist ___",
-    "answer": "Again",
-    "artist": "Chubby Checker",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Rock",
-    "answer": "Limbo",
-    "artist": "Chubby Checker",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Time",
-    "answer": "Pony",
-    "artist": "Chubby Checker",
-    "category": "Classics"
-  },
-  {
     "clue": "Hit the Road ___",
     "answer": "Jack",
-    "artist": "Ray Charles",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ on My Mind",
-    "answer": "Georgia",
-    "artist": "Ray Charles",
-    "category": "Classics"
-  },
-  {
-    "clue": "I Can't Stop ___ You",
-    "answer": "Loving",
-    "artist": "Ray Charles",
-    "category": "Classics"
-  },
-  {
-    "clue": "What'd I ___",
-    "answer": "Say",
-    "artist": "Ray Charles",
-    "category": "Classics"
-  },
-  {
-    "clue": "Mess ___",
-    "answer": "Around",
     "artist": "Ray Charles",
     "category": "Classics"
   },
@@ -1908,81 +1338,9 @@
     "category": "Classics"
   },
   {
-    "clue": "I'd Rather Go ___",
-    "answer": "Blind",
-    "artist": "Etta James",
-    "category": "Classics"
-  },
-  {
-    "clue": "Tell ___",
-    "answer": "Mama",
-    "artist": "Etta James",
-    "category": "Classics"
-  },
-  {
-    "clue": "Something's Got a ___ on Me",
-    "answer": "Hold",
-    "artist": "Etta James",
-    "category": "Classics"
-  },
-  {
-    "clue": "All I Could Do Was ___",
-    "answer": "Cry",
-    "artist": "Etta James",
-    "category": "Classics"
-  },
-  {
     "clue": "Proud ___",
     "answer": "Mary",
     "artist": "Ike and Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "River Deep ___ High",
-    "answer": "Mountain",
-    "artist": "Ike and Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "Nutbush City ___",
-    "answer": "Limits",
-    "artist": "Ike and Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "A ___ in Love",
-    "answer": "Fool",
-    "artist": "Ike and Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "It's Gonna Work Out ___",
-    "answer": "Fine",
-    "artist": "Ike and Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "We Don't Need Another ___",
-    "answer": "Hero",
-    "artist": "Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "Typical ___",
-    "answer": "Male",
-    "artist": "Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Be Good to Me",
-    "answer": "Better",
-    "artist": "Tina Turner",
-    "category": "Classics"
-  },
-  {
-    "clue": "Steamy ___",
-    "answer": "Windows",
-    "artist": "Tina Turner",
     "category": "Classics"
   },
   {
@@ -1992,105 +1350,9 @@
     "category": "Classics"
   },
   {
-    "clue": "Simply ___",
-    "answer": "Irresistible",
-    "artist": "Robert Palmer",
-    "category": "Classics"
-  },
-  {
-    "clue": "I Didn't Mean to ___ You On",
-    "answer": "Turn",
-    "artist": "Robert Palmer",
-    "category": "Classics"
-  },
-  {
-    "clue": "Johnny and ___",
-    "answer": "Mary",
-    "artist": "Robert Palmer",
-    "category": "Classics"
-  },
-  {
-    "clue": "Bad Case of ___ You",
-    "answer": "Loving",
-    "artist": "Robert Palmer",
-    "category": "Classics"
-  },
-  {
-    "clue": "Early in the ___",
-    "answer": "Morning",
-    "artist": "The Gap Band",
-    "category": "Classics"
-  },
-  {
     "clue": "___ May",
     "answer": "Maggie",
     "artist": "Rod Stewart",
-    "category": "Classics"
-  },
-  {
-    "clue": "Da Ya Think I'm ___",
-    "answer": "Sexy",
-    "artist": "Rod Stewart",
-    "category": "Classics"
-  },
-  {
-    "clue": "___'s the Night",
-    "answer": "Tonight",
-    "artist": "Rod Stewart",
-    "category": "Classics"
-  },
-  {
-    "clue": "Young ___",
-    "answer": "Turks",
-    "artist": "Rod Stewart",
-    "category": "Classics"
-  },
-  {
-    "clue": "Forever ___",
-    "answer": "Young",
-    "artist": "Rod Stewart",
-    "category": "Classics"
-  },
-  {
-    "clue": "This Old ___ of Mine",
-    "answer": "Heart",
-    "artist": "The Isley Brothers",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ with Me",
-    "answer": "Stay",
-    "artist": "Faces",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ La La",
-    "answer": "Ooh",
-    "artist": "Faces",
-    "category": "Classics"
-  },
-  {
-    "clue": "Twistin' the ___ Away",
-    "answer": "Night",
-    "artist": "Sam Cooke",
-    "category": "Classics"
-  },
-  {
-    "clue": "Having a ___",
-    "answer": "Party",
-    "artist": "Sam Cooke",
-    "category": "Classics"
-  },
-  {
-    "clue": "People Get ___",
-    "answer": "Ready",
-    "artist": "The Impressions",
-    "category": "Classics"
-  },
-  {
-    "clue": "Bennie and the ___",
-    "answer": "Jets",
-    "artist": "Elton John",
     "category": "Classics"
   },
   {
@@ -2102,18 +1364,6 @@
   {
     "clue": "Candle in the ___",
     "answer": "Wind",
-    "artist": "Elton John",
-    "category": "Classics"
-  },
-  {
-    "clue": "Don't Go Breaking My ___",
-    "answer": "Heart",
-    "artist": "Elton John",
-    "category": "Classics"
-  },
-  {
-    "clue": "I'm Still ___",
-    "answer": "Standing",
     "artist": "Elton John",
     "category": "Classics"
   },
@@ -2142,38 +1392,8 @@
     "category": "Classics"
   },
   {
-    "clue": "___ Queen",
-    "answer": "Killer",
-    "artist": "Queen",
-    "category": "Classics"
-  },
-  {
     "clue": "Stairway to ___",
     "answer": "Heaven",
-    "artist": "Led Zeppelin",
-    "category": "Classics"
-  },
-  {
-    "clue": "Whole Lotta ___",
-    "answer": "Love",
-    "artist": "Led Zeppelin",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Song",
-    "answer": "Immigrant",
-    "artist": "Led Zeppelin",
-    "category": "Classics"
-  },
-  {
-    "clue": "Black ___",
-    "answer": "Dog",
-    "artist": "Led Zeppelin",
-    "category": "Classics"
-  },
-  {
-    "clue": "Rock and ___",
-    "answer": "Roll",
     "artist": "Led Zeppelin",
     "category": "Classics"
   },
@@ -2184,26 +1404,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Wish You Were ___",
-    "answer": "Here",
-    "artist": "Pink Floyd",
-    "category": "Classics"
-  },
-  {
     "clue": "Comfortably ___",
     "answer": "Numb",
-    "artist": "Pink Floyd",
-    "category": "Classics"
-  },
-  {
-    "clue": "Shine On You Crazy ___",
-    "answer": "Diamond",
-    "artist": "Pink Floyd",
-    "category": "Classics"
-  },
-  {
-    "clue": "Us and ___",
-    "answer": "Them",
     "artist": "Pink Floyd",
     "category": "Classics"
   },
@@ -2214,38 +1416,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Suffragette ___",
-    "answer": "City",
-    "artist": "David Bowie",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Americans",
-    "answer": "Young",
-    "artist": "David Bowie",
-    "category": "Classics"
-  },
-  {
-    "clue": "China ___",
-    "answer": "Girl",
-    "artist": "David Bowie",
-    "category": "Classics"
-  },
-  {
-    "clue": "Golden ___",
-    "answer": "Years",
-    "artist": "David Bowie",
-    "category": "Classics"
-  },
-  {
     "clue": "When Doves ___",
     "answer": "Cry",
-    "artist": "Prince",
-    "category": "Classics"
-  },
-  {
-    "clue": "Raspberry ___",
-    "answer": "Beret",
     "artist": "Prince",
     "category": "Classics"
   },
@@ -2253,7 +1425,7 @@
     "clue": "Diamonds and ___",
     "answer": "Pearls",
     "artist": "Prince",
-    "category": "Classics"
+    "category": "90s & 00s"
   },
   {
     "clue": "The Most ___ Girl in the World",
@@ -2280,12 +1452,6 @@
     "category": "Classics"
   },
   {
-    "clue": "Express ___",
-    "answer": "Yourself",
-    "artist": "Madonna",
-    "category": "Classics"
-  },
-  {
     "clue": "Ray of ___",
     "answer": "Light",
     "artist": "Madonna",
@@ -2300,24 +1466,6 @@
   {
     "clue": "Born in the ___",
     "answer": "USA",
-    "artist": "Bruce Springsteen",
-    "category": "Classics"
-  },
-  {
-    "clue": "Glory ___",
-    "answer": "Days",
-    "artist": "Bruce Springsteen",
-    "category": "Classics"
-  },
-  {
-    "clue": "Hungry ___",
-    "answer": "Heart",
-    "artist": "Bruce Springsteen",
-    "category": "Classics"
-  },
-  {
-    "clue": "Thunder ___",
-    "answer": "Road",
     "artist": "Bruce Springsteen",
     "category": "Classics"
   },
@@ -2370,18 +1518,6 @@
     "category": "Classics"
   },
   {
-    "clue": "Dirty ___ Done Dirt Cheap",
-    "answer": "Deeds",
-    "artist": "AC/DC",
-    "category": "Classics"
-  },
-  {
-    "clue": "It's a Long Way to the ___",
-    "answer": "Top",
-    "artist": "AC/DC",
-    "category": "Classics"
-  },
-  {
     "clue": "With or ___ You",
     "answer": "Without",
     "artist": "U2",
@@ -2394,50 +1530,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Where the ___ Have No Name",
-    "answer": "Streets",
-    "artist": "U2",
-    "category": "Classics"
-  },
-  {
-    "clue": "Sunday ___ Sunday",
-    "answer": "Bloody",
-    "artist": "U2",
-    "category": "Classics"
-  },
-  {
-    "clue": "Pride (In the Name of ___)",
-    "answer": "Love",
-    "artist": "U2",
-    "category": "Classics"
-  },
-  {
-    "clue": "Sultans of ___",
-    "answer": "Swing",
-    "artist": "Dire Straits",
-    "category": "Classics"
-  },
-  {
     "clue": "Money for ___",
     "answer": "Nothing",
-    "artist": "Dire Straits",
-    "category": "Classics"
-  },
-  {
-    "clue": "Brothers in ___",
-    "answer": "Arms",
-    "artist": "Dire Straits",
-    "category": "Classics"
-  },
-  {
-    "clue": "Walk of ___",
-    "answer": "Life",
-    "artist": "Dire Straits",
-    "category": "Classics"
-  },
-  {
-    "clue": "Romeo and ___",
-    "answer": "Juliet",
     "artist": "Dire Straits",
     "category": "Classics"
   },
@@ -2448,80 +1542,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Don't Stand So ___ to Me",
-    "answer": "Close",
-    "artist": "The Police",
-    "category": "Classics"
-  },
-  {
-    "clue": "Every Little Thing She Does Is ___",
-    "answer": "Magic",
-    "artist": "The Police",
-    "category": "Classics"
-  },
-  {
-    "clue": "Walking on the ___",
-    "answer": "Moon",
-    "artist": "The Police",
-    "category": "Classics"
-  },
-  {
-    "clue": "King of ___",
-    "answer": "Pain",
-    "artist": "The Police",
-    "category": "Classics"
-  },
-  {
-    "clue": "Life in the Fast ___",
-    "answer": "Lane",
-    "artist": "Eagles",
-    "category": "Classics"
-  },
-  {
-    "clue": "Heartache ___",
-    "answer": "Tonight",
-    "artist": "Eagles",
-    "category": "Classics"
-  },
-  {
-    "clue": "One of These ___",
-    "answer": "Nights",
-    "artist": "Eagles",
-    "category": "Classics"
-  },
-  {
-    "clue": "Lyin ___",
-    "answer": "Eyes",
-    "artist": "Eagles",
-    "category": "Classics"
-  },
-  {
-    "clue": "New Kid in ___",
-    "answer": "Town",
-    "artist": "Eagles",
-    "category": "Classics"
-  },
-  {
     "clue": "Super ___",
     "answer": "Trouper",
-    "artist": "ABBA",
-    "category": "Classics"
-  },
-  {
-    "clue": "Knowing ___ Knowing You",
-    "answer": "Me",
-    "artist": "ABBA",
-    "category": "Classics"
-  },
-  {
-    "clue": "The Name of the ___",
-    "answer": "Game",
-    "artist": "ABBA",
-    "category": "Classics"
-  },
-  {
-    "clue": "Lay All Your ___ on Me",
-    "answer": "Love",
     "artist": "ABBA",
     "category": "Classics"
   },
@@ -2538,18 +1560,6 @@
     "category": "Classics"
   },
   {
-    "clue": "___ Love of All",
-    "answer": "Greatest",
-    "artist": "Whitney Houston",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ All My Love for You",
-    "answer": "Saving",
-    "artist": "Whitney Houston",
-    "category": "Classics"
-  },
-  {
     "clue": "I Have ___",
     "answer": "Nothing",
     "artist": "Whitney Houston",
@@ -2560,12 +1570,6 @@
     "answer": "Freedom",
     "artist": "George Michael",
     "category": "90s & 00s"
-  },
-  {
-    "clue": "Father ___",
-    "answer": "Figure",
-    "artist": "George Michael",
-    "category": "Classics"
   },
   {
     "clue": "Jesus to a ___",
@@ -2628,12 +1632,6 @@
     "category": "90s & 00s"
   },
   {
-    "clue": "Girls and ___",
-    "answer": "Boys",
-    "artist": "Blur",
-    "category": "90s & 00s"
-  },
-  {
     "clue": "___ and TV",
     "answer": "Coffee",
     "artist": "Blur",
@@ -2642,30 +1640,6 @@
   {
     "clue": "___ 2000",
     "answer": "Disco",
-    "artist": "Pulp",
-    "category": "90s & 00s"
-  },
-  {
-    "clue": "___ for Es and Wizz",
-    "answer": "Sorted",
-    "artist": "Pulp",
-    "category": "90s & 00s"
-  },
-  {
-    "clue": "Do You ___ the First Time",
-    "answer": "Remember",
-    "artist": "Pulp",
-    "category": "90s & 00s"
-  },
-  {
-    "clue": "Mis-___",
-    "answer": "Shapes",
-    "artist": "Pulp",
-    "category": "90s & 00s"
-  },
-  {
-    "clue": "Something ___",
-    "answer": "Changed",
     "artist": "Pulp",
     "category": "90s & 00s"
   },
@@ -2706,30 +1680,6 @@
     "category": "Classics"
   },
   {
-    "clue": "This ___ Man",
-    "answer": "Charming",
-    "artist": "The Smiths",
-    "category": "Classics"
-  },
-  {
-    "clue": "How ___ Is Now",
-    "answer": "Soon",
-    "artist": "The Smiths",
-    "category": "Classics"
-  },
-  {
-    "clue": "Heaven Knows I'm ___ Now",
-    "answer": "Miserable",
-    "artist": "The Smiths",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Strikes Again",
-    "answer": "Bigmouth",
-    "artist": "The Smiths",
-    "category": "Classics"
-  },
-  {
     "clue": "___ I'm in Love",
     "answer": "Friday",
     "artist": "The Cure",
@@ -2738,24 +1688,6 @@
   {
     "clue": "Just Like ___",
     "answer": "Heaven",
-    "artist": "The Cure",
-    "category": "Classics"
-  },
-  {
-    "clue": "Boys Don't ___",
-    "answer": "Cry",
-    "artist": "The Cure",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ to Me",
-    "answer": "Close",
-    "artist": "The Cure",
-    "category": "Classics"
-  },
-  {
-    "clue": "In Between ___",
-    "answer": "Days",
     "artist": "The Cure",
     "category": "Classics"
   },
@@ -2772,50 +1704,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Rock the ___",
-    "answer": "Casbah",
-    "artist": "The Clash",
-    "category": "Classics"
-  },
-  {
-    "clue": "Train in ___",
-    "answer": "Vain",
-    "artist": "The Clash",
-    "category": "Classics"
-  },
-  {
-    "clue": "Guns of ___",
-    "answer": "Brixton",
-    "artist": "The Clash",
-    "category": "Classics"
-  },
-  {
-    "clue": "Wuthering ___",
-    "answer": "Heights",
-    "artist": "Kate Bush",
-    "category": "Classics"
-  },
-  {
     "clue": "Running Up That ___",
     "answer": "Hill",
-    "artist": "Kate Bush",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ of Love",
-    "answer": "Hounds",
-    "artist": "Kate Bush",
-    "category": "Classics"
-  },
-  {
-    "clue": "The Big ___",
-    "answer": "Sky",
-    "artist": "Kate Bush",
-    "category": "Classics"
-  },
-  {
-    "clue": "Sat in Your ___",
-    "answer": "Lap",
     "artist": "Kate Bush",
     "category": "Classics"
   },
@@ -2826,44 +1716,8 @@
     "category": "Classics"
   },
   {
-    "clue": "Here Comes the ___ Again",
-    "answer": "Rain",
-    "artist": "Eurythmics",
-    "category": "Classics"
-  },
-  {
-    "clue": "There Must Be an ___",
-    "answer": "Angel",
-    "artist": "Eurythmics",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Are Doin It for Themselves",
-    "answer": "Sisters",
-    "artist": "Eurythmics",
-    "category": "Classics"
-  },
-  {
-    "clue": "Would I ___ to You",
-    "answer": "Lie",
-    "artist": "Eurythmics",
-    "category": "Classics"
-  },
-  {
     "clue": "Blue ___",
     "answer": "Monday",
-    "artist": "New Order",
-    "category": "Classics"
-  },
-  {
-    "clue": "Bizarre Love ___",
-    "answer": "Triangle",
-    "artist": "New Order",
-    "category": "Classics"
-  },
-  {
-    "clue": "True ___",
-    "answer": "Faith",
     "artist": "New Order",
     "category": "Classics"
   },
@@ -2874,26 +1728,8 @@
     "category": "90s & 00s"
   },
   {
-    "clue": "Fine ___",
-    "answer": "Time",
-    "artist": "New Order",
-    "category": "Classics"
-  },
-  {
     "clue": "West End ___",
     "answer": "Girls",
-    "artist": "Pet Shop Boys",
-    "category": "Classics"
-  },
-  {
-    "clue": "It's a ___",
-    "answer": "Sin",
-    "artist": "Pet Shop Boys",
-    "category": "Classics"
-  },
-  {
-    "clue": "Always on My ___",
-    "answer": "Mind",
     "artist": "Pet Shop Boys",
     "category": "Classics"
   },
@@ -2902,12 +1738,6 @@
     "answer": "West",
     "artist": "Pet Shop Boys",
     "category": "90s & 00s"
-  },
-  {
-    "clue": "What Have I Done to ___ This",
-    "answer": "Deserve",
-    "artist": "Pet Shop Boys",
-    "category": "Classics"
   },
   {
     "clue": "Enjoy the ___",
@@ -2922,28 +1752,10 @@
     "category": "Classics"
   },
   {
-    "clue": "Just Can't Get ___",
-    "answer": "Enough",
-    "artist": "Depeche Mode",
-    "category": "Classics"
-  },
-  {
     "clue": "Policy of ___",
     "answer": "Truth",
     "artist": "Depeche Mode",
     "category": "90s & 00s"
-  },
-  {
-    "clue": "People ___ People",
-    "answer": "Are",
-    "artist": "Depeche Mode",
-    "category": "Classics"
-  },
-  {
-    "clue": "Girls on ___",
-    "answer": "Film",
-    "artist": "Duran Duran",
-    "category": "Classics"
   },
   {
     "clue": "Hungry Like the ___",
@@ -2964,32 +1776,8 @@
     "category": "90s & 00s"
   },
   {
-    "clue": "A View to a ___",
-    "answer": "Kill",
-    "artist": "Duran Duran",
-    "category": "Classics"
-  },
-  {
     "clue": "Don't You ___ Me",
     "answer": "Want",
-    "artist": "The Human League",
-    "category": "Classics"
-  },
-  {
-    "clue": "Together in Electric ___",
-    "answer": "Dreams",
-    "artist": "Philip Oakey and Giorgio Moroder",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Action",
-    "answer": "Love",
-    "artist": "The Human League",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ Man",
-    "answer": "Mirror",
     "artist": "The Human League",
     "category": "Classics"
   },
@@ -3000,44 +1788,8 @@
     "category": "Classics"
   },
   {
-    "clue": "___ Me",
-    "answer": "Call",
-    "artist": "Blondie",
-    "category": "Classics"
-  },
-  {
-    "clue": "The ___ Is High",
-    "answer": "Tide",
-    "artist": "Blondie",
-    "category": "Classics"
-  },
-  {
-    "clue": "One Way or ___",
-    "answer": "Another",
-    "artist": "Blondie",
-    "category": "Classics"
-  },
-  {
-    "clue": "Sunday ___",
-    "answer": "Girl",
-    "artist": "Blondie",
-    "category": "Classics"
-  },
-  {
     "clue": "___ Love",
     "answer": "Tainted",
-    "artist": "Soft Cell",
-    "category": "Classics"
-  },
-  {
-    "clue": "Say Hello Wave ___",
-    "answer": "Goodbye",
-    "artist": "Soft Cell",
-    "category": "Classics"
-  },
-  {
-    "clue": "Where Did Our ___ Go",
-    "answer": "Love",
     "artist": "Soft Cell",
     "category": "Classics"
   },
@@ -3048,87 +1800,9 @@
     "category": "Classics"
   },
   {
-    "clue": "The Power of ___",
-    "answer": "Love",
-    "artist": "Huey Lewis and the News",
-    "category": "Classics"
-  },
-  {
-    "clue": "Hip to Be ___",
-    "answer": "Square",
-    "artist": "Huey Lewis and the News",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ with You",
-    "answer": "Stuck",
-    "artist": "Huey Lewis and the News",
-    "category": "Classics"
-  },
-  {
-    "clue": "If ___ Is It",
-    "answer": "This",
-    "artist": "Huey Lewis and the News",
-    "category": "Classics"
-  },
-  {
-    "clue": "The ___ of Rock and Roll",
-    "answer": "Heart",
-    "artist": "Huey Lewis and the News",
-    "category": "Classics"
-  },
-  {
     "clue": "___ Zone",
     "answer": "Danger",
     "artist": "Kenny Loggins",
-    "category": "Classics"
-  },
-  {
-    "clue": "I'm ___",
-    "answer": "Alright",
-    "artist": "Kenny Loggins",
-    "category": "Classics"
-  },
-  {
-    "clue": "Meet Me ___ Way",
-    "answer": "Half",
-    "artist": "Kenny Loggins",
-    "category": "Classics"
-  },
-  {
-    "clue": "Nobody's ___",
-    "answer": "Fool",
-    "artist": "Kenny Loggins",
-    "category": "Classics"
-  },
-  {
-    "clue": "___ of the Heart",
-    "answer": "Conviction",
-    "artist": "Kenny Loggins",
-    "category": "90s & 00s"
-  },
-  {
-    "clue": "Hot for ___",
-    "answer": "Teacher",
-    "artist": "Van Halen",
-    "category": "Classics"
-  },
-  {
-    "clue": "Runnin with the ___",
-    "answer": "Devil",
-    "artist": "Van Halen",
-    "category": "Classics"
-  },
-  {
-    "clue": "Why Can't This Be ___",
-    "answer": "Love",
-    "artist": "Van Halen",
-    "category": "Classics"
-  },
-  {
-    "clue": "When It's ___",
-    "answer": "Love",
-    "artist": "Van Halen",
     "category": "Classics"
   },
   {
@@ -3148,24 +1822,6 @@
     "answer": "Thing",
     "artist": "Aerosmith",
     "category": "90s & 00s"
-  },
-  {
-    "clue": "Janie's Got a ___",
-    "answer": "Gun",
-    "artist": "Aerosmith",
-    "category": "Classics"
-  },
-  {
-    "clue": "Love in an ___",
-    "answer": "Elevator",
-    "artist": "Aerosmith",
-    "category": "Classics"
-  },
-  {
-    "clue": "Dude Looks Like a ___",
-    "answer": "Lady",
-    "artist": "Aerosmith",
-    "category": "Classics"
   },
   {
     "clue": "___ Poppa",
@@ -3762,18 +2418,6 @@
     "category": "90s & 00s"
   },
   {
-    "clue": "___ in Love",
-    "answer": "Crazy",
-    "artist": "Beyonce",
-    "category": "90s & 00s"
-  },
-  {
-    "clue": "___ Ladies",
-    "answer": "Single",
-    "artist": "Beyonce",
-    "category": "Modern"
-  },
-  {
     "clue": "If I Were a ___",
     "answer": "Boy",
     "artist": "Beyonce",
@@ -4176,18 +2820,6 @@
     "category": "Modern"
   },
   {
-    "clue": "F for ___",
-    "answer": "You",
-    "artist": "Disclosure",
-    "category": "Modern"
-  },
-  {
-    "clue": "Help Me Lose My ___",
-    "answer": "Mind",
-    "artist": "Disclosure",
-    "category": "Modern"
-  },
-  {
     "clue": "___ Be",
     "answer": "Rather",
     "artist": "Clean Bandit",
@@ -4220,12 +2852,6 @@
   {
     "clue": "Right ___",
     "answer": "Here",
-    "artist": "Rudimental",
-    "category": "Modern"
-  },
-  {
-    "clue": "Not ___ In",
-    "answer": "Giving",
     "artist": "Rudimental",
     "category": "Modern"
   },
@@ -4356,38 +2982,8 @@
     "category": "Modern"
   },
   {
-    "clue": "___ Mode",
-    "answer": "Greaze",
-    "artist": "Skepta",
-    "category": "Modern"
-  },
-  {
     "clue": "Did You ___",
     "answer": "See",
-    "artist": "J Hus",
-    "category": "Modern"
-  },
-  {
-    "clue": "___ Teller",
-    "answer": "Fortune",
-    "artist": "J Hus",
-    "category": "Modern"
-  },
-  {
-    "clue": "___ Daddy",
-    "answer": "Bouff",
-    "artist": "J Hus",
-    "category": "Modern"
-  },
-  {
-    "clue": "Must ___",
-    "answer": "Be",
-    "artist": "J Hus",
-    "category": "Modern"
-  },
-  {
-    "clue": "___ Conspiracy",
-    "answer": "Big",
     "artist": "J Hus",
     "category": "Modern"
   },
@@ -4418,12 +3014,6 @@
   {
     "clue": "___ Know",
     "answer": "Wanna",
-    "artist": "Dave",
-    "category": "Modern"
-  },
-  {
-    "clue": "___ X",
-    "answer": "Professor",
     "artist": "Dave",
     "category": "Modern"
   },
@@ -4478,12 +3068,6 @@
   {
     "clue": "Truth or ___",
     "answer": "Dare",
-    "artist": "Tyla",
-    "category": "Modern"
-  },
-  {
-    "clue": "Push 2 ___",
-    "answer": "Start",
     "artist": "Tyla",
     "category": "Modern"
   },
@@ -4636,5 +3220,5279 @@
     "answer": "Best",
     "artist": "Lewis Capaldi",
     "category": "Modern"
+  },
+  {
+    "clue": "Smells Like Teen ___",
+    "answer": "Spirit",
+    "artist": "Nirvana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Come as You ___",
+    "answer": "Are",
+    "artist": "Nirvana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Heart-Shaped ___",
+    "answer": "Box",
+    "artist": "Nirvana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Apologies",
+    "answer": "All",
+    "artist": "Nirvana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "In ___",
+    "answer": "Bloom",
+    "artist": "Nirvana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Something in the ___",
+    "answer": "Way",
+    "artist": "Nirvana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Losing My ___",
+    "answer": "Religion",
+    "artist": "R.E.M.",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Everybody ___",
+    "answer": "Hurts",
+    "artist": "R.E.M.",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Man on the ___",
+    "answer": "Moon",
+    "artist": "R.E.M.",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shiny Happy ___",
+    "answer": "People",
+    "artist": "R.E.M.",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "What's the Frequency, ___",
+    "answer": "Kenneth",
+    "artist": "R.E.M.",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ the Bridge",
+    "answer": "Under",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Give It ___",
+    "answer": "Away",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Soul to ___",
+    "answer": "Squeeze",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Scar ___",
+    "answer": "Tissue",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "By the ___",
+    "answer": "Way",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Can't ___",
+    "answer": "Stop",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Dani ___",
+    "answer": "California",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Snow (Hey ___)",
+    "answer": "Oh",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Zephyr ___",
+    "answer": "Song",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Tell Me ___",
+    "answer": "Baby",
+    "artist": "Red Hot Chili Peppers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Even ___",
+    "answer": "Flow",
+    "artist": "Pearl Jam",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Why ___",
+    "answer": "Go",
+    "artist": "Pearl Jam",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Given to ___",
+    "answer": "Fly",
+    "artist": "Pearl Jam",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Do the ___",
+    "answer": "Evolution",
+    "artist": "Pearl Jam",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Last ___",
+    "answer": "Kiss",
+    "artist": "Pearl Jam",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Black Hole ___",
+    "answer": "Sun",
+    "artist": "Soundgarden",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Fell on Black ___",
+    "answer": "Days",
+    "artist": "Soundgarden",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Rusty ___",
+    "answer": "Cage",
+    "artist": "Soundgarden",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Burden in My ___",
+    "answer": "Hand",
+    "artist": "Soundgarden",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Blow Up the Outside ___",
+    "answer": "World",
+    "artist": "Soundgarden",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Buddy ___",
+    "answer": "Holly",
+    "artist": "Weezer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Say It Ain't ___",
+    "answer": "So",
+    "artist": "Weezer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Island in the ___",
+    "answer": "Sun",
+    "artist": "Weezer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Beverly ___",
+    "answer": "Hills",
+    "artist": "Weezer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Basket ___",
+    "answer": "Case",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "When I Come ___",
+    "answer": "Around",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Brain ___",
+    "answer": "Stew",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Good Riddance (Time of Your ___)",
+    "answer": "Life",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Wake Me Up When September ___",
+    "answer": "Ends",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Jesus of ___",
+    "answer": "Suburbia",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "21 ___",
+    "answer": "Guns",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Know Your ___",
+    "answer": "Enemy",
+    "artist": "Green Day",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Still ___",
+    "answer": "Breathing",
+    "artist": "Green Day",
+    "category": "Modern"
+  },
+  {
+    "clue": "The American Dream Is Killing ___",
+    "answer": "Me",
+    "artist": "Green Day",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bitter Sweet ___",
+    "answer": "Symphony",
+    "artist": "The Verve",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Drugs Don't ___",
+    "answer": "Work",
+    "artist": "The Verve",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Lucky ___",
+    "answer": "Man",
+    "artist": "The Verve",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "You Oughta ___",
+    "answer": "Know",
+    "artist": "Alanis Morissette",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hand in My ___",
+    "answer": "Pocket",
+    "artist": "Alanis Morissette",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Head over ___",
+    "answer": "Feet",
+    "artist": "Alanis Morissette",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Just a ___",
+    "answer": "Girl",
+    "artist": "No Doubt",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Morning ___",
+    "answer": "Glory",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "D'You Know What I ___",
+    "answer": "Mean",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All Around the ___",
+    "answer": "World",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Go Let It ___",
+    "answer": "Out",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Stop Crying Your Heart ___",
+    "answer": "Out",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Little by ___",
+    "answer": "Little",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Importance of Being ___",
+    "answer": "Idle",
+    "artist": "Oasis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "A Design for ___",
+    "answer": "Life",
+    "artist": "Manic Street Preachers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Everything Must ___",
+    "answer": "Go",
+    "artist": "Manic Street Preachers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "If You Tolerate This Your Children Will Be ___",
+    "answer": "Next",
+    "artist": "Manic Street Preachers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Street ___",
+    "answer": "Spirit",
+    "artist": "Radiohead",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "My Iron ___",
+    "answer": "Lung",
+    "artist": "Radiohead",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Let ___",
+    "answer": "Down",
+    "artist": "Radiohead",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Everything in Its Right ___",
+    "answer": "Place",
+    "artist": "Radiohead",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Pyramid ___",
+    "answer": "Song",
+    "artist": "Radiohead",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Weird ___",
+    "answer": "Fishes",
+    "artist": "Radiohead",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Lotus ___",
+    "answer": "Flower",
+    "artist": "Radiohead",
+    "category": "Modern"
+  },
+  {
+    "clue": "Burn the ___",
+    "answer": "Witch",
+    "artist": "Radiohead",
+    "category": "Modern"
+  },
+  {
+    "clue": "Seven Nation ___",
+    "answer": "Army",
+    "artist": "The White Stripes",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Fell in Love with a ___",
+    "answer": "Girl",
+    "artist": "The White Stripes",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Icky ___",
+    "answer": "Thump",
+    "artist": "The White Stripes",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All These Things That I've ___",
+    "answer": "Done",
+    "artist": "The Killers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "When You Were ___",
+    "answer": "Young",
+    "artist": "The Killers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Read My ___",
+    "answer": "Mind",
+    "artist": "The Killers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Run for ___",
+    "answer": "Cover",
+    "artist": "The Killers",
+    "category": "Modern"
+  },
+  {
+    "clue": "My Own Soul's ___",
+    "answer": "Warning",
+    "artist": "The Killers",
+    "category": "Modern"
+  },
+  {
+    "clue": "One Step ___",
+    "answer": "Closer",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Points of ___",
+    "answer": "Authority",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Somewhere I ___",
+    "answer": "Belong",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "What I've ___",
+    "answer": "Done",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Bleed It ___",
+    "answer": "Out",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shadow of the ___",
+    "answer": "Day",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Divide",
+    "answer": "New",
+    "artist": "Linkin Park",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Burn It ___",
+    "answer": "Down",
+    "artist": "Linkin Park",
+    "category": "Modern"
+  },
+  {
+    "clue": "Castle of ___",
+    "answer": "Glass",
+    "artist": "Linkin Park",
+    "category": "Modern"
+  },
+  {
+    "clue": "The Emptiness ___",
+    "answer": "Machine",
+    "artist": "Linkin Park",
+    "category": "Modern"
+  },
+  {
+    "clue": "Heavy Is the ___",
+    "answer": "Crown",
+    "artist": "Linkin Park",
+    "category": "Modern"
+  },
+  {
+    "clue": "In Too ___",
+    "answer": "Deep",
+    "artist": "Sum 41",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Fat ___",
+    "answer": "Lip",
+    "artist": "Sum 41",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Chop ___",
+    "answer": "Suey",
+    "artist": "System of a Down",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Lonely ___",
+    "answer": "Day",
+    "artist": "System of a Down",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Monkey ___",
+    "answer": "Wrench",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Hero",
+    "answer": "My",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Learn to ___",
+    "answer": "Fly",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All My ___",
+    "answer": "Life",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Times Like ___",
+    "answer": "These",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Best of ___",
+    "answer": "You",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Pretender",
+    "answer": "The",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Long Road to ___",
+    "answer": "Ruin",
+    "artist": "Foo Fighters",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Sky Is a ___",
+    "answer": "Neighborhood",
+    "artist": "Foo Fighters",
+    "category": "Modern"
+  },
+  {
+    "clue": "Shame ___",
+    "answer": "Shame",
+    "artist": "Foo Fighters",
+    "category": "Modern"
+  },
+  {
+    "clue": "Waiting on a ___",
+    "answer": "War",
+    "artist": "Foo Fighters",
+    "category": "Modern"
+  },
+  {
+    "clue": "But Here We ___",
+    "answer": "Are",
+    "artist": "Foo Fighters",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bring Me to ___",
+    "answer": "Life",
+    "artist": "Evanescence",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Immortal",
+    "answer": "My",
+    "artist": "Evanescence",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Going ___",
+    "answer": "Under",
+    "artist": "Evanescence",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Call Me When You're ___",
+    "answer": "Sober",
+    "artist": "Evanescence",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Everybody's ___",
+    "answer": "Fool",
+    "artist": "Evanescence",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "My Heart Will Go ___",
+    "answer": "On",
+    "artist": "Celine Dion",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Because You ___ Me",
+    "answer": "Loved",
+    "artist": "Celine Dion",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All by ___",
+    "answer": "Myself",
+    "artist": "Celine Dion",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "It's All Coming Back to Me ___",
+    "answer": "Now",
+    "artist": "Celine Dion",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "That's the ___ It Is",
+    "answer": "Way",
+    "artist": "Celine Dion",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I'm Your ___",
+    "answer": "Angel",
+    "artist": "Celine Dion and R. Kelly",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Un-Break My ___",
+    "answer": "Heart",
+    "artist": "Toni Braxton",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Breathe ___",
+    "answer": "Again",
+    "artist": "Toni Braxton",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Another Sad Love ___",
+    "answer": "Song",
+    "artist": "Toni Braxton",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "You're Makin' Me ___",
+    "answer": "High",
+    "artist": "Toni Braxton",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "He Wasn't Man ___",
+    "answer": "Enough",
+    "artist": "Toni Braxton",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Love Takes ___",
+    "answer": "Time",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Can't Let ___",
+    "answer": "Go",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Make It ___",
+    "answer": "Happen",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Anytime You Need a ___",
+    "answer": "Friend",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Underneath the ___",
+    "answer": "Stars",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Still ___",
+    "answer": "Believe",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ All",
+    "answer": "My",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Through the ___",
+    "answer": "Rain",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Forget About ___",
+    "answer": "Us",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "It's Like ___",
+    "answer": "That",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Touch My ___",
+    "answer": "Body",
+    "artist": "Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All That She ___",
+    "answer": "Wants",
+    "artist": "Ace of Base",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Sign",
+    "answer": "The",
+    "artist": "Ace of Base",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Turn ___",
+    "answer": "Around",
+    "artist": "Ace of Base",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Life",
+    "answer": "Beautiful",
+    "artist": "Ace of Base",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "What Is ___",
+    "answer": "Love",
+    "artist": "Haddaway",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Rhythm Is a ___",
+    "answer": "Dancer",
+    "artist": "Snap!",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Rhythm of the ___",
+    "answer": "Night",
+    "artist": "Corona",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Show Me ___",
+    "answer": "Love",
+    "artist": "Robin S",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Get Ready for ___",
+    "answer": "This",
+    "artist": "2 Unlimited",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Twilight ___",
+    "answer": "Zone",
+    "artist": "2 Unlimited",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Barbie ___",
+    "answer": "Girl",
+    "artist": "Aqua",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Doctor ___",
+    "answer": "Jones",
+    "artist": "Aqua",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Turn Back ___",
+    "answer": "Time",
+    "artist": "Aqua",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Cartoon ___",
+    "answer": "Heroes",
+    "artist": "Aqua",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ (Da Ba Dee)",
+    "answer": "Blue",
+    "artist": "Eiffel 65",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Move Your ___",
+    "answer": "Body",
+    "artist": "Eiffel 65",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Livin' la Vida ___",
+    "answer": "Loca",
+    "artist": "Ricky Martin",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "She ___",
+    "answer": "Bangs",
+    "artist": "Ricky Martin",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Cup of ___",
+    "answer": "Life",
+    "artist": "Ricky Martin",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Nobody Wants to Be ___",
+    "answer": "Lonely",
+    "artist": "Ricky Martin and Christina Aguilera",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Maria ___",
+    "answer": "Maria",
+    "artist": "Santana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Game of ___",
+    "answer": "Love",
+    "artist": "Santana",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All ___",
+    "answer": "Star",
+    "artist": "Smash Mouth",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Walkin' on the ___",
+    "answer": "Sun",
+    "artist": "Smash Mouth",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Then the Morning ___",
+    "answer": "Comes",
+    "artist": "Smash Mouth",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Kiss ___",
+    "answer": "Me",
+    "artist": "Sixpence None the Richer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "There She ___",
+    "answer": "Goes",
+    "artist": "The La's",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Semi-Charmed ___",
+    "answer": "Life",
+    "artist": "Third Eye Blind",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Closing ___",
+    "answer": "Time",
+    "artist": "Semisonic",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Every ___",
+    "answer": "Morning",
+    "artist": "Sugar Ray",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Week",
+    "answer": "One",
+    "artist": "Barenaked Ladies",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Red Light ___",
+    "answer": "Special",
+    "artist": "TLC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Diggin' on ___",
+    "answer": "You",
+    "artist": "TLC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Baby-Baby-___",
+    "answer": "Baby",
+    "artist": "TLC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "A Thousand ___",
+    "answer": "Miles",
+    "artist": "Vanessa Carlton",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Gangsta's ___",
+    "answer": "Paradise",
+    "artist": "Coolio",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Fantastic ___",
+    "answer": "Voyage",
+    "artist": "Coolio",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Return of the ___",
+    "answer": "Mack",
+    "artist": "Mark Morrison",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ice Ice ___",
+    "answer": "Baby",
+    "artist": "Vanilla Ice",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "U Can't Touch ___",
+    "answer": "This",
+    "artist": "MC Hammer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "2 Legit 2 ___",
+    "answer": "Quit",
+    "artist": "MC Hammer",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Baby Got ___",
+    "answer": "Back",
+    "artist": "Sir Mix-a-Lot",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Jump ___",
+    "answer": "Around",
+    "artist": "House of Pain",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Insane in the ___",
+    "answer": "Brain",
+    "artist": "Cypress Hill",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "It Was a Good ___",
+    "answer": "Day",
+    "artist": "Ice Cube",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Check Yo ___",
+    "answer": "Self",
+    "artist": "Ice Cube",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Whatta ___",
+    "answer": "Man",
+    "artist": "Salt-N-Pepa",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Let's Talk About ___",
+    "answer": "Sex",
+    "artist": "Salt-N-Pepa",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hip Hop ___",
+    "answer": "Hooray",
+    "artist": "Naughty by Nature",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Rump ___",
+    "answer": "Shaker",
+    "artist": "Wreckx-n-Effect",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Ain't ___ at Cha",
+    "answer": "Mad",
+    "artist": "2Pac",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hit 'Em ___",
+    "answer": "Up",
+    "artist": "2Pac",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ghetto ___",
+    "answer": "Gospel",
+    "artist": "2Pac",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Protect Ya ___",
+    "answer": "Neck",
+    "artist": "Wu-Tang Clan",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Cash Rules Everything Around ___",
+    "answer": "Me",
+    "artist": "Wu-Tang Clan",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Method ___",
+    "answer": "Man",
+    "artist": "Wu-Tang Clan",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Gravel ___",
+    "answer": "Pit",
+    "artist": "Wu-Tang Clan",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shimmy Shimmy ___",
+    "answer": "Ya",
+    "artist": "Ol' Dirty Bastard",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Got Your ___",
+    "answer": "Money",
+    "artist": "Ol' Dirty Bastard",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Brooklyn ___",
+    "answer": "Zoo",
+    "artist": "Ol' Dirty Bastard",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I'll Be Missing ___",
+    "answer": "You",
+    "artist": "Puff Daddy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "It's All About the ___",
+    "answer": "Benjamins",
+    "artist": "Puff Daddy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Can't Nobody Hold Me ___",
+    "answer": "Down",
+    "artist": "Puff Daddy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Gettin' Jiggy wit ___",
+    "answer": "It",
+    "artist": "Will Smith",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Men in ___",
+    "answer": "Black",
+    "artist": "Will Smith",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Wild Wild ___",
+    "answer": "West",
+    "artist": "Will Smith",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Just the Two of ___",
+    "answer": "Us",
+    "artist": "Will Smith",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Whoomp! (There It ___)",
+    "answer": "Is",
+    "artist": "Tag Team",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Tootsee ___",
+    "answer": "Roll",
+    "artist": "69 Boyz",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Flava in Ya ___",
+    "answer": "Ear",
+    "artist": "Craig Mack",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "This Is How We Do ___",
+    "answer": "It",
+    "artist": "Montell Jordan",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Diggity",
+    "answer": "No",
+    "artist": "Blackstreet",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Leave ___",
+    "answer": "Me",
+    "artist": "Blackstreet",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Close",
+    "answer": "Too",
+    "artist": "Next",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "My Lovin' (You're Never Gonna Get ___)",
+    "answer": "It",
+    "artist": "En Vogue",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Free Your ___",
+    "answer": "Mind",
+    "artist": "En Vogue",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Let Go (___)",
+    "answer": "Love",
+    "artist": "En Vogue",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hold ___",
+    "answer": "On",
+    "artist": "Wilson Phillips",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Release ___",
+    "answer": "Me",
+    "artist": "Wilson Phillips",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Groove Is in the ___",
+    "answer": "Heart",
+    "artist": "Deee-Lite",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Cotton Eye ___",
+    "answer": "Joe",
+    "artist": "Rednex",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "(Everything I Do) I Do It for ___",
+    "answer": "You",
+    "artist": "Bryan Adams",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Please Forgive ___",
+    "answer": "Me",
+    "artist": "Bryan Adams",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Have You Ever Really Loved a ___",
+    "answer": "Woman",
+    "artist": "Bryan Adams",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "More Than ___",
+    "answer": "Words",
+    "artist": "Extreme",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Wanna Sex You ___",
+    "answer": "Up",
+    "artist": "Color Me Badd",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All 4 ___",
+    "answer": "Love",
+    "artist": "Color Me Badd",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Swear",
+    "answer": "I",
+    "artist": "All-4-One",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Kiss from a ___",
+    "answer": "Rose",
+    "artist": "Seal",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Love You Always ___",
+    "answer": "Forever",
+    "artist": "Donna Lewis",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "You Gotta ___",
+    "answer": "Be",
+    "artist": "Des'ree",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Praise ___",
+    "answer": "You",
+    "artist": "Fatboy Slim",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Rockafeller ___",
+    "answer": "Skank",
+    "artist": "Fatboy Slim",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Right Here, Right ___",
+    "answer": "Now",
+    "artist": "Fatboy Slim",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Weapon of ___",
+    "answer": "Choice",
+    "artist": "Fatboy Slim",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Setting ___",
+    "answer": "Sun",
+    "artist": "The Chemical Brothers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Block Rockin' ___",
+    "answer": "Beats",
+    "artist": "The Chemical Brothers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hey Boy Hey ___",
+    "answer": "Girl",
+    "artist": "The Chemical Brothers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Let Forever ___",
+    "answer": "Be",
+    "artist": "The Chemical Brothers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Star ___",
+    "answer": "Guitar",
+    "artist": "The Chemical Brothers",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Out of ___",
+    "answer": "Space",
+    "artist": "The Prodigy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "No Good (Start the ___)",
+    "answer": "Dance",
+    "artist": "The Prodigy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Voodoo ___",
+    "answer": "People",
+    "artist": "The Prodigy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Invaders Must ___",
+    "answer": "Die",
+    "artist": "The Prodigy",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Born ___",
+    "answer": "Slippy",
+    "artist": "Underworld",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Unfinished ___",
+    "answer": "Sympathy",
+    "artist": "Massive Attack",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Safe from ___",
+    "answer": "Harm",
+    "artist": "Massive Attack",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Virtual ___",
+    "answer": "Insanity",
+    "artist": "Jamiroquai",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Cosmic ___",
+    "answer": "Girl",
+    "artist": "Jamiroquai",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Canned ___",
+    "answer": "Heat",
+    "artist": "Jamiroquai",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Deeper ___",
+    "answer": "Underground",
+    "artist": "Jamiroquai",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Da ___",
+    "answer": "Funk",
+    "artist": "Daft Punk",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Something About ___",
+    "answer": "Us",
+    "artist": "Daft Punk",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Robot ___",
+    "answer": "Rock",
+    "artist": "Daft Punk",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Instant ___",
+    "answer": "Crush",
+    "artist": "Daft Punk",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lose Yourself to ___",
+    "answer": "Dance",
+    "artist": "Daft Punk",
+    "category": "Modern"
+  },
+  {
+    "clue": "Give Life Back to ___",
+    "answer": "Music",
+    "artist": "Daft Punk",
+    "category": "Modern"
+  },
+  {
+    "clue": "Doin' It ___",
+    "answer": "Right",
+    "artist": "Daft Punk",
+    "category": "Modern"
+  },
+  {
+    "clue": "Justify My ___",
+    "answer": "Love",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Deeper and ___",
+    "answer": "Deeper",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I'll ___",
+    "answer": "Remember",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Human ___",
+    "answer": "Nature",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Bedtime ___",
+    "answer": "Story",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "You'll ___",
+    "answer": "See",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Cry for Me ___",
+    "answer": "Argentina",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Nothing Really ___",
+    "answer": "Matters",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Stranger",
+    "answer": "Beautiful",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Tell ___",
+    "answer": "Me",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "What It Feels Like for a ___",
+    "answer": "Girl",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Die Another ___",
+    "answer": "Day",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "4 ___",
+    "answer": "Minutes",
+    "artist": "Madonna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Give Me All Your ___",
+    "answer": "Luvin",
+    "artist": "Madonna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Living for ___",
+    "answer": "Love",
+    "artist": "Madonna",
+    "category": "Modern"
+  },
+  {
+    "clue": "I'm Your Baby ___",
+    "answer": "Tonight",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All the Man That I ___",
+    "answer": "Need",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I'm Every ___",
+    "answer": "Woman",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Run to ___",
+    "answer": "You",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Exhale (Shoop ___)",
+    "answer": "Shoop",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Step by ___",
+    "answer": "Step",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "My Love Is Your ___",
+    "answer": "Love",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Heartbreak ___",
+    "answer": "Hotel",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "When You ___",
+    "answer": "Believe",
+    "artist": "Whitney Houston and Mariah Carey",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "It's Not Right but It's ___",
+    "answer": "Okay",
+    "artist": "Whitney Houston",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "That's the Way Love ___",
+    "answer": "Goes",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Any Time, Any ___",
+    "answer": "Place",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Together ___",
+    "answer": "Again",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Got 'til It's ___",
+    "answer": "Gone",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Get ___",
+    "answer": "Lonely",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Doesn't Really ___",
+    "answer": "Matter",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All for ___",
+    "answer": "You",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Someone to Call My ___",
+    "answer": "Lover",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Cat",
+    "answer": "Black",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Love Will Never Do (Without ___)",
+    "answer": "You",
+    "artist": "Janet Jackson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "If You Had My ___",
+    "answer": "Love",
+    "artist": "Jennifer Lopez",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Waiting for ___",
+    "answer": "Tonight",
+    "artist": "Jennifer Lopez",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Love Don't Cost a ___",
+    "answer": "Thing",
+    "artist": "Jennifer Lopez",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I'm ___",
+    "answer": "Real",
+    "artist": "Jennifer Lopez",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ain't It ___",
+    "answer": "Funny",
+    "artist": "Jennifer Lopez",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Jenny from the ___",
+    "answer": "Block",
+    "artist": "Jennifer Lopez",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ain't Your ___",
+    "answer": "Mama",
+    "artist": "Jennifer Lopez",
+    "category": "Modern"
+  },
+  {
+    "clue": "Whenever, ___",
+    "answer": "Wherever",
+    "artist": "Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Underneath Your ___",
+    "answer": "Clothes",
+    "artist": "Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Objection (___)",
+    "answer": "Tango",
+    "artist": "Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "La ___",
+    "answer": "Tortura",
+    "artist": "Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hips Don't ___",
+    "answer": "Lie",
+    "artist": "Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Waka Waka (This Time for ___)",
+    "answer": "Africa",
+    "artist": "Shakira",
+    "category": "Modern"
+  },
+  {
+    "clue": "Can't Remember to Forget ___",
+    "answer": "You",
+    "artist": "Shakira",
+    "category": "Modern"
+  },
+  {
+    "clue": "Ride wit ___",
+    "answer": "Me",
+    "artist": "Nelly",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Grammar",
+    "answer": "Country",
+    "artist": "Nelly",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Air Force ___",
+    "answer": "Ones",
+    "artist": "Nelly",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shake Ya ___",
+    "answer": "Tailfeather",
+    "artist": "Nelly",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Over and ___",
+    "answer": "Over",
+    "artist": "Nelly",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Many ___",
+    "answer": "Men",
+    "artist": "50 Cent",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Just a Lil ___",
+    "answer": "Bit",
+    "artist": "50 Cent",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Window ___",
+    "answer": "Shopper",
+    "artist": "50 Cent",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Inferno",
+    "answer": "Disco",
+    "artist": "50 Cent",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ayo ___",
+    "answer": "Technology",
+    "artist": "50 Cent",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "How We ___",
+    "answer": "Do",
+    "artist": "The Game",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hate It or Love ___",
+    "answer": "It",
+    "artist": "The Game",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Caught ___",
+    "answer": "Up",
+    "artist": "Usher",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "U Don't Have to ___",
+    "answer": "Call",
+    "artist": "Usher",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Love in This ___",
+    "answer": "Club",
+    "artist": "Usher",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "DJ Got Us Fallin' in ___",
+    "answer": "Love",
+    "artist": "Usher",
+    "category": "Modern"
+  },
+  {
+    "clue": "There Goes My ___",
+    "answer": "Baby",
+    "artist": "Usher",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Don't ___",
+    "answer": "Care",
+    "artist": "Ed Sheeran and Justin Bieber",
+    "category": "Modern"
+  },
+  {
+    "clue": "All Falls ___",
+    "answer": "Down",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Jesus ___",
+    "answer": "Walks",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Gold ___",
+    "answer": "Digger",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Touch the ___",
+    "answer": "Sky",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Flashing ___",
+    "answer": "Lights",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Can't Tell Me ___",
+    "answer": "Nothing",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Lockdown",
+    "answer": "Love",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All of the ___",
+    "answer": "Lights",
+    "artist": "Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "Niggas in ___",
+    "answer": "Paris",
+    "artist": "Jay-Z and Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "No Church in the ___",
+    "answer": "Wild",
+    "artist": "Jay-Z and Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "Ultralight ___",
+    "answer": "Beam",
+    "artist": "Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "Father Stretch My ___",
+    "answer": "Hands",
+    "artist": "Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ God",
+    "answer": "Follow",
+    "artist": "Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "Off the ___",
+    "answer": "Grid",
+    "artist": "Kanye West",
+    "category": "Modern"
+  },
+  {
+    "clue": "Let Me ___",
+    "answer": "Ride",
+    "artist": "Dr. Dre",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Keep Their Heads ___",
+    "answer": "Ringin",
+    "artist": "Dr. Dre",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Need a ___",
+    "answer": "Doctor",
+    "artist": "Dr. Dre",
+    "category": "Modern"
+  },
+  {
+    "clue": "Young, Wild and ___",
+    "answer": "Free",
+    "artist": "Snoop Dogg and Wiz Khalifa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Sensual ___",
+    "answer": "Seduction",
+    "artist": "Snoop Dogg",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Elevators (Me and ___)",
+    "answer": "You",
+    "artist": "Outkast",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Whole ___",
+    "answer": "World",
+    "artist": "Outkast",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Morris ___",
+    "answer": "Brown",
+    "artist": "Outkast",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Sing for the ___",
+    "answer": "Moment",
+    "artist": "Eminem",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Like Toy ___",
+    "answer": "Soldiers",
+    "artist": "Eminem",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shake ___",
+    "answer": "That",
+    "artist": "Eminem",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Smack ___",
+    "answer": "That",
+    "artist": "Akon",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Not ___",
+    "answer": "Afraid",
+    "artist": "Eminem",
+    "category": "Modern"
+  },
+  {
+    "clue": "Love the Way You ___",
+    "answer": "Lie",
+    "artist": "Eminem",
+    "category": "Modern"
+  },
+  {
+    "clue": "Rap ___",
+    "answer": "God",
+    "artist": "Eminem",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Monster",
+    "answer": "The",
+    "artist": "Eminem",
+    "category": "Modern"
+  },
+  {
+    "clue": "Walk on ___",
+    "answer": "Water",
+    "artist": "Eminem",
+    "category": "Modern"
+  },
+  {
+    "clue": "Somebody Save ___",
+    "answer": "Me",
+    "artist": "Eminem",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ (H.O.V.A.)",
+    "answer": "Izzo",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Girls, Girls, ___",
+    "answer": "Girls",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Change ___",
+    "answer": "Clothes",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Moment of ___",
+    "answer": "Clarity",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Show Me What You ___",
+    "answer": "Got",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Run This ___",
+    "answer": "Town",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Forever",
+    "answer": "Young",
+    "artist": "Jay-Z",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Holy ___",
+    "answer": "Grail",
+    "artist": "Jay-Z",
+    "category": "Modern"
+  },
+  {
+    "clue": "Tom ___",
+    "answer": "Ford",
+    "artist": "Jay-Z",
+    "category": "Modern"
+  },
+  {
+    "clue": "The Story of ___",
+    "answer": "OJ",
+    "artist": "Jay-Z",
+    "category": "Modern"
+  },
+  {
+    "clue": "Like You'll Never See Me ___",
+    "answer": "Again",
+    "artist": "Alicia Keys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Try Sleeping with a Broken ___",
+    "answer": "Heart",
+    "artist": "Alicia Keys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Un-Thinkable (I'm ___)",
+    "answer": "Ready",
+    "artist": "Alicia Keys",
+    "category": "Modern"
+  },
+  {
+    "clue": "Brand New ___",
+    "answer": "Me",
+    "artist": "Alicia Keys",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cry Me a ___",
+    "answer": "River",
+    "artist": "Justin Timberlake",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Like I Love ___",
+    "answer": "You",
+    "artist": "Justin Timberlake",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Rock Your ___",
+    "answer": "Body",
+    "artist": "Justin Timberlake",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "What Goes Around... Comes ___",
+    "answer": "Around",
+    "artist": "Justin Timberlake",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Summer ___",
+    "answer": "Love",
+    "artist": "Justin Timberlake",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Suit and ___",
+    "answer": "Tie",
+    "artist": "Justin Timberlake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Take Back the ___",
+    "answer": "Night",
+    "artist": "Justin Timberlake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Not a Bad ___",
+    "answer": "Thing",
+    "artist": "Justin Timberlake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Can't Stop the ___",
+    "answer": "Feeling",
+    "artist": "Justin Timberlake",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Something",
+    "answer": "Say",
+    "artist": "Justin Timberlake",
+    "category": "Modern"
+  },
+  {
+    "clue": "She Will Be ___",
+    "answer": "Loved",
+    "artist": "Maroon 5",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "This ___",
+    "answer": "Love",
+    "artist": "Maroon 5",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Harder to ___",
+    "answer": "Breathe",
+    "artist": "Maroon 5",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Sunday ___",
+    "answer": "Morning",
+    "artist": "Maroon 5",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Makes Me ___",
+    "answer": "Wonder",
+    "artist": "Maroon 5",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Wake Up ___",
+    "answer": "Call",
+    "artist": "Maroon 5",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Moves Like ___",
+    "answer": "Jagger",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "One ___ Night",
+    "answer": "More",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Somebody",
+    "answer": "Love",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "This Summer's Gonna ___",
+    "answer": "Hurt",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "Don't Wanna ___",
+    "answer": "Know",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "What Lovers ___",
+    "answer": "Do",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "Girls Like ___",
+    "answer": "You",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "Nobody's ___",
+    "answer": "Love",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Mistakes",
+    "answer": "Beautiful",
+    "artist": "Maroon 5",
+    "category": "Modern"
+  },
+  {
+    "clue": "Call Me ___",
+    "answer": "Maybe",
+    "artist": "Carly Rae Jepsen",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Really Like ___",
+    "answer": "You",
+    "artist": "Carly Rae Jepsen",
+    "category": "Modern"
+  },
+  {
+    "clue": "Run Away with ___",
+    "answer": "Me",
+    "artist": "Carly Rae Jepsen",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cut to the ___",
+    "answer": "Feeling",
+    "artist": "Carly Rae Jepsen",
+    "category": "Modern"
+  },
+  {
+    "clue": "Somebody That I Used to ___",
+    "answer": "Know",
+    "artist": "Gotye",
+    "category": "Modern"
+  },
+  {
+    "clue": "Some ___",
+    "answer": "Nights",
+    "artist": "fun.",
+    "category": "Modern"
+  },
+  {
+    "clue": "Carry ___",
+    "answer": "On",
+    "artist": "fun.",
+    "category": "Modern"
+  },
+  {
+    "clue": "Thrift ___",
+    "answer": "Shop",
+    "artist": "Macklemore and Ryan Lewis",
+    "category": "Modern"
+  },
+  {
+    "clue": "Can't Hold ___",
+    "answer": "Us",
+    "artist": "Macklemore and Ryan Lewis",
+    "category": "Modern"
+  },
+  {
+    "clue": "Same ___",
+    "answer": "Love",
+    "artist": "Macklemore and Ryan Lewis",
+    "category": "Modern"
+  },
+  {
+    "clue": "Blurred ___",
+    "answer": "Lines",
+    "artist": "Robin Thicke",
+    "category": "Modern"
+  },
+  {
+    "clue": "Whatcha ___",
+    "answer": "Say",
+    "artist": "Jason Derulo",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ridin' ___",
+    "answer": "Solo",
+    "artist": "Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "It ___",
+    "answer": "Girl",
+    "artist": "Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Talk ___",
+    "answer": "Dirty",
+    "artist": "Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "The Other ___",
+    "answer": "Side",
+    "artist": "Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Marry ___",
+    "answer": "You",
+    "artist": "Bruno Mars",
+    "category": "Modern"
+  },
+  {
+    "clue": "Want to Want ___",
+    "answer": "Me",
+    "artist": "Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Take You ___",
+    "answer": "Dancing",
+    "artist": "Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Savage ___",
+    "answer": "Love",
+    "artist": "Jawsh 685 and Jason Derulo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Stop and ___",
+    "answer": "Stare",
+    "artist": "OneRepublic",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "All the Right ___",
+    "answer": "Moves",
+    "artist": "OneRepublic",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Counting ___",
+    "answer": "Stars",
+    "artist": "OneRepublic",
+    "category": "Modern"
+  },
+  {
+    "clue": "If I Lose ___",
+    "answer": "Myself",
+    "artist": "OneRepublic",
+    "category": "Modern"
+  },
+  {
+    "clue": "Love Runs ___",
+    "answer": "Out",
+    "artist": "OneRepublic",
+    "category": "Modern"
+  },
+  {
+    "clue": "Wherever I ___",
+    "answer": "Go",
+    "artist": "OneRepublic",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Ain't ___",
+    "answer": "Worried",
+    "artist": "OneRepublic",
+    "category": "Modern"
+  },
+  {
+    "clue": "It's ___",
+    "answer": "Time",
+    "artist": "Imagine Dragons",
+    "category": "Modern"
+  },
+  {
+    "clue": "On Top of the ___",
+    "answer": "World",
+    "artist": "Imagine Dragons",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Bet My ___",
+    "answer": "Life",
+    "artist": "Imagine Dragons",
+    "category": "Modern"
+  },
+  {
+    "clue": "Whatever It ___",
+    "answer": "Takes",
+    "artist": "Imagine Dragons",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Liar",
+    "answer": "Bad",
+    "artist": "Imagine Dragons",
+    "category": "Modern"
+  },
+  {
+    "clue": "Follow ___",
+    "answer": "You",
+    "artist": "Imagine Dragons",
+    "category": "Modern"
+  },
+  {
+    "clue": "The One That Got ___",
+    "answer": "Away",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Part of ___",
+    "answer": "Me",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Wide ___",
+    "answer": "Awake",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "This Is How We ___",
+    "answer": "Do",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Chained to the ___",
+    "answer": "Rhythm",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Swish ___",
+    "answer": "Swish",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bon ___",
+    "answer": "Appetit",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Never Really ___",
+    "answer": "Over",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Harleys in ___",
+    "answer": "Hawaii",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Woman's ___",
+    "answer": "World",
+    "artist": "Katy Perry",
+    "category": "Modern"
+  },
+  {
+    "clue": "One Less Lonely ___",
+    "answer": "Girl",
+    "artist": "Justin Bieber",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Eenie ___",
+    "answer": "Meenie",
+    "artist": "Justin Bieber and Sean Kingston",
+    "category": "Modern"
+  },
+  {
+    "clue": "Never Say ___",
+    "answer": "Never",
+    "artist": "Justin Bieber",
+    "category": "Modern"
+  },
+  {
+    "clue": "Beauty and a ___",
+    "answer": "Beat",
+    "artist": "Justin Bieber",
+    "category": "Modern"
+  },
+  {
+    "clue": "Where Are Ü ___",
+    "answer": "Now",
+    "artist": "Skrillex and Diplo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cold ___",
+    "answer": "Water",
+    "artist": "Major Lazer",
+    "category": "Modern"
+  },
+  {
+    "clue": "Let Me Love ___",
+    "answer": "You",
+    "artist": "DJ Snake",
+    "category": "Modern"
+  },
+  {
+    "clue": "I'm the ___",
+    "answer": "One",
+    "artist": "DJ Khaled",
+    "category": "Modern"
+  },
+  {
+    "clue": "10,000 ___",
+    "answer": "Hours",
+    "artist": "Dan + Shay and Justin Bieber",
+    "category": "Modern"
+  },
+  {
+    "clue": "Off My ___",
+    "answer": "Face",
+    "artist": "Justin Bieber",
+    "category": "Modern"
+  },
+  {
+    "clue": "Quit Playing ___",
+    "answer": "Games",
+    "artist": "Backstreet Boys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "As Long as You ___ Me",
+    "answer": "Love",
+    "artist": "Backstreet Boys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Larger Than ___",
+    "answer": "Life",
+    "artist": "Backstreet Boys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Show Me the Meaning of Being ___",
+    "answer": "Lonely",
+    "artist": "Backstreet Boys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shape of My ___",
+    "answer": "Heart",
+    "artist": "Backstreet Boys",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Tearin' Up My ___",
+    "answer": "Heart",
+    "artist": "NSYNC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "God Must Have Spent a Little More ___ on You",
+    "answer": "Time",
+    "artist": "NSYNC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Music of My ___",
+    "answer": "Heart",
+    "artist": "NSYNC and Gloria Estefan",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "It's Gonna Be ___",
+    "answer": "Me",
+    "artist": "NSYNC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "This I ___ You",
+    "answer": "Promise",
+    "artist": "NSYNC",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "(You Drive Me) ___",
+    "answer": "Crazy",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "From the Bottom of My Broken ___",
+    "answer": "Heart",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Let Me Be the Last to ___",
+    "answer": "Know",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I'm Not a Girl, Not Yet a ___",
+    "answer": "Woman",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Piece of ___",
+    "answer": "Me",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Break the ___",
+    "answer": "Ice",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "If U Seek ___",
+    "answer": "Amy",
+    "artist": "Britney Spears",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hold It Against ___",
+    "answer": "Me",
+    "artist": "Britney Spears",
+    "category": "Modern"
+  },
+  {
+    "clue": "Till the World ___",
+    "answer": "Ends",
+    "artist": "Britney Spears",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Wanna ___",
+    "answer": "Go",
+    "artist": "Britney Spears",
+    "category": "Modern"
+  },
+  {
+    "clue": "Hold Me ___",
+    "answer": "Closer",
+    "artist": "Elton John and Britney Spears",
+    "category": "Modern"
+  },
+  {
+    "clue": "No, No, ___",
+    "answer": "No",
+    "artist": "Destiny's Child",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Bills, Bills, ___",
+    "answer": "Bills",
+    "artist": "Destiny's Child",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Bug a ___",
+    "answer": "Boo",
+    "artist": "Destiny's Child",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Nasty ___",
+    "answer": "Girl",
+    "artist": "Destiny's Child",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Boy",
+    "answer": "Baby",
+    "artist": "Beyoncé",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Naughty ___",
+    "answer": "Girl",
+    "artist": "Beyoncé",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Check on ___",
+    "answer": "It",
+    "artist": "Beyoncé",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Ring the ___",
+    "answer": "Alarm",
+    "artist": "Beyoncé",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Beautiful ___",
+    "answer": "Liar",
+    "artist": "Beyoncé and Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Get Me ___",
+    "answer": "Bodied",
+    "artist": "Beyoncé",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Run the World (___)",
+    "answer": "Girls",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Love on ___",
+    "answer": "Top",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Best Thing I Never ___",
+    "answer": "Had",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "End of ___",
+    "answer": "Time",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pretty ___",
+    "answer": "Hurts",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Drunk in ___",
+    "answer": "Love",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Don't Hurt ___",
+    "answer": "Yourself",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Daddy ___",
+    "answer": "Lessons",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "6 ___",
+    "answer": "Inch",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cuff ___",
+    "answer": "It",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Alien ___",
+    "answer": "Superstar",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "America Has a ___",
+    "answer": "Problem",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "Texas ___ 'Em",
+    "answer": "Hold",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "16 ___",
+    "answer": "Carriages",
+    "artist": "Beyoncé",
+    "category": "Modern"
+  },
+  {
+    "clue": "II Most ___",
+    "answer": "Wanted",
+    "artist": "Beyoncé and Miley Cyrus",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pon de ___",
+    "answer": "Replay",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "If It's Lovin' That You ___",
+    "answer": "Want",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "We ___",
+    "answer": "Ride",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Break It ___",
+    "answer": "Off",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shut Up and ___",
+    "answer": "Drive",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hate That I Love ___",
+    "answer": "You",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Live Your ___",
+    "answer": "Life",
+    "artist": "T.I.",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Russian ___",
+    "answer": "Roulette",
+    "artist": "Rihanna",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Man ___",
+    "answer": "Down",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "California King ___",
+    "answer": "Bed",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cheers (Drink to ___)",
+    "answer": "That",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Where Have You ___",
+    "answer": "Been",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pour It ___",
+    "answer": "Up",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "What ___",
+    "answer": "Now",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bitch Better Have My ___",
+    "answer": "Money",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Needed ___",
+    "answer": "Me",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Love on the ___",
+    "answer": "Brain",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Kiss It ___",
+    "answer": "Better",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Wild ___",
+    "answer": "Thoughts",
+    "artist": "DJ Khaled",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lift Me ___",
+    "answer": "Up",
+    "artist": "Rihanna",
+    "category": "Modern"
+  },
+  {
+    "clue": "Rumour Has ___",
+    "answer": "It",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "Turning ___",
+    "answer": "Tables",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "Don't You ___",
+    "answer": "Remember",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "One and ___",
+    "answer": "Only",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "Million Years ___",
+    "answer": "Ago",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "Oh My ___",
+    "answer": "God",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Drink ___",
+    "answer": "Wine",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "Can I Get ___",
+    "answer": "It",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "My Little ___",
+    "answer": "Love",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "To Be ___",
+    "answer": "Loved",
+    "artist": "Adele",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lego ___",
+    "answer": "House",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "The A ___",
+    "answer": "Team",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Give Me ___",
+    "answer": "Love",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "I See ___",
+    "answer": "Fire",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ People",
+    "answer": "Beautiful",
+    "artist": "Ed Sheeran and Khalid",
+    "category": "Modern"
+  },
+  {
+    "clue": "South of the ___",
+    "answer": "Border",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Take Me Back to ___",
+    "answer": "London",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cross ___",
+    "answer": "Me",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Remember the ___",
+    "answer": "Name",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Overpass ___",
+    "answer": "Graffiti",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Visiting ___",
+    "answer": "Hours",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "The Joker and the ___",
+    "answer": "Queen",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Eyes ___",
+    "answer": "Closed",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Life Goes ___",
+    "answer": "On",
+    "artist": "Ed Sheeran",
+    "category": "Modern"
+  },
+  {
+    "clue": "Tennis ___",
+    "answer": "Court",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "Green ___",
+    "answer": "Light",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "Perfect ___",
+    "answer": "Places",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "Homemade ___",
+    "answer": "Dynamite",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "Solar ___",
+    "answer": "Power",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "What Was ___",
+    "answer": "That",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "Man of the ___",
+    "answer": "Year",
+    "artist": "Lorde",
+    "category": "Modern"
+  },
+  {
+    "clue": "Where Is the ___",
+    "answer": "Love",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Shut ___",
+    "answer": "Up",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Let's Get It ___",
+    "answer": "Started",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Phunk with My ___",
+    "answer": "Heart",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Pump ___",
+    "answer": "It",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "I Gotta ___",
+    "answer": "Feeling",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Boom Boom ___",
+    "answer": "Pow",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Meet Me ___",
+    "answer": "Halfway",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Imma ___",
+    "answer": "Be",
+    "artist": "Black Eyed Peas",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Rock That ___",
+    "answer": "Body",
+    "artist": "Black Eyed Peas",
+    "category": "Modern"
+  },
+  {
+    "clue": "The Time (Dirty ___)",
+    "answer": "Bit",
+    "artist": "Black Eyed Peas",
+    "category": "Modern"
+  },
+  {
+    "clue": "Come Get It ___",
+    "answer": "Bae",
+    "artist": "Pharrell Williams",
+    "category": "Modern"
+  },
+  {
+    "clue": "Marilyn ___",
+    "answer": "Monroe",
+    "artist": "Pharrell Williams",
+    "category": "Modern"
+  },
+  {
+    "clue": "Can I Have It Like ___",
+    "answer": "That",
+    "artist": "Pharrell Williams",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Turn Me ___",
+    "answer": "On",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Where Them Girls ___",
+    "answer": "At",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Gettin' Over ___",
+    "answer": "You",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Who's That ___",
+    "answer": "Chick",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Little Bad ___",
+    "answer": "Girl",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "She Wolf (Falling to ___)",
+    "answer": "Pieces",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Can Only ___",
+    "answer": "Imagine",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lovers on the ___",
+    "answer": "Sun",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Shot Me ___",
+    "answer": "Down",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bang My ___",
+    "answer": "Head",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Like I ___",
+    "answer": "Do",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Don't Leave Me ___",
+    "answer": "Alone",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "I'm Good (___)",
+    "answer": "Blue",
+    "artist": "David Guetta and Bebe Rexha",
+    "category": "Modern"
+  },
+  {
+    "clue": "Crazy What Love Can ___",
+    "answer": "Do",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Baby Don't Hurt ___",
+    "answer": "Me",
+    "artist": "David Guetta",
+    "category": "Modern"
+  },
+  {
+    "clue": "Fade into ___",
+    "answer": "Darkness",
+    "artist": "Avicii",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lay Me ___",
+    "answer": "Down",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "For a Better ___",
+    "answer": "Day",
+    "artist": "Avicii",
+    "category": "Modern"
+  },
+  {
+    "clue": "I'm Not the Only ___",
+    "answer": "One",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "Money on My ___",
+    "answer": "Mind",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "La La ___",
+    "answer": "La",
+    "artist": "Naughty Boy and Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "Writing's on the ___",
+    "answer": "Wall",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "Dancing with a ___",
+    "answer": "Stranger",
+    "artist": "Sam Smith and Normani",
+    "category": "Modern"
+  },
+  {
+    "clue": "How Do You ___",
+    "answer": "Sleep",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "I'm Not Here to Make ___",
+    "answer": "Friends",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "Love Me ___",
+    "answer": "More",
+    "artist": "Sam Smith",
+    "category": "Modern"
+  },
+  {
+    "clue": "Tick ___",
+    "answer": "Tock",
+    "artist": "Clean Bandit",
+    "category": "Modern"
+  },
+  {
+    "clue": "Sun Comes ___",
+    "answer": "Up",
+    "artist": "Rudimental",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Live",
+    "answer": "Let",
+    "artist": "Rudimental",
+    "category": "Modern"
+  },
+  {
+    "clue": "Feels Like ___",
+    "answer": "Home",
+    "artist": "Sigala",
+    "category": "Modern"
+  },
+  {
+    "clue": "We Got ___",
+    "answer": "Love",
+    "artist": "Sigala",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lasting ___",
+    "answer": "Lover",
+    "artist": "Sigala and James Arthur",
+    "category": "Modern"
+  },
+  {
+    "clue": "You for ___",
+    "answer": "Me",
+    "artist": "Sigala",
+    "category": "Modern"
+  },
+  {
+    "clue": "Living Without ___",
+    "answer": "You",
+    "artist": "Sigala",
+    "category": "Modern"
+  },
+  {
+    "clue": "Out ___",
+    "answer": "Out",
+    "artist": "Jax Jones and Joel Corry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Where Did You ___",
+    "answer": "Go",
+    "artist": "Jax Jones",
+    "category": "Modern"
+  },
+  {
+    "clue": "What Would You ___",
+    "answer": "Do",
+    "artist": "Joel Corry",
+    "category": "Modern"
+  },
+  {
+    "clue": "Dance Around ___",
+    "answer": "It",
+    "artist": "Joel Corry",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Climb",
+    "answer": "The",
+    "artist": "Miley Cyrus",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Can't Be ___",
+    "answer": "Tamed",
+    "artist": "Miley Cyrus",
+    "category": "Modern"
+  },
+  {
+    "clue": "Nothing Breaks Like a ___",
+    "answer": "Heart",
+    "artist": "Mark Ronson and Miley Cyrus",
+    "category": "Modern"
+  },
+  {
+    "clue": "Slide ___",
+    "answer": "Away",
+    "artist": "Miley Cyrus",
+    "category": "Modern"
+  },
+  {
+    "clue": "Mother's ___",
+    "answer": "Daughter",
+    "artist": "Miley Cyrus",
+    "category": "Modern"
+  },
+  {
+    "clue": "Angels Like ___",
+    "answer": "You",
+    "artist": "Miley Cyrus",
+    "category": "Modern"
+  },
+  {
+    "clue": "Black and ___",
+    "answer": "Yellow",
+    "artist": "Wiz Khalifa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Roll ___",
+    "answer": "Up",
+    "artist": "Wiz Khalifa",
+    "category": "Modern"
+  },
+  {
+    "clue": "We Dem ___",
+    "answer": "Boyz",
+    "artist": "Wiz Khalifa",
+    "category": "Modern"
+  },
+  {
+    "clue": "See You ___",
+    "answer": "Again",
+    "artist": "Wiz Khalifa and Charlie Puth",
+    "category": "Modern"
+  },
+  {
+    "clue": "The Lazy ___",
+    "answer": "Song",
+    "artist": "Bruno Mars",
+    "category": "Modern"
+  },
+  {
+    "clue": "Count on ___",
+    "answer": "Me",
+    "artist": "Bruno Mars",
+    "category": "Modern"
+  },
+  {
+    "clue": "It Will ___",
+    "answer": "Rain",
+    "artist": "Bruno Mars",
+    "category": "Modern"
+  },
+  {
+    "clue": "Nothin' on ___",
+    "answer": "You",
+    "artist": "B.o.B",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Versace on the ___",
+    "answer": "Floor",
+    "artist": "Bruno Mars",
+    "category": "Modern"
+  },
+  {
+    "clue": "Leave the Door ___",
+    "answer": "Open",
+    "artist": "Silk Sonic",
+    "category": "Modern"
+  },
+  {
+    "clue": "Smokin out the ___",
+    "answer": "Window",
+    "artist": "Silk Sonic",
+    "category": "Modern"
+  },
+  {
+    "clue": "Die with a ___",
+    "answer": "Smile",
+    "artist": "Lady Gaga and Bruno Mars",
+    "category": "Modern"
+  },
+  {
+    "clue": "Dance in the ___",
+    "answer": "Dark",
+    "artist": "Lady Gaga",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Edge of ___",
+    "answer": "Glory",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Marry the ___",
+    "answer": "Night",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Do What U ___",
+    "answer": "Want",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Always Remember Us This ___",
+    "answer": "Way",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "I'll Never Love ___",
+    "answer": "Again",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Stupid ___",
+    "answer": "Love",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Sour ___",
+    "answer": "Candy",
+    "artist": "Lady Gaga and BLACKPINK",
+    "category": "Modern"
+  },
+  {
+    "clue": "Free ___",
+    "answer": "Woman",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Hold My ___",
+    "answer": "Hand",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Mary",
+    "answer": "Bloody",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "everything i ___",
+    "answer": "wanted",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "bury a ___",
+    "answer": "friend",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "when the party's ___",
+    "answer": "over",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "you should see me in a ___",
+    "answer": "crown",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "all the good girls go to ___",
+    "answer": "hell",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "Getting ___",
+    "answer": "Older",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lost ___",
+    "answer": "Cause",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "Halley's ___",
+    "answer": "Comet",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "What Was I Made ___",
+    "answer": "For",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "L'Amour de Ma ___",
+    "answer": "Vie",
+    "artist": "Billie Eilish",
+    "category": "Modern"
+  },
+  {
+    "clue": "favorite ___",
+    "answer": "crime",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "enough for ___",
+    "answer": "you",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "jealousy, ___",
+    "answer": "jealousy",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "bad idea ___",
+    "answer": "right",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "love is ___",
+    "answer": "embarrassing",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "all-american ___",
+    "answer": "bitch",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "making the ___",
+    "answer": "bed",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "pretty isn't ___",
+    "answer": "pretty",
+    "artist": "Olivia Rodrigo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Because I Liked a ___",
+    "answer": "Boy",
+    "artist": "Sabrina Carpenter",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bed ___",
+    "answer": "Chem",
+    "artist": "Sabrina Carpenter",
+    "category": "Modern"
+  },
+  {
+    "clue": "Sharpest ___",
+    "answer": "Tool",
+    "artist": "Sabrina Carpenter",
+    "category": "Modern"
+  },
+  {
+    "clue": "Busy ___",
+    "answer": "Woman",
+    "artist": "Sabrina Carpenter",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Graces",
+    "answer": "Good",
+    "artist": "Sabrina Carpenter",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pink Pony ___",
+    "answer": "Club",
+    "artist": "Chappell Roan",
+    "category": "Modern"
+  },
+  {
+    "clue": "Red Wine ___",
+    "answer": "Supernova",
+    "artist": "Chappell Roan",
+    "category": "Modern"
+  },
+  {
+    "clue": "My Kink Is ___",
+    "answer": "Karma",
+    "artist": "Chappell Roan",
+    "category": "Modern"
+  },
+  {
+    "clue": "Naked in ___",
+    "answer": "Manhattan",
+    "artist": "Chappell Roan",
+    "category": "Modern"
+  },
+  {
+    "clue": "Good Luck, ___!",
+    "answer": "Babe",
+    "artist": "Chappell Roan",
+    "category": "Modern"
+  },
+  {
+    "clue": "Hot to ___!",
+    "answer": "Go",
+    "artist": "Chappell Roan",
+    "category": "Modern"
+  },
+  {
+    "clue": "Heat ___",
+    "answer": "Waves",
+    "artist": "Glass Animals",
+    "category": "Modern"
+  },
+  {
+    "clue": "Be the ___",
+    "answer": "One",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Hotter Than ___",
+    "answer": "Hell",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Blow Your ___",
+    "answer": "Mind",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Walls",
+    "answer": "These",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Good in ___",
+    "answer": "Bed",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Boys Will Be ___",
+    "answer": "Boys",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "French ___",
+    "answer": "Exit",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "End of an ___",
+    "answer": "Era",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Falling ___",
+    "answer": "Forever",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Anything for ___",
+    "answer": "Love",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Happy for ___",
+    "answer": "You",
+    "artist": "Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Scared to Be ___",
+    "answer": "Lonely",
+    "artist": "Martin Garrix and Dua Lipa",
+    "category": "Modern"
+  },
+  {
+    "clue": "Montero (Call Me by Your ___)",
+    "answer": "Name",
+    "artist": "Lil Nas X",
+    "category": "Modern"
+  },
+  {
+    "clue": "Sun Goes ___",
+    "answer": "Down",
+    "artist": "Lil Nas X",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lost in the ___",
+    "answer": "Citadel",
+    "artist": "Lil Nas X",
+    "category": "Modern"
+  },
+  {
+    "clue": "Hold On, We're Going ___",
+    "answer": "Home",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Nice for ___",
+    "answer": "What",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Toosie ___",
+    "answer": "Slide",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Laugh Now Cry ___",
+    "answer": "Later",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Way 2 ___",
+    "answer": "Sexy",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Knife ___",
+    "answer": "Talk",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Flex",
+    "answer": "Rich",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Jimmy ___",
+    "answer": "Cooks",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Search and ___",
+    "answer": "Rescue",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "First Person ___",
+    "answer": "Shooter",
+    "artist": "Drake",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bitch, Don't Kill My ___",
+    "answer": "Vibe",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Poetic ___",
+    "answer": "Justice",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pray for ___",
+    "answer": "Me",
+    "artist": "Kendrick Lamar and The Weeknd",
+    "category": "Modern"
+  },
+  {
+    "clue": "Die ___",
+    "answer": "Hard",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Count Me ___",
+    "answer": "Out",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Father ___",
+    "answer": "Time",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Like ___",
+    "answer": "That",
+    "artist": "Future and Metro Boomin",
+    "category": "Modern"
+  },
+  {
+    "clue": "Meet the ___",
+    "answer": "Grahams",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Man at the ___",
+    "answer": "Garden",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "squabble ___",
+    "answer": "up",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "TV ___",
+    "answer": "Off",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Dodger ___",
+    "answer": "Blue",
+    "artist": "Kendrick Lamar",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pick Up the ___",
+    "answer": "Phone",
+    "artist": "Travis Scott",
+    "category": "Modern"
+  },
+  {
+    "clue": "Stop Trying to Be ___",
+    "answer": "God",
+    "artist": "Travis Scott",
+    "category": "Modern"
+  },
+  {
+    "clue": "Escape ___",
+    "answer": "Plan",
+    "artist": "Travis Scott",
+    "category": "Modern"
+  },
+  {
+    "clue": "Thank ___",
+    "answer": "God",
+    "artist": "Travis Scott",
+    "category": "Modern"
+  },
+  {
+    "clue": "Hollywood's ___",
+    "answer": "Bleeding",
+    "artist": "Post Malone",
+    "category": "Modern"
+  },
+  {
+    "clue": "Take What You ___",
+    "answer": "Want",
+    "artist": "Post Malone",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Had Some ___",
+    "answer": "Help",
+    "artist": "Post Malone",
+    "category": "Modern"
+  },
+  {
+    "clue": "Pour Me a ___",
+    "answer": "Drink",
+    "artist": "Post Malone",
+    "category": "Modern"
+  },
+  {
+    "clue": "Guy for ___",
+    "answer": "That",
+    "artist": "Post Malone",
+    "category": "Modern"
+  },
+  {
+    "clue": "Finer ___",
+    "answer": "Things",
+    "artist": "Post Malone",
+    "category": "Modern"
+  },
+  {
+    "clue": "Truth ___",
+    "answer": "Hurts",
+    "artist": "Lizzo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Good as ___",
+    "answer": "Hell",
+    "artist": "Lizzo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cuz I Love ___",
+    "answer": "You",
+    "artist": "Lizzo",
+    "category": "Modern"
+  },
+  {
+    "clue": "2 Be ___",
+    "answer": "Loved",
+    "artist": "Lizzo",
+    "category": "Modern"
+  },
+  {
+    "clue": "Break ___",
+    "answer": "Free",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bang ___",
+    "answer": "Bang",
+    "artist": "Jessie J, Ariana Grande and Nicki Minaj",
+    "category": "Modern"
+  },
+  {
+    "clue": "One Last ___",
+    "answer": "Time",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "Side to ___",
+    "answer": "Side",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "break up with your girlfriend, i'm ___",
+    "answer": "bored",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "just like ___",
+    "answer": "magic",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "off the ___",
+    "answer": "table",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "safety ___",
+    "answer": "net",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "yes, ___",
+    "answer": "and",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "we can't be ___",
+    "answer": "friends",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "eternal ___",
+    "answer": "sunshine",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "don't wanna break up ___",
+    "answer": "again",
+    "artist": "Ariana Grande",
+    "category": "Modern"
+  },
+  {
+    "clue": "Bad at ___",
+    "answer": "Love",
+    "artist": "Halsey",
+    "category": "Modern"
+  },
+  {
+    "clue": "Now or ___",
+    "answer": "Never",
+    "artist": "Halsey",
+    "category": "Modern"
+  },
+  {
+    "clue": "you should be ___",
+    "answer": "sad",
+    "artist": "Halsey",
+    "category": "Modern"
+  },
+  {
+    "clue": "Don't Let Me ___",
+    "answer": "Down",
+    "artist": "The Chainsmokers",
+    "category": "Modern"
+  },
+  {
+    "clue": "Something Just Like ___",
+    "answer": "This",
+    "artist": "The Chainsmokers and Coldplay",
+    "category": "Modern"
+  },
+  {
+    "clue": "All We ___",
+    "answer": "Know",
+    "artist": "The Chainsmokers",
+    "category": "Modern"
+  },
+  {
+    "clue": "Sick ___",
+    "answer": "Boy",
+    "artist": "The Chainsmokers",
+    "category": "Modern"
+  },
+  {
+    "clue": "Side ___",
+    "answer": "Effects",
+    "artist": "The Chainsmokers",
+    "category": "Modern"
+  },
+  {
+    "clue": "Call You ___",
+    "answer": "Mine",
+    "artist": "The Chainsmokers",
+    "category": "Modern"
+  },
+  {
+    "clue": "Who Do You ___",
+    "answer": "Love",
+    "artist": "The Chainsmokers",
+    "category": "Modern"
+  },
+  {
+    "clue": "Stressed ___",
+    "answer": "Out",
+    "artist": "twenty one pilots",
+    "category": "Modern"
+  },
+  {
+    "clue": "Tear in My ___",
+    "answer": "Heart",
+    "artist": "twenty one pilots",
+    "category": "Modern"
+  },
+  {
+    "clue": "Car ___",
+    "answer": "Radio",
+    "artist": "twenty one pilots",
+    "category": "Modern"
+  },
+  {
+    "clue": "Shy ___",
+    "answer": "Away",
+    "artist": "twenty one pilots",
+    "category": "Modern"
+  },
+  {
+    "clue": "Next ___",
+    "answer": "Semester",
+    "artist": "twenty one pilots",
+    "category": "Modern"
+  },
+  {
+    "clue": "We Don't Talk ___",
+    "answer": "Anymore",
+    "artist": "Charlie Puth",
+    "category": "Modern"
+  },
+  {
+    "clue": "How ___",
+    "answer": "Long",
+    "artist": "Charlie Puth",
+    "category": "Modern"
+  },
+  {
+    "clue": "Done for ___",
+    "answer": "Me",
+    "artist": "Charlie Puth",
+    "category": "Modern"
+  },
+  {
+    "clue": "Left and ___",
+    "answer": "Right",
+    "artist": "Charlie Puth",
+    "category": "Modern"
+  },
+  {
+    "clue": "Since U Been ___",
+    "answer": "Gone",
+    "artist": "Kelly Clarkson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Behind These Hazel ___",
+    "answer": "Eyes",
+    "artist": "Kelly Clarkson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Because of ___",
+    "answer": "You",
+    "artist": "Kelly Clarkson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "My Life Would Suck Without ___",
+    "answer": "You",
+    "artist": "Kelly Clarkson",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Stronger (What Doesn't Kill ___)",
+    "answer": "You",
+    "artist": "Kelly Clarkson",
+    "category": "Modern"
+  },
+  {
+    "clue": "Mr. Know It ___",
+    "answer": "All",
+    "artist": "Kelly Clarkson",
+    "category": "Modern"
+  },
+  {
+    "clue": "Catch My ___",
+    "answer": "Breath",
+    "artist": "Kelly Clarkson",
+    "category": "Modern"
+  },
+  {
+    "clue": "People Like ___",
+    "answer": "Us",
+    "artist": "Kelly Clarkson",
+    "category": "Modern"
+  },
+  {
+    "clue": "Heartbeat ___",
+    "answer": "Song",
+    "artist": "Kelly Clarkson",
+    "category": "Modern"
+  },
+  {
+    "clue": "There You ___",
+    "answer": "Go",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Most ___",
+    "answer": "Girls",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Get the Party ___",
+    "answer": "Started",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Just Like a ___",
+    "answer": "Pill",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Don't Let Me Get ___",
+    "answer": "Me",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Who ___",
+    "answer": "Knew",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "U + Ur ___",
+    "answer": "Hand",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ What",
+    "answer": "So",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Please Don't Leave ___",
+    "answer": "Me",
+    "artist": "Pink",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Raise Your ___",
+    "answer": "Glass",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "Blow Me (One Last ___)",
+    "answer": "Kiss",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "Just Give Me a ___",
+    "answer": "Reason",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "What About ___",
+    "answer": "Us",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Trauma",
+    "answer": "Beautiful",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "Walk Me ___",
+    "answer": "Home",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "Cover Me in ___",
+    "answer": "Sunshine",
+    "artist": "Pink and Willow Sage Hart",
+    "category": "Modern"
+  },
+  {
+    "clue": "Never Gonna Not Dance ___",
+    "answer": "Again",
+    "artist": "Pink",
+    "category": "Modern"
+  },
+  {
+    "clue": "What You Waiting ___",
+    "answer": "For",
+    "artist": "Gwen Stefani",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Hollaback ___",
+    "answer": "Girl",
+    "artist": "Gwen Stefani",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Sweet ___",
+    "answer": "Escape",
+    "artist": "Gwen Stefani",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Wind It ___",
+    "answer": "Up",
+    "artist": "Gwen Stefani",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "4 in the ___",
+    "answer": "Morning",
+    "artist": "Gwen Stefani",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "The Rain (Supa Dupa ___)",
+    "answer": "Fly",
+    "artist": "Missy Elliott",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Sock It 2 ___",
+    "answer": "Me",
+    "artist": "Missy Elliott",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Get Ur Freak ___",
+    "answer": "On",
+    "artist": "Missy Elliott",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Work ___",
+    "answer": "It",
+    "artist": "Missy Elliott",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Gossip ___",
+    "answer": "Folks",
+    "artist": "Missy Elliott",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Pass That ___",
+    "answer": "Dutch",
+    "artist": "Missy Elliott",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "1, 2 ___",
+    "answer": "Step",
+    "artist": "Ciara",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Love Sex ___",
+    "answer": "Magic",
+    "artist": "Ciara",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Body ___",
+    "answer": "Party",
+    "artist": "Ciara",
+    "category": "Modern"
+  },
+  {
+    "clue": "Level ___",
+    "answer": "Up",
+    "artist": "Ciara",
+    "category": "Modern"
+  },
+  {
+    "clue": "Stick ___",
+    "answer": "Season",
+    "artist": "Noah Kahan",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Sweet",
+    "answer": "Too",
+    "artist": "Hozier",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Things",
+    "answer": "Beautiful",
+    "artist": "Benson Boone",
+    "category": "Modern"
+  },
+  {
+    "clue": "Million Dollar ___",
+    "answer": "Baby",
+    "artist": "Tommy Richman",
+    "category": "Modern"
+  },
+  {
+    "clue": "A Bar Song (___)",
+    "answer": "Tipsy",
+    "artist": "Shaboozey",
+    "category": "Modern"
+  },
+  {
+    "clue": "Lovin on ___",
+    "answer": "Me",
+    "artist": "Jack Harlow",
+    "category": "Modern"
+  },
+  {
+    "clue": "That's So ___",
+    "answer": "True",
+    "artist": "Gracie Abrams",
+    "category": "Modern"
+  },
+  {
+    "clue": "I Love You, I'm ___",
+    "answer": "Sorry",
+    "artist": "Gracie Abrams",
+    "category": "Modern"
+  },
+  {
+    "clue": "she's all i wanna ___",
+    "answer": "be",
+    "artist": "Tate McRae",
+    "category": "Modern"
+  },
+  {
+    "clue": "run for the ___",
+    "answer": "hills",
+    "artist": "Tate McRae",
+    "category": "Modern"
+  },
+  {
+    "clue": "it's ok i'm ___",
+    "answer": "ok",
+    "artist": "Tate McRae",
+    "category": "Modern"
+  },
+  {
+    "clue": "sports ___",
+    "answer": "car",
+    "artist": "Tate McRae",
+    "category": "Modern"
+  },
+  {
+    "clue": "revolving ___",
+    "answer": "door",
+    "artist": "Tate McRae",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ the Wire",
+    "answer": "Through",
+    "artist": "Kanye West",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Together",
+    "answer": "Lonely",
+    "artist": "Avicii",
+    "category": "Modern"
+  },
+  {
+    "clue": "___ Wolf",
+    "answer": "She",
+    "artist": "Shakira",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "___ Illusion",
+    "answer": "Perfect",
+    "artist": "Lady Gaga",
+    "category": "Modern"
+  },
+  {
+    "clue": "Rich ___",
+    "answer": "Girl",
+    "artist": "Gwen Stefani",
+    "category": "90s & 00s"
+  },
+  {
+    "clue": "Jumpin' Jack ___",
+    "answer": "Flash",
+    "artist": "The Rolling Stones",
+    "category": "Classics"
+  },
+  {
+    "clue": "Honky Tonk ___",
+    "answer": "Women",
+    "artist": "The Rolling Stones",
+    "category": "Classics"
+  },
+  {
+    "clue": "Brown ___",
+    "answer": "Sugar",
+    "artist": "The Rolling Stones",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ You",
+    "answer": "Miss",
+    "artist": "The Rolling Stones",
+    "category": "Classics"
+  },
+  {
+    "clue": "Under the ___",
+    "answer": "Boardwalk",
+    "artist": "The Drifters",
+    "category": "Classics"
+  },
+  {
+    "clue": "Save the Last ___ for Me",
+    "answer": "Dance",
+    "artist": "The Drifters",
+    "category": "Classics"
+  },
+  {
+    "clue": "It's My ___",
+    "answer": "Party",
+    "artist": "Lesley Gore",
+    "category": "Classics"
+  },
+  {
+    "clue": "You Don't ___ Me",
+    "answer": "Own",
+    "artist": "Lesley Gore",
+    "category": "Classics"
+  },
+  {
+    "clue": "Baby ___",
+    "answer": "Love",
+    "artist": "The Supremes",
+    "category": "Classics"
+  },
+  {
+    "clue": "Ain't Too ___ to Beg",
+    "answer": "Proud",
+    "artist": "The Temptations",
+    "category": "Classics"
+  },
+  {
+    "clue": "Just My ___",
+    "answer": "Imagination",
+    "artist": "The Temptations",
+    "category": "Classics"
+  },
+  {
+    "clue": "I Can't Help ___",
+    "answer": "Myself",
+    "artist": "Four Tops",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Out I'll Be There",
+    "answer": "Reach",
+    "artist": "Four Tops",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Wave",
+    "answer": "Heat",
+    "artist": "Martha and the Vandellas",
+    "category": "Classics"
+  },
+  {
+    "clue": "Please Mr ___",
+    "answer": "Postman",
+    "artist": "The Marvelettes",
+    "category": "Classics"
+  },
+  {
+    "clue": "Sexual ___",
+    "answer": "Healing",
+    "artist": "Marvin Gaye",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Machine",
+    "answer": "Dancing",
+    "artist": "The Jackson 5",
+    "category": "Classics"
+  },
+  {
+    "clue": "Rockin' ___",
+    "answer": "Robin",
+    "artist": "Michael Jackson",
+    "category": "Classics"
+  },
+  {
+    "clue": "Blame It on the ___",
+    "answer": "Boogie",
+    "artist": "The Jacksons",
+    "category": "Classics"
+  },
+  {
+    "clue": "Sir ___",
+    "answer": "Duke",
+    "artist": "Stevie Wonder",
+    "category": "Classics"
+  },
+  {
+    "clue": "Isn't She ___",
+    "answer": "Lovely",
+    "artist": "Stevie Wonder",
+    "category": "Classics"
+  },
+  {
+    "clue": "Signed Sealed ___ I'm Yours",
+    "answer": "Delivered",
+    "artist": "Stevie Wonder",
+    "category": "Classics"
+  },
+  {
+    "clue": "You Are the ___ of My Life",
+    "answer": "Sunshine",
+    "artist": "Stevie Wonder",
+    "category": "Classics"
+  },
+  {
+    "clue": "I Say a Little ___",
+    "answer": "Prayer",
+    "artist": "Aretha Franklin",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Girls",
+    "answer": "Bad",
+    "artist": "Donna Summer",
+    "category": "Classics"
+  },
+  {
+    "clue": "More Than a ___",
+    "answer": "Woman",
+    "artist": "Bee Gees",
+    "category": "Classics"
+  },
+  {
+    "clue": "You Should Be ___",
+    "answer": "Dancing",
+    "artist": "Bee Gees",
+    "category": "Classics"
+  },
+  {
+    "clue": "If I Can't ___ You",
+    "answer": "Have",
+    "artist": "Yvonne Elliman",
+    "category": "Classics"
+  },
+  {
+    "clue": "Boogie ___",
+    "answer": "Wonderland",
+    "artist": "Earth, Wind and Fire",
+    "category": "Classics"
+  },
+  {
+    "clue": "Shining ___",
+    "answer": "Star",
+    "artist": "Earth, Wind and Fire",
+    "category": "Classics"
+  },
+  {
+    "clue": "___'s Groove",
+    "answer": "Let",
+    "artist": "Earth, Wind and Fire",
+    "category": "Classics"
+  },
+  {
+    "clue": "Good ___",
+    "answer": "Times",
+    "artist": "Chic",
+    "category": "Classics"
+  },
+  {
+    "clue": "God Only ___",
+    "answer": "Knows",
+    "artist": "The Beach Boys",
+    "category": "Classics"
+  },
+  {
+    "clue": "Surfin' ___",
+    "answer": "USA",
+    "artist": "The Beach Boys",
+    "category": "Classics"
+  },
+  {
+    "clue": "Let's Twist ___",
+    "answer": "Again",
+    "artist": "Chubby Checker",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ on My Mind",
+    "answer": "Georgia",
+    "artist": "Ray Charles",
+    "category": "Classics"
+  },
+  {
+    "clue": "River Deep ___ High",
+    "answer": "Mountain",
+    "artist": "Ike and Tina Turner",
+    "category": "Classics"
+  },
+  {
+    "clue": "We Don't Need Another ___",
+    "answer": "Hero",
+    "artist": "Tina Turner",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Be Good to Me",
+    "answer": "Better",
+    "artist": "Tina Turner",
+    "category": "Classics"
+  },
+  {
+    "clue": "Simply ___",
+    "answer": "Irresistible",
+    "artist": "Robert Palmer",
+    "category": "Classics"
+  },
+  {
+    "clue": "Da Ya Think I'm ___",
+    "answer": "Sexy",
+    "artist": "Rod Stewart",
+    "category": "Classics"
+  },
+  {
+    "clue": "Forever ___",
+    "answer": "Young",
+    "artist": "Rod Stewart",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ La La",
+    "answer": "Ooh",
+    "artist": "Faces",
+    "category": "Classics"
+  },
+  {
+    "clue": "Bennie and the ___",
+    "answer": "Jets",
+    "artist": "Elton John",
+    "category": "Classics"
+  },
+  {
+    "clue": "Don't Go Breaking My ___",
+    "answer": "Heart",
+    "artist": "Elton John",
+    "category": "Classics"
+  },
+  {
+    "clue": "I'm Still ___",
+    "answer": "Standing",
+    "artist": "Elton John",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Queen",
+    "answer": "Killer",
+    "artist": "Queen",
+    "category": "Classics"
+  },
+  {
+    "clue": "Whole Lotta ___",
+    "answer": "Love",
+    "artist": "Led Zeppelin",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Song",
+    "answer": "Immigrant",
+    "artist": "Led Zeppelin",
+    "category": "Classics"
+  },
+  {
+    "clue": "Black ___",
+    "answer": "Dog",
+    "artist": "Led Zeppelin",
+    "category": "Classics"
+  },
+  {
+    "clue": "Wish You Were ___",
+    "answer": "Here",
+    "artist": "Pink Floyd",
+    "category": "Classics"
+  },
+  {
+    "clue": "China ___",
+    "answer": "Girl",
+    "artist": "David Bowie",
+    "category": "Classics"
+  },
+  {
+    "clue": "Raspberry ___",
+    "answer": "Beret",
+    "artist": "Prince",
+    "category": "Classics"
+  },
+  {
+    "clue": "Express ___",
+    "answer": "Yourself",
+    "artist": "Madonna",
+    "category": "Classics"
+  },
+  {
+    "clue": "Glory ___",
+    "answer": "Days",
+    "artist": "Bruce Springsteen",
+    "category": "Classics"
+  },
+  {
+    "clue": "Thunder ___",
+    "answer": "Road",
+    "artist": "Bruce Springsteen",
+    "category": "Classics"
+  },
+  {
+    "clue": "Where the ___ Have No Name",
+    "answer": "Streets",
+    "artist": "U2",
+    "category": "Classics"
+  },
+  {
+    "clue": "Sunday ___ Sunday",
+    "answer": "Bloody",
+    "artist": "U2",
+    "category": "Classics"
+  },
+  {
+    "clue": "Pride (In the Name of ___)",
+    "answer": "Love",
+    "artist": "U2",
+    "category": "Classics"
+  },
+  {
+    "clue": "Sultans of ___",
+    "answer": "Swing",
+    "artist": "Dire Straits",
+    "category": "Classics"
+  },
+  {
+    "clue": "Brothers in ___",
+    "answer": "Arms",
+    "artist": "Dire Straits",
+    "category": "Classics"
+  },
+  {
+    "clue": "Walk of ___",
+    "answer": "Life",
+    "artist": "Dire Straits",
+    "category": "Classics"
+  },
+  {
+    "clue": "Don't Stand So ___ to Me",
+    "answer": "Close",
+    "artist": "The Police",
+    "category": "Classics"
+  },
+  {
+    "clue": "Every Little Thing She Does Is ___",
+    "answer": "Magic",
+    "artist": "The Police",
+    "category": "Classics"
+  },
+  {
+    "clue": "Life in the Fast ___",
+    "answer": "Lane",
+    "artist": "Eagles",
+    "category": "Classics"
+  },
+  {
+    "clue": "Knowing ___ Knowing You",
+    "answer": "Me",
+    "artist": "ABBA",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Love of All",
+    "answer": "Greatest",
+    "artist": "Whitney Houston",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ All My Love for You",
+    "answer": "Saving",
+    "artist": "Whitney Houston",
+    "category": "Classics"
+  },
+  {
+    "clue": "This ___ Man",
+    "answer": "Charming",
+    "artist": "The Smiths",
+    "category": "Classics"
+  },
+  {
+    "clue": "How ___ Is Now",
+    "answer": "Soon",
+    "artist": "The Smiths",
+    "category": "Classics"
+  },
+  {
+    "clue": "Boys Don't ___",
+    "answer": "Cry",
+    "artist": "The Cure",
+    "category": "Classics"
+  },
+  {
+    "clue": "Rock the ___",
+    "answer": "Casbah",
+    "artist": "The Clash",
+    "category": "Classics"
+  },
+  {
+    "clue": "Here Comes the ___ Again",
+    "answer": "Rain",
+    "artist": "Eurythmics",
+    "category": "Classics"
+  },
+  {
+    "clue": "Bizarre Love ___",
+    "answer": "Triangle",
+    "artist": "New Order",
+    "category": "Classics"
+  },
+  {
+    "clue": "True ___",
+    "answer": "Faith",
+    "artist": "New Order",
+    "category": "Classics"
+  },
+  {
+    "clue": "It's a ___",
+    "answer": "Sin",
+    "artist": "Pet Shop Boys",
+    "category": "Classics"
+  },
+  {
+    "clue": "Always on My ___",
+    "answer": "Mind",
+    "artist": "Pet Shop Boys",
+    "category": "Classics"
+  },
+  {
+    "clue": "Just Can't Get ___",
+    "answer": "Enough",
+    "artist": "Depeche Mode",
+    "category": "Classics"
+  },
+  {
+    "clue": "People ___ People",
+    "answer": "Are",
+    "artist": "Depeche Mode",
+    "category": "Classics"
+  },
+  {
+    "clue": "Girls on ___",
+    "answer": "Film",
+    "artist": "Duran Duran",
+    "category": "Classics"
+  },
+  {
+    "clue": "A View to a ___",
+    "answer": "Kill",
+    "artist": "Duran Duran",
+    "category": "Classics"
+  },
+  {
+    "clue": "Together in Electric ___",
+    "answer": "Dreams",
+    "artist": "Philip Oakey and Giorgio Moroder",
+    "category": "Classics"
+  },
+  {
+    "clue": "___ Me",
+    "answer": "Call",
+    "artist": "Blondie",
+    "category": "Classics"
+  },
+  {
+    "clue": "The ___ Is High",
+    "answer": "Tide",
+    "artist": "Blondie",
+    "category": "Classics"
+  },
+  {
+    "clue": "One Way or ___",
+    "answer": "Another",
+    "artist": "Blondie",
+    "category": "Classics"
+  },
+  {
+    "clue": "The Power of ___",
+    "answer": "Love",
+    "artist": "Huey Lewis and the News",
+    "category": "Classics"
+  },
+  {
+    "clue": "Why Can't This Be ___",
+    "answer": "Love",
+    "artist": "Van Halen",
+    "category": "Classics"
+  },
+  {
+    "clue": "Janie's Got a ___",
+    "answer": "Gun",
+    "artist": "Aerosmith",
+    "category": "Classics"
+  },
+  {
+    "clue": "Dude Looks Like a ___",
+    "answer": "Lady",
+    "artist": "Aerosmith",
+    "category": "Classics"
   }
 ]
