@@ -13,11 +13,11 @@ class Identity {
  try {final req=await client.openUrl(body==null?'GET':'POST',Uri.parse('$base$path')).timeout(const Duration(seconds:8));final t=await token();if(t!=null)req.headers.set('Authorization','Bearer $t');if(body!=null){req.headers.contentType=ContentType.json;req.write(jsonEncode(body));}final res=await req.close().timeout(const Duration(seconds:8));final data=jsonDecode(await res.transform(utf8.decoder).join().timeout(const Duration(seconds:8))) as Map<String,dynamic>;if(res.statusCode>=400)throw Exception(data['error']);return data;}finally{client.close(force:true);}
  }
 }
-String _accuracy(Map<String,dynamic> data){final attempts=(data['attempts'] as int?)??0;final correct=(data['correct'] as int?)??0;if(attempts==0)return '–';return '${(100*correct/attempts).round()}%';}
+String _accuracy(Map<String,dynamic> data){final attempts=(data['attempts'] as int?)??0;final correct=(data['correct'] as int?)??0;if(attempts==0){return '–';}return '${(100*correct/attempts).round()}%';}
 class ProfilePage extends StatefulWidget {const ProfilePage({super.key});@override State<ProfilePage> createState()=>_ProfilePageState();}
 class _ProfilePageState extends State<ProfilePage>{
  final name=TextEditingController();Map<String,dynamic>? profile;List<dynamic> leaders=[],history=[];bool busy=false,registered=false;String error='';
- @override void initState(){super.initState();if(gameApiEnabled)load();else loadLocal();}
+ @override void initState(){super.initState();if(gameApiEnabled){load();}else{loadLocal();}}
  Future<void> loadLocal() async {final data=await LocalProfile.load();if(!mounted)return;setState((){profile=data;history=(data['history'] as List?)??[];registered=(data['name'] as String?)?.isNotEmpty??false;name.text=data['name'] as String? ?? '';});}
  Future<void> saveLocal() async {final trimmed=name.text.trim();if(!RegExp(r'^[\p{L}\p{N} _-]{3,24}$',unicode:true).hasMatch(trimmed)){setState(()=>error='Use 3–24 letters, numbers, or spaces.');return;}await LocalProfile.saveName(trimmed);await loadLocal();if(mounted)setState(()=>error='Saved on this iPhone.');}
  Future<void> load({bool create=false}) async {if(busy)return;setState((){busy=true;error='';});try{if(create){final d=await Identity.request('/profiles',body:{'name':name.text.trim()});await Identity.storage.write(key:'profile:${Identity.base}',value:d['token'] as String);}final has=await Identity.token()!=null;final me=has?await Identity.request('/me'):null;final board=await Identity.request('/leaderboard');if(mounted)setState((){registered=has;profile=me?['profile'];history=me?['history']??[];leaders=board['players'];});}catch(e){if(mounted)setState(()=>error=e.toString());}finally{if(mounted)setState(()=>busy=false);}}
