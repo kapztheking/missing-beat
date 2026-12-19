@@ -157,6 +157,7 @@ function tone(kind) {
 }
 
 function show(id) {
+  if (id !== 'game' && id !== 'daily') clearArtistBackground();
   playing = false;
   clearInterval(timer);
   for (const name of ['menu', 'game', 'result', 'daily', 'profile']) $(name).hidden = name !== id;
@@ -271,9 +272,80 @@ function stats() {
   $('bar').value = mode === 'hang' ? 6 - misses : clocks[active];
 }
 
+const artistPhotoCache = new Map();
+function primaryArtist(artist) {
+  let value = String(artist || '').trim();
+  value = value.split(/\s+(feat\.?|ft\.?|featuring)\s+/i)[0].trim();
+  if (value.includes(' & ')) value = value.split(' & ')[0].trim();
+  return value;
+}
+function deezerJsonp(query) {
+  return new Promise((resolve) => {
+    const callback = `mbDeezer${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      resolve(null);
+    }, 4000);
+    function cleanup() {
+      clearTimeout(timer);
+      script.remove();
+      try { delete window[callback]; } catch { window[callback] = undefined; }
+    }
+    window[callback] = (payload) => {
+      cleanup();
+      resolve(payload);
+    };
+    script.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+    script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(query)}&limit=1&output=jsonp&callback=${callback}`;
+    document.body.appendChild(script);
+  });
+}
+async function artistPhotoUrl(artist) {
+  const key = primaryArtist(artist).toLowerCase();
+  if (!key) return null;
+  if (artistPhotoCache.has(key)) return artistPhotoCache.get(key);
+  try {
+    const payload = await deezerJsonp(key);
+    const picture = payload?.data?.[0]?.picture_xl || payload?.data?.[0]?.picture_big || null;
+    artistPhotoCache.set(key, picture);
+    return picture;
+  } catch {
+    artistPhotoCache.set(key, null);
+    return null;
+  }
+}
+function clearArtistBackground() {
+  const bg = $('artistBg');
+  if (!bg) return;
+  bg.classList.remove('visible');
+  bg.style.backgroundImage = '';
+}
+async function paintArtistBackground(artist, nextArtist) {
+  const bg = $('artistBg');
+  if (!bg) return;
+  if (nextArtist) artistPhotoUrl(nextArtist);
+  const url = await artistPhotoUrl(artist);
+  if (!url) {
+    clearArtistBackground();
+    return;
+  }
+  const image = new Image();
+  image.onload = () => {
+    bg.style.backgroundImage = `url("${url}")`;
+    bg.classList.add('visible');
+  };
+  image.onerror = () => clearArtistBackground();
+  image.src = url;
+}
+
 function draw() {
   const question = deck[index];
   stats();
+  paintArtistBackground(question.artist, deck[index + 1]?.artist);
   $('artist').textContent = `${question.artist} • ${question.category}`;
   $('clue').textContent = question.clue;
   $('mask').textContent = [...question.answer.toUpperCase()].map(letter => letters.has(letter) ? letter : '_').join(' ');
@@ -459,6 +531,7 @@ function drawDaily() {
   }
   $('dailyShare').hidden = true;
   const question = dailySongs[dailyState.index];
+  paintArtistBackground(question.artist, dailySongs[dailyState.index + 1]?.artist);
   $('dailyMeta').textContent = `${question.artist} • ${question.category} • ${dailyState.day} UTC`;
   $('dailyClue').textContent = question.clue;
   $('dailyMessage').textContent = '';

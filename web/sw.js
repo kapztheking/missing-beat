@@ -1,4 +1,4 @@
-const CACHE = 'missing-beat-web-v9';
+const CACHE = 'missing-beat-web-v11';
 const FILES = [
   'index.html',
   'game.js',
@@ -28,6 +28,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {

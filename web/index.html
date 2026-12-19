@@ -31,7 +31,28 @@
       calc(20px + env(safe-area-inset-bottom))
       calc(16px + env(safe-area-inset-left));
   }
-  main { max-width: 480px; width: 100%; margin: auto; }
+  main { max-width: 480px; width: 100%; margin: auto; position: relative; z-index: 1; }
+  #artistBg, #artistScrim {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #artistBg {
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity .42s ease;
+  }
+  #artistBg.visible { opacity: 1; }
+  #artistScrim {
+    display: none;
+    background: linear-gradient(to bottom, rgba(16,11,37,.82), rgba(16,11,37,.58), rgba(16,11,37,.92));
+  }
+  body[data-screen="game"] #artistScrim,
+  body[data-screen="daily"] #artistScrim { display: block; }
+  body[data-screen="game"] section,
+  body[data-screen="daily"] section { background: rgba(33, 22, 61, .82); }
   h1 { font-size: clamp(28px, 9vw, 36px); letter-spacing: -1px; margin: 8px 0; color: #e6baff; }
   #wordmark { display: block; width: min(100%, 420px); height: auto; margin: 8px auto 0; }
   h2 { overflow-wrap: anywhere; }
@@ -100,6 +121,14 @@
   label { display: block; margin: 12px 0; }
   progress { width: 100%; height: 8px; accent-color: #c57aff; }
   #message, #dailyMessage, #soonNote { min-height: 24px; overflow-wrap: anywhere; }
+  body[data-screen="game"] #message,
+  body[data-screen="daily"] #dailyMessage {
+    display: inline-block;
+    margin: 8px auto;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: rgba(26, 18, 51, .82);
+  }
   .actions { display: flex; gap: 8px; }
   .actions button { flex: 1; }
   ul { list-style: none; padding: 0; margin: 0; text-align: left; }
@@ -110,6 +139,8 @@
 </style>
 </head>
 <body>
+<div id="artistBg" aria-hidden="true"></div>
+<div id="artistScrim" aria-hidden="true"></div>
 <div id="burst" aria-hidden="true"></div>
 <main>
   <nav>
@@ -138,6 +169,7 @@
         <option>Classics</option>
         <option>90s &amp; 00s</option>
         <option>Modern</option>
+        <option>TikTok Songs</option>
       </select>
     </label>
     <label>Difficulty

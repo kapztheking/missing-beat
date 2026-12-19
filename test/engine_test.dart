@@ -35,11 +35,18 @@ void main() {
   });
 
   test('catalog categories stay well populated', () {
-    expect(playableCategories(), [allSongsCategory, 'Classics', '90s & 00s', 'Modern']);
+    expect(playableCategories(),
+        [allSongsCategory, 'Classics', '90s & 00s', 'Modern', 'TikTok Songs']);
     for (final category in playableCategories()) {
       expect(songCountFor(category), greaterThanOrEqualTo(200));
     }
+    expect(songCountFor('TikTok Songs'), inInclusiveRange(150, 600));
     expect(songs.every((song) => song.title.contains(song.answer)), isTrue);
+    expect(songCountFor(allSongsCategory), songs.length);
+    final identities = songs
+        .map((song) => '${song.artist}|${song.clue}|${song.answer}')
+        .toSet();
+    expect(identities.length, songs.length);
   });
 
   test('chosen category filters the round song pool', () {
@@ -47,6 +54,31 @@ void main() {
     expect(g.deck, isNotEmpty);
     expect(g.deck.every((song) => song.category == 'Classics'), isTrue);
     expect(g.deck.length, songCountFor('Classics'));
+  });
+
+  test('TikTok Songs filters cleanly and All Songs keeps the full library', () {
+    final tiktok = Game(Mode.solo, category: 'TikTok Songs');
+    expect(tiktok.deck, isNotEmpty);
+    expect(
+        tiktok.deck.every((song) => song.category == 'TikTok Songs'), isTrue);
+    expect(tiktok.deck.length, songCountFor('TikTok Songs'));
+    expect(
+        tiktok.deck.any((song) =>
+            song.artist == 'Sabrina Carpenter' ||
+            song.title.toLowerCase().contains('espresso')),
+        isTrue);
+    expect(
+        tiktok.deck.any((song) =>
+            song.artist == 'Fleetwood Mac' && song.answer == 'Dreams'),
+        isTrue);
+    expect(tiktok.deck.any((song) => song.artist == 'Kate Bush'), isTrue);
+    expect(tiktok.deck.any((song) => song.artist == 'Sophie Ellis-Bextor'),
+        isTrue);
+
+    final all = Game(Mode.rush, category: allSongsCategory);
+    expect(all.deck.length, songs.length);
+    expect(all.deck.where((song) => song.category == 'TikTok Songs').length,
+        songCountFor('TikTok Songs'));
   });
 
   test('timeout records the missed song title and artist', () {
@@ -57,7 +89,8 @@ void main() {
     }
     expect(g.ended, isTrue);
     expect(g.missedSong, same(current));
-    expect(g.missedSong!.title, current.clue.replaceFirst('___', current.answer));
+    expect(
+        g.missedSong!.title, current.clue.replaceFirst('___', current.answer));
     expect(g.missedSong!.artist, current.artist);
   });
 
