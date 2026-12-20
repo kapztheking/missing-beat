@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, last, muted = false, ctx, playing = false, settled = false, audioUnlocked = false;
-let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard';
+let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard', missedSong = null;
 const DAILY_LEN = 10;
 const PROFILE_KEY = 'mb-profile';
 const DAILY_KEY = 'mb-daily';
@@ -44,7 +44,7 @@ function paintAudioButtons() {
   if ($('sfx')) $('sfx').textContent = muted ? 'SFX off' : 'SFX on';
   if ($('music')) $('music').textContent = musicOn ? 'Music on' : 'Music off';
 }
-function musicTempo() { return mode === 'rush' && playing ? 126 : 100; }
+function musicTempo() { return mode === 'rush' && playing ? 82 : 76; }
 function stopMusic() {
   clearInterval(musicTimer);
   musicTimer = null;
@@ -58,65 +58,53 @@ function duckMusic() {
   if (!musicGain || !ctx || !musicOn) return;
   const now = ctx.currentTime;
   musicGain.gain.cancelScheduledValues(now);
-  musicGain.gain.setValueAtTime(0.045, now);
-  musicGain.gain.linearRampToValueAtTime(0.12, now + 0.35);
+  musicGain.gain.setValueAtTime(0.035, now);
+  musicGain.gain.linearRampToValueAtTime(0.09, now + 0.45);
 }
-function blip(time, freq, length, amp, shape) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = shape;
-  osc.frequency.setValueAtTime(freq, time);
-  gain.gain.setValueAtTime(amp, time);
-  gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
-  osc.connect(gain).connect(musicGain);
-  osc.start(time);
-  osc.stop(time + length + 0.02);
-}
-function hat(time, amp) {
-  const length = 0.04;
-  const frames = Math.floor(ctx.sampleRate * length);
-  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < frames; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-18 * i / frames);
-  const src = ctx.createBufferSource();
-  const gain = ctx.createGain();
-  src.buffer = buffer;
-  gain.gain.value = amp;
-  src.connect(gain).connect(musicGain);
-  src.start(time);
+function warmChord(time, freqs, length, amp) {
+  freqs.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(freq, time);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(amp, time + 0.22);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+    osc.connect(gain).connect(musicGain);
+    osc.start(time);
+    osc.stop(time + length + 0.04);
+  });
 }
 function ensureMusic() {
   unlockAudio();
   if (!ctx || !musicOn || document.hidden) return;
   if (!musicGain) {
     musicGain = ctx.createGain();
-    musicGain.gain.value = 0.12;
+    musicGain.gain.value = 0.09;
     musicGain.connect(ctx.destination);
   } else {
-    musicGain.gain.setTargetAtTime(0.12, ctx.currentTime, 0.05);
+    musicGain.gain.setTargetAtTime(0.09, ctx.currentTime, 0.08);
   }
   if (musicTimer) return;
   musicAt = ctx.currentTime + 0.06;
   musicStep = 0;
-  musicTimer = setInterval(scheduleMusic, 200);
+  musicTimer = setInterval(scheduleMusic, 280);
   scheduleMusic();
 }
 function scheduleMusic() {
   if (!ctx || !musicOn || document.hidden || !musicGain) return;
   const beat = 60 / musicTempo();
-  const stepTime = beat / 2;
-  const chords = [[130.81, 164.81, 196], [98, 123.47, 146.83], [110, 130.81, 164.81], [87.31, 110, 130.81]];
-  while (musicAt < ctx.currentTime + 0.55) {
-    const step = musicStep % 32;
-    const chord = chords[Math.floor(step / 8) % chords.length];
-    if (step % 8 === 0 || step % 8 === 4) blip(musicAt, step % 8 === 0 ? 70 : 160, 0.12, step % 8 === 0 ? 0.22 : 0.08, 'sine');
-    if (step % 8 === 4) hat(musicAt, 0.12);
-    if (step % 2 === 0) hat(musicAt, 0.05);
-    if (step % 4 === 0) {
-      chord.forEach(freq => blip(musicAt, freq, 0.28, 0.045, 'triangle'));
-      blip(musicAt, chord[0] / 2, 0.22, 0.16, 'sine');
-    }
-    musicAt += stepTime;
+  const bar = beat * 4;
+  const chords = [
+    [65.41, 130.81, 164.81, 196.00, 246.94],
+    [55.00, 110.00, 130.81, 164.81, 196.00],
+    [43.65, 87.31, 110.00, 130.81, 164.81],
+    [49.00, 98.00, 123.47, 146.83, 164.81],
+  ];
+  while (musicAt < ctx.currentTime + 0.8) {
+    const chord = chords[musicStep % chords.length];
+    warmChord(musicAt, chord, bar * 0.96, 0.035);
+    musicAt += bar;
     musicStep++;
   }
 }
@@ -192,6 +180,11 @@ function profile() {
 function renderWho() {
   const data = profile();
   $('who').textContent = data.name ? `${data.name} · ${data.xp} pts on this phone` : `Guest · ${data.xp} pts on this phone`;
+  if ($('profilePill')) {
+    $('profilePill').textContent = data.name
+      ? `Playing as ${data.name} · Best ${data.bestScore || 0}`
+      : 'Set your name · save your high scores';
+  }
 }
 
 function remember(modeName, detail, xp, extra) {
@@ -239,6 +232,7 @@ function start(m) {
   clocks = m === 'duel' ? [45, 45] : [60];
   scores = [0, 0];
   settled = false;
+  missedSong = null;
   $('menu').hidden = true;
   $('result').hidden = true;
   $('daily').hidden = true;
@@ -437,7 +431,7 @@ function guess(value, letter = false) {
   $('message').textContent = 'Try again';
   if (mode === 'hang') {
     misses++;
-    if (misses >= 6) { finish(); return; }
+    if (misses >= 6) { missedSong = deck[index]; finish(); return; }
   } else {
     clocks[active] = Math.max(0, clocks[active] - 3);
     if (!clocks[active]) { finish(); return; }
@@ -459,15 +453,40 @@ function win() {
   next();
 }
 
-function finish() {
-  playing = false;
-  clearInterval(timer);
-  $('game').hidden = true;
-  $('result').hidden = false;
-  document.body.dataset.screen = 'result';
+function songTitle(song) {
+  return String(song.clue || '').replace('___', song.answer);
+}
+
+function paintResult() {
+  const hangmanLoss = mode === 'hang' && missedSong;
+  $('resultSubtitle').hidden = !hangmanLoss;
+  $('resultAnswer').hidden = !hangmanLoss;
+  $('resultScore').hidden = !hangmanLoss;
+  $('resultHome').hidden = !hangmanLoss;
+  $('again').textContent = hangmanLoss ? 'Play Again' : 'Play again';
+  if (hangmanLoss) {
+    $('resultText').textContent = 'Game Over';
+    $('resultSubtitle').textContent = 'You ran out of lives';
+    $('resultAnswer').textContent = `The answer was: ${songTitle(missedSong)} — ${missedSong.artist}`;
+    $('resultScore').textContent = `Score: ${scores[0]} · Level ${1 + Math.floor(hits / 3)}`;
+    return;
+  }
+  $('resultSubtitle').textContent = '';
+  $('resultAnswer').textContent = '';
+  $('resultScore').textContent = '';
   $('resultText').textContent = mode === 'duel'
     ? `Player ${clocks[active] === 0 ? 2 - active : scores[0] === scores[1] ? active + 1 : scores[0] > scores[1] ? 1 : 2} wins • ${scores.join(' / ')}`
     : `Game over • ${scores[0]} points`;
+}
+
+function finish() {
+  playing = false;
+  clearInterval(timer);
+  clearArtistBackground();
+  $('game').hidden = true;
+  $('result').hidden = false;
+  document.body.dataset.screen = 'result';
+  paintResult();
   settle();
 }
 
@@ -677,7 +696,7 @@ $('pass').onclick = () => {
   tick();
   if (!playing) return;
   $('message').textContent = `Answer: ${deck[index].answer}`;
-  if (mode === 'hang') { if (++misses >= 6) return finish(); }
+  if (mode === 'hang') { if (++misses >= 6) { missedSong = deck[index]; return finish(); } }
   else {
     clocks[active] = Math.max(0, clocks[active] - 5);
     if (!clocks[active]) return finish();
@@ -691,7 +710,8 @@ $('hint').onclick = () => {
   if (letter) { hints--; scores[active] = Math.max(0, scores[active] - 25); guess(letter, true); }
 };
 $('home').onclick = menu;
-$('again').onclick = menu;
+$('again').onclick = () => { if (mode === 'hang' && missedSong) start('hang'); else menu(); };
+$('resultHome').onclick = menu;
 $('sfx').onclick = () => {
   unlockAudio();
   muted = !muted;
@@ -719,6 +739,7 @@ $('dailyShare').onclick = () => {
 };
 $('difficulty').onchange = () => { difficulty = $('difficulty').value; };
 $('profileOpen').onclick = openProfile;
+if ($('profilePill')) $('profilePill').onclick = openProfile;
 $('profileHome').onclick = menu;
 $('nameForm').onsubmit = event => {
   event.preventDefault();
