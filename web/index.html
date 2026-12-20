@@ -119,6 +119,11 @@
   input, select { min-width: 0; width: 100%; font-size: 16px; }
   form input { flex: 1; }
   label { display: block; margin: 12px 0; }
+  #category { width: 100%; max-width: 100%; }
+  @media (max-width: 360px) {
+    label { margin: 8px 0; }
+    #category, #difficulty { padding: 10px; min-height: 44px; }
+  }
   progress { width: 100%; height: 8px; accent-color: #c57aff; }
   #message, #dailyMessage, #soonNote { min-height: 24px; overflow-wrap: anywhere; }
   body[data-screen="game"] #message,
@@ -165,11 +170,13 @@
     <button type="button" data-mode="hang">Hangman • 6 lives</button>
     <label>Category
       <select id="category">
-        <option>All</option>
-        <option>Classics</option>
-        <option>90s &amp; 00s</option>
-        <option>Modern</option>
+        <option value="All">All Songs</option>
         <option>TikTok Songs</option>
+        <option>2020s</option>
+        <option>2010s</option>
+        <option>2000s</option>
+        <option>90s</option>
+        <option>Classics</option>
       </select>
     </label>
     <label>Difficulty
