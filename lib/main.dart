@@ -298,48 +298,51 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                     : null,
               ),
             SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Stack(
-                    children: [
-                      ListView(
-                        key: ValueKey(g == null
-                            ? (picking ? 'pick-${pendingMode!.name}' : 'home')
-                            : (g.ended ? 'over' : 'play')),
-                        padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
-                        shrinkWrap: true,
-                        children: g == null
-                            ? (picking
-                                ? _categoryPicker(pendingMode!)
-                                : _home())
-                            : g.ended
-                                ? _gameOver(g)
-                                : _play(g),
-                      ),
-                      if (showLevelUp)
-                        const IgnorePointer(
-                          child: Align(
-                            alignment: Alignment.topCenter,
-                            child: Padding(
-                              padding: EdgeInsets.only(top: 8),
-                              child: Material(
-                                color: Color(0xffc026d3),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(20)),
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 8),
-                                  child: Text('Level Up!',
-                                      style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w800)),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                        maxWidth: 560, maxHeight: constraints.maxHeight),
+                    child: Stack(
+                      children: [
+                        ListView(
+                          key: ValueKey(g == null
+                              ? (picking ? 'pick-${pendingMode!.name}' : 'home')
+                              : (g.ended ? 'over' : 'play')),
+                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+                          children: g == null
+                              ? (picking
+                                  ? _categoryPicker(pendingMode!)
+                                  : _home())
+                              : g.ended
+                                  ? _gameOver(g)
+                                  : _play(g),
+                        ),
+                        if (showLevelUp)
+                          const IgnorePointer(
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding: EdgeInsets.only(top: 8),
+                                child: Material(
+                                  color: Color(0xffc026d3),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(20)),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
+                                    child: Text('Level Up!',
+                                        style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w800)),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -423,31 +426,37 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
         ),
       ];
 
-  List<Widget> _categoryPicker(Mode mode) => [
-        Text(_modeTitle(mode),
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        const Text('Choose a category', style: TextStyle(fontSize: 20)),
-        const SizedBox(height: 12),
-        for (final value in playableCategories())
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: FilledButton(
-              key: ValueKey('category-$value'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                backgroundColor:
-                    value == allSongsCategory ? const Color(0xffc026d3) : null,
-              ),
-              onPressed: () => start(mode, value),
-              child: Text(
-                  '${categoryLabel(value)} · ${songCountFor(value)} songs',
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700)),
+  List<Widget> _categoryPicker(Mode mode) {
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.height < 700 || size.width < 360;
+    return [
+      Text(_modeTitle(mode),
+          style: TextStyle(
+              fontSize: compact ? 24 : 28, fontWeight: FontWeight.bold)),
+      SizedBox(height: compact ? 4 : 8),
+      Text('Choose a category', style: TextStyle(fontSize: compact ? 18 : 20)),
+      SizedBox(height: compact ? 8 : 12),
+      for (final value in playableCategories())
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: compact ? 4 : 6),
+          child: FilledButton(
+            key: ValueKey('category-$value'),
+            style: FilledButton.styleFrom(
+              minimumSize: Size.fromHeight(compact ? 48 : 52),
+              backgroundColor:
+                  value == allSongsCategory ? const Color(0xffc026d3) : null,
             ),
+            onPressed: () => start(mode, value),
+            child: Text(
+                '${categoryLabel(value)} · ${songCountFor(value)} songs',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: compact ? 16 : 18, fontWeight: FontWeight.w700)),
           ),
-        TextButton(onPressed: home, child: const Text('Back')),
-      ];
+        ),
+      TextButton(onPressed: home, child: const Text('Back')),
+    ];
+  }
 
   List<Widget> _gameOver(Game g) => [
         Text(g.result, style: const TextStyle(fontSize: 32)),

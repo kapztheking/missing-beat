@@ -3,11 +3,12 @@ import {randomUUID,randomInt,createHash} from 'node:crypto';
 import {Profiles} from './profiles.mjs';
 import {Match} from './engine.mjs';
 import {readFileSync} from 'node:fs';
-const deck=JSON.parse(readFileSync(new URL('./songs.json',import.meta.url)));
-export function createGameServer({now=Date.now,profileFile=null}={}){
+const catalog=JSON.parse(readFileSync(new URL('./songs.json',import.meta.url)));
+export function createGameServer({now=Date.now,profileFile=null,songs=null}={}){
+ const deck=songs??catalog;
  const rooms=new Map(), queue=new Map();
  const day=()=>new Date(now()).toISOString().slice(0,10);
- const dailyDeck=()=>[...deck].sort((a,b)=>createHash("sha256").update(day()+a.artist+a.clue).digest("hex").localeCompare(createHash("sha256").update(day()+b.artist+b.clue).digest("hex"))).slice(0,10);
+ const dailyDeck=()=>[...deck].sort((a,b)=>createHash("sha256").update(day()+a.artist+a.clue+a.answer).digest("hex").localeCompare(createHash("sha256").update(day()+b.artist+b.clue+b.answer).digest("hex"))).slice(0,10);
  const profiles=new Profiles(profileFile);
  const runs=profiles.data.daily ??= {};
  const settle=(id,r)=>{if(r.match?.winner!=null){profiles.record(id,r.players,r.match.winner,r.match.scores,r.ranked===true);for(const p of r.players)if(queue.get(p)?.result?.id===id)queue.delete(p);}};

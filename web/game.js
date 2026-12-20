@@ -490,7 +490,7 @@ async function digestHex(text) {
 async function buildDaily() {
   const day = utcDay();
   const ranked = [];
-  for (const song of SONGS) ranked.push({ song, hex: await digestHex(day + song.artist + song.clue) });
+  for (const song of SONGS) ranked.push({ song, hex: await digestHex(day + song.artist + song.clue + song.answer) });
   ranked.sort((a, b) => a.hex < b.hex ? -1 : a.hex > b.hex ? 1 : 0);
   return ranked.slice(0, DAILY_LEN).map(item => item.song);
 }
