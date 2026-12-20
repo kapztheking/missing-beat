@@ -165,6 +165,12 @@ void main() {
     expect(find.text('90s · ${songCountFor('90s')} songs'), findsOneWidget);
     expect(find.text('Classics · ${songCountFor('Classics')} songs'),
         findsOneWidget);
+    expect(find.text('All & Eras'), findsOneWidget);
+    expect(find.text('Genres & Moods'), findsOneWidget);
+    for (final genre in catalogGenreOrder) {
+      expect(
+          find.text('$genre · ${songCountFor(genre)} songs'), findsOneWidget);
+    }
     expect(
         tester
             .getTopLeft(find
@@ -208,6 +214,25 @@ void main() {
         lessThan(tester
             .getTopLeft(
                 find.text('Classics · ${songCountFor('Classics')} songs'))
+            .dy));
+    expect(
+        tester
+            .getTopLeft(
+                find.text('Classics · ${songCountFor('Classics')} songs'))
+            .dy,
+        lessThan(tester.getTopLeft(find.text('Genres & Moods')).dy));
+    expect(
+        tester.getTopLeft(find.text('Pop · ${songCountFor('Pop')} songs')).dy,
+        lessThan(tester
+            .getTopLeft(find.text('R&B · ${songCountFor('R&B')} songs'))
+            .dy));
+    expect(
+        tester
+            .getTopLeft(find.text('Country · ${songCountFor('Country')} songs'))
+            .dy,
+        lessThan(tester
+            .getTopLeft(find
+                .text('Dance & Club · ${songCountFor('Dance & Club')} songs'))
             .dy));
     expect(find.byKey(const ValueKey('letter-Q')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('category-Classics')));
@@ -392,6 +417,11 @@ void main() {
       await tester.tap(find.text(mode));
       await tester.pump();
       expect(find.text('Choose a category'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('All & Eras'), 80);
+      expect(find.text('All & Eras'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Genres & Moods'), 80);
+      expect(find.text('Genres & Moods'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('All & Eras'), -80);
       for (final category in playableCategories()) {
         final label =
             '${categoryLabel(category)} · ${songCountFor(category)} songs';
@@ -402,8 +432,11 @@ void main() {
         expect(rect.right, lessThanOrEqualTo(320));
       }
       await tester.scrollUntilVisible(find.text('Back'), 80);
+      await tester.ensureVisible(find.text('Back'));
+      await tester.pump();
       await tester.tap(find.text('Back'));
       await tester.pump();
+      expect(find.text('Know your music?'), findsOneWidget);
     }
   });
 
@@ -414,6 +447,16 @@ void main() {
     await startMode(tester, 'Rush · 60 seconds', category: '2020s');
     expect(find.text('2020s'), findsWidgets);
     expect(songOnScreen().category, '2020s');
+  });
+
+  testWidgets('genre category starts a Country round', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startMode(tester, 'Rush · 60 seconds', category: 'Country');
+    expect(find.text('Country'), findsWidgets);
+    expect(songOnScreen().matchesCategory('Country'), isTrue);
+    expect(find.byKey(const ValueKey('letter-Q')), findsOneWidget);
   });
 
   testWidgets('TikTok Songs category starts a TikTok round', (tester) async {
