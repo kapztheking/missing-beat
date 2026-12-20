@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:missing_beat/artist_photos.dart';
 import 'package:missing_beat/engine.dart';
 import 'package:missing_beat/main.dart';
+import 'package:missing_beat/music.dart';
+import 'package:missing_beat/profile_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pumpPastSplash(WidgetTester tester) async {
   await tester.pumpWidget(const MissingBeat());
@@ -14,6 +17,8 @@ Future<void> pumpPastSplash(WidgetTester tester) async {
 Future<void> startMode(WidgetTester tester, String modeLabel,
     {String category = allSongsCategory}) async {
   await tester.scrollUntilVisible(find.text(modeLabel), 120);
+  await tester.ensureVisible(find.text(modeLabel));
+  await tester.pump();
   await tester.tap(find.text(modeLabel));
   await tester.pump();
   expect(find.text('Choose a category'), findsOneWidget);
@@ -68,7 +73,10 @@ Future<void> loseHangmanLives(WidgetTester tester, Song song) async {
 }
 
 void main() {
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await ProfileStore.resetForTests();
+    await ProfileStore.ensureLoaded();
     ArtistPhotos.resetForTests();
   });
 
@@ -119,6 +127,8 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     expect(find.text('Know your music?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-pill')), findsOneWidget);
+    expect(find.text('Set your name'), findsOneWidget);
     expect(find.text('Rush · 60 seconds'), findsOneWidget);
     expect(find.text('Solo challenge'), findsOneWidget);
     expect(find.text('Online battle · coming soon'), findsOneWidget);
@@ -372,6 +382,8 @@ void main() {
       'Classic Hangman'
     ]) {
       await tester.scrollUntilVisible(find.text(mode), 120);
+      await tester.ensureVisible(find.text(mode));
+      await tester.pump();
       await tester.tap(find.text(mode));
       await tester.pump();
       expect(find.text('Choose a category'), findsOneWidget);
@@ -438,5 +450,82 @@ void main() {
     expect(find.byType(Image), findsWidgets);
     expect(find.byKey(const ValueKey('letter-Q')), findsOneWidget);
     expect(find.text('Level 1'), findsOneWidget);
+  });
+
+  testWidgets('home stays playable and profiles can be created and switched',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    expect(find.text('Set your name'), findsOneWidget);
+    expect(find.text('Rush · 60 seconds'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('profile-pill')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('profile-name-field')), 'Kapil');
+    await tester.tap(find.byKey(const ValueKey('profile-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Playing as Kapil'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('profile-pill')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('profile-name-field')), 'Maya');
+    await tester.tap(find.byKey(const ValueKey('profile-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Playing as Maya'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('profile-pill')));
+    await tester.pumpAndSettle();
+    final kapil = ProfileStore.profiles
+        .firstWhere((profile) => profile.displayName == 'Kapil');
+    await tester.tap(find.byKey(ValueKey('profile-switch-${kapil.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text('Playing as Kapil'), findsOneWidget);
+    await startMode(tester, 'Classic Hangman');
+    expect(find.text('Level 1'), findsOneWidget);
+  });
+
+  testWidgets('hangman personal best is stored on the active profile',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await ProfileStore.create('Kapil');
+    await pumpPastSplash(tester);
+    expect(find.text('Playing as Kapil'), findsOneWidget);
+    await startMode(tester, 'Classic Hangman');
+    final first = songOnScreen();
+    for (final letter in first.answer.toUpperCase().split('').toSet()) {
+      await tester.tap(find.byKey(ValueKey('letter-$letter')));
+      await tester.pump();
+    }
+    final missed = songOnScreen();
+    await loseHangmanLives(tester, missed);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Game Over'), findsOneWidget);
+    expect(find.text('New Personal Best!'), findsOneWidget);
+    expect(find.textContaining('Your best:'), findsOneWidget);
+    expect(ProfileStore.active.bestHangman, greaterThan(0));
+    await tester.tap(find.text('Play Again'));
+    await tester.pump();
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text('Score 0'), findsOneWidget);
+    expect(find.text('Lives 6'), findsOneWidget);
+  });
+
+  testWidgets('music toggle stays available from the home screen',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    expect(find.byTooltip('Music on'), findsOneWidget);
+    await tester.tap(find.byTooltip('Music on'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(GameMusic.instance.musicOn, isFalse);
+    expect(find.byTooltip('Music off'), findsOneWidget);
+    await tester.tap(find.byTooltip('Music off'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(GameMusic.instance.musicOn, isTrue);
   });
 }

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'profile_store.dart';
+
 class LocalStore {
   static const _storage = FlutterSecureStorage();
   static const profileKey = 'mb-local-profile';
@@ -23,32 +25,20 @@ class LocalStore {
 
 class LocalProfile {
   static Future<Map<String, dynamic>> load() async {
-    final data = await LocalStore.read(LocalStore.profileKey, {'name': '', 'xp': 0, 'history': []});
-    data['name'] = data['name'] is String ? data['name'] : '';
-    data['xp'] = data['xp'] is int ? data['xp'] : 0;
-    data['history'] = data['history'] is List ? data['history'] : [];
-    return data;
+    await ProfileStore.ensureLoaded();
+    return ProfileStore.active.toJson();
   }
 
-  static Future<void> saveName(String name) async {
-    final data = await load();
-    data['name'] = name.trim();
-    await LocalStore.write(LocalStore.profileKey, data);
+  static Future<void> saveName(String name) => ProfileStore.renameActive(name);
+
+  static Future<void> record(String mode, String detail, int xp,
+      {int streak = 0, int correct = 0, int attempts = 0, int level = 1}) async {
+    await ProfileStore.record(mode, detail, xp,
+        streak: streak, correct: correct, attempts: attempts, level: level);
   }
 
-  static Future<void> record(String mode, String detail, int xp, {int streak = 0, int correct = 0, int attempts = 0}) async {
-    final data = await load();
-    data['xp'] = (data['xp'] as int) + xp;
-    data['played'] = ((data['played'] as int?) ?? 0) + 1;
-    data['bestScore'] = xp > ((data['bestScore'] as int?) ?? 0) ? xp : (data['bestScore'] as int?) ?? 0;
-    data['bestStreak'] = streak > ((data['bestStreak'] as int?) ?? 0) ? streak : (data['bestStreak'] as int?) ?? 0;
-    data['correct'] = ((data['correct'] as int?) ?? 0) + correct;
-    data['attempts'] = ((data['attempts'] as int?) ?? 0) + attempts;
-    final history = (data['history'] as List).cast<dynamic>();
-    history.insert(0, {'mode': mode, 'detail': detail});
-    data['history'] = history.take(20).toList();
-    await LocalStore.write(LocalStore.profileKey, data);
+  static Future<void> clear() async {
+    await ProfileStore.ensureLoaded();
+    await ProfileStore.renameActive('Guest');
   }
-
-  static Future<void> clear() => LocalStore.write(LocalStore.profileKey, {'name': '', 'xp': 0, 'history': []});
 }

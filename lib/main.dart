@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'artist_photos.dart';
 import 'config.dart';
 import 'engine.dart';
-import 'local_store.dart';
 import 'music.dart';
 import 'online.dart';
 import 'profile.dart';
+import 'profile_store.dart';
 import 'daily.dart';
 
 void main() => runApp(const MissingBeat());
@@ -112,12 +112,22 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   bool saved = false;
   int shownLevel = 1;
   bool showLevelUp = false;
+  bool newPersonalBest = false;
+  int modeBest = 0;
+  int overallBest = 0;
+  int bestLevel = 1;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     GameMusic.instance.prepare();
+    _loadProfiles();
+  }
+
+  Future<void> _loadProfiles() async {
+    await ProfileStore.ensureLoaded();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -150,6 +160,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     GameMusic.instance.play(rush: mode == Mode.rush);
     setState(() {
       pendingMode = null;
+      newPersonalBest = false;
       game = Game(mode, category: selectedCategory, difficulty: difficulty);
     });
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -202,7 +213,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     final detail = g.mode == Mode.duel
         ? '${g.scores[0]} / ${g.scores[1]}'
         : '${g.scores[0]} pts';
-    await LocalProfile.record(
+    final recorded = await ProfileStore.record(
       switch (g.mode) {
         Mode.solo => 'Solo',
         Mode.duel => 'Local battle',
@@ -214,7 +225,15 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       streak: g.streak,
       correct: g.hits,
       attempts: g.attempts,
+      level: g.level,
     );
+    if (!mounted) return;
+    setState(() {
+      newPersonalBest = recorded.newPersonalBest;
+      modeBest = recorded.modeBest;
+      overallBest = recorded.overallBest;
+      bestLevel = recorded.bestLevel;
+    });
   }
 
   void home() {
@@ -224,6 +243,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       game = null;
       pendingMode = null;
       showLevelUp = false;
+      newPersonalBest = false;
     });
     GameMusic.instance.play();
   }
@@ -264,8 +284,9 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
             IconButton(
               tooltip: GameMusic.instance.sfxOn ? 'Effects on' : 'Effects off',
               onPressed: () async {
-                await GameMusic.instance.toggleSfx();
+                final pending = GameMusic.instance.toggleSfx();
                 if (mounted) setState(() {});
+                await pending;
               },
               icon: Icon(GameMusic.instance.sfxOn
                   ? Icons.graphic_eq
@@ -274,8 +295,10 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
             IconButton(
               tooltip: GameMusic.instance.musicOn ? 'Music on' : 'Music off',
               onPressed: () async {
-                await GameMusic.instance
+                final pending = GameMusic.instance
                     .toggleMusic(rush: game?.mode == Mode.rush);
+                if (mounted) setState(() {});
+                await pending;
                 if (mounted) setState(() {});
               },
               icon: Icon(GameMusic.instance.musicOn
@@ -353,9 +376,67 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     );
   }
 
-  List<Widget> _home() => [
+  List<Widget> _home() {
+    final profile = ProfileStore.active;
+    final named = profile.hasName;
+    return [
+        Material(
+          color: const Color(0xff2a1b4d),
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            key: const ValueKey('profile-pill'),
+            borderRadius: BorderRadius.circular(18),
+            onTap: () async {
+              await showProfileSheet(context);
+              if (mounted) setState(() {});
+            },
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                  14,
+                  MediaQuery.sizeOf(context).height < 700 ? 8 : 12,
+                  14,
+                  MediaQuery.sizeOf(context).height < 700 ? 8 : 12),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: const Color(0xffc026d3),
+                    child: Text(
+                      named ? profile.displayName[0].toUpperCase() : '?',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          named
+                              ? 'Playing as ${profile.displayName}'
+                              : 'Set your name',
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          named
+                              ? 'Best ${profile.bestScore} · Level ${profile.bestLevel}'
+                              : 'Tap to save your high scores on this phone',
+                          style: const TextStyle(
+                              fontSize: 13, color: Color(0xffe6baff)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         Image.asset('assets/brand/wordmark.png',
-            height: 84, fit: BoxFit.contain),
+            height: MediaQuery.sizeOf(context).height < 700 ? 64 : 84,
+            fit: BoxFit.contain),
         const SizedBox(height: 12),
         const Text('Know your music?',
             style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
@@ -425,6 +506,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
               gameApiEnabled ? 'Online battle' : 'Online battle · coming soon'),
         ),
       ];
+  }
 
   List<Widget> _categoryPicker(Mode mode) {
     final size = MediaQuery.sizeOf(context);
@@ -487,6 +569,19 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
               color: Color(0xffe6baff)),
         ),
       ],
+      if (newPersonalBest) ...[
+        const SizedBox(height: 8),
+        const Text('New Personal Best!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: Color(0xfff0abfc))),
+      ],
+      Text(
+        'Your best: $modeBest · Overall $overallBest · Level $bestLevel',
+        textAlign: TextAlign.center,
+      ),
       FilledButton(
           onPressed: hangmanLoss
               ? () => start(g.mode, category)

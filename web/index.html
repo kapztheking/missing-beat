@@ -115,6 +115,7 @@
   @keyframes fall { to { transform: translateY(70vh) rotate(20deg); opacity: 0; } }
   #mask { font-size: clamp(18px, 5.2vw, 25px); letter-spacing: 2px; color: #e7a8ff; overflow-wrap: anywhere; }
   #menu button, #profile button.wide, #daily button.wide, #result button { display: block; width: 100%; margin: 10px 0; }
+  #profilePill.profile-pill { display: block; width: 100%; margin: 10px 0 4px; text-align: left; background: #2a1b4d; font-weight: 800; }
   #resultAnswer { font-size: 20px; font-weight: 700; color: #e6baff; }
   form { display: flex; gap: 8px; margin: 12px 0; max-width: 100%; }
   input, select { min-width: 0; width: 100%; font-size: 16px; }
@@ -159,6 +160,7 @@
   </nav>
   <div id="hero">
     <img id="wordmark" src="wordmark.png" alt="Missing Beat" width="1200" height="344">
+    <button type="button" id="profilePill" class="profile-pill">Set your name</button>
     <p id="who" class="muted"></p>
   </div>
   <div id="menu">
