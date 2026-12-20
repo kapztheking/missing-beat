@@ -560,6 +560,52 @@ void main() {
     expect(find.text('Lives 6'), findsOneWidget);
   });
 
+  testWidgets(
+      'easy multiple-choice buttons stay mounted and ordered across timer ticks',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await tester.tap(find.byType(DropdownButton<Difficulty>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Easy · multiple choice').last);
+    await tester.pumpAndSettle();
+    await startMode(tester, 'Solo challenge');
+    final song = songOnScreen();
+    Finder choiceButtons() => find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return widget is FilledButton &&
+              key is ValueKey<String> &&
+              key.value.startsWith('easy-choice-');
+        });
+    List<String> choiceOrder() => tester
+        .widgetList<FilledButton>(choiceButtons())
+        .map((button) => (button.child as Text).data!)
+        .toList();
+    final labels = choiceOrder();
+    expect(labels, hasLength(4));
+    expect(labels, contains(song.answer));
+    expect(labels.every((label) => label.length == song.answer.length), isTrue);
+    expect(choiceButtons(), findsNWidgets(4));
+    final elements = [
+      for (final label in labels)
+        tester.element(find.byKey(ValueKey('easy-choice-$label')))
+    ];
+    for (var tick = 0; tick < 3; tick++) {
+      await tester.pump(const Duration(seconds: 1));
+      expect(choiceButtons(), findsNWidgets(4));
+      expect(choiceOrder(), labels);
+      for (var i = 0; i < labels.length; i++) {
+        final finder = find.byKey(ValueKey('easy-choice-${labels[i]}'));
+        expect(finder, findsOneWidget);
+        expect(tester.element(finder), same(elements[i]));
+        expect(tester.getSize(finder).height, greaterThan(0));
+        expect(find.text(labels[i]), findsWidgets);
+      }
+      expect(songOnScreen().answer, song.answer);
+    }
+  });
+
   testWidgets('music toggle stays available from the home screen',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));

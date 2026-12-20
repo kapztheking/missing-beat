@@ -1,6 +1,31 @@
 const $ = id => document.getElementById(id);
 let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, last, muted = false, ctx, playing = false, settled = false, audioUnlocked = false;
 let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard', missedSong = null;
+let playCategory = 'All', easyChoices = null, easyChoicesIndex = -1;
+const EASY_FALLBACK_WORDS = {
+  1: ['C', 'D', 'G', 'H', 'J', 'K', 'Q', 'V', 'W', 'X', 'Z'],
+  2: ['Go', 'Up', 'Me', 'Us', 'Oh', 'La', 'Do', 'Re', 'Mi', 'Fa', 'So', 'Ti'],
+  3: ['Jam', 'Gig', 'Mic', 'Hit', 'Pop', 'Rap', 'Dub', 'Mix', 'Wax'],
+  4: ['Song', 'Beat', 'Band', 'Tune', 'Jazz', 'Rock', 'Soul', 'Funk', 'Bass', 'Drum'],
+  5: ['Music', 'Dance', 'Track', 'Album', 'Lyric', 'Tempo', 'Chord', 'Remix', 'Vinyl', 'Stage'],
+  6: ['Melody', 'Rhythm', 'Guitar', 'Chorus', 'Studio', 'Encore', 'Ballad', 'Groove', 'Record', 'Singer'],
+  7: ['Harmony', 'Concert', 'Singing', 'Ballads', 'Remixes', 'Anthems', 'Grooves', 'Encores'],
+  8: ['Playlist', 'Acoustic', 'Headline', 'Backbeat', 'Downbeat', 'Songbook', 'Overture', 'Choruses'],
+  9: ['Orchestra', 'Harmonica', 'Backstage', 'Dancehall', 'Songbirds', 'Nightclub', 'Headliner'],
+  10: ['Soundtrack', 'Dancefloor', 'Percussion', 'Headphones', 'Synthesize'],
+  11: ['Performance', 'Masterpiece', 'Instruments', 'Chartbuster', 'Microphones'],
+  12: ['Instrumental', 'Crowdpleaser', 'Orchestrated', 'Loudspeakers', 'Charttoppers'],
+  13: ['Amplification', 'Improvisation', 'Concertmaster', 'Instrumentals', 'Orchestration'],
+  14: ['Reverberations', 'Counterpointed', 'Improvisations', 'Orchestrations', 'Instrumentally'],
+  15: ['Characteristics', 'Acknowledgement', 'Instrumentalist', 'Representations'],
+  16: ['Responsibilities', 'Uncharacteristic', 'Internationalism', 'Counterclockwise', 'Instrumentalists'],
+  17: ['Misinterpretation', 'Counterrevolution', 'Institutionalised', 'Characterizations', 'Internationalists'],
+  18: ['Disproportionately', 'Institutionalizing', 'Characteristically', 'Telecommunications'],
+  19: ['Incomprehensibility', 'Unconstitutionalism'],
+  20: ['Uncharacteristically', 'Internationalization', 'Counterrevolutionary', 'Institutionalization'],
+  21: ['Otorhinolaryngologist', 'Incomprehensibilities', 'Electroencephalograms'],
+  22: ['Counterrevolutionaries', 'Deinstitutionalization', 'Electroencephalography', 'Honorificabilitudinity']
+};
 const DAILY_LEN = 10;
 const PROFILE_KEY = 'mb-profile';
 const DAILY_KEY = 'mb-daily';
@@ -25,6 +50,70 @@ function categoryLabel(category) {
 function questionCategoryLabel(question) {
   const selected = $('category') && $('category').value;
   return selected && selected !== 'All' ? categoryLabel(selected) : question.category;
+}
+
+function shuffleInPlace(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+function matchAnswerCase(word, answer) {
+  if (!word || !answer) return word;
+  if (answer === answer.toUpperCase() && answer !== answer.toLowerCase()) return word.toUpperCase();
+  if (answer === answer.toLowerCase()) return word.toLowerCase();
+  return word[0].toUpperCase() + word.slice(1).toLowerCase();
+}
+
+function takeSameLengthDistractors(pool, answer, taken, distractors) {
+  if (distractors.length >= 3) return;
+  const length = answer.length;
+  const candidates = [];
+  const seen = new Set(taken);
+  for (const other of pool) {
+    if (other.answer.length !== length) continue;
+    const key = other.answer.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    candidates.push(other.answer);
+  }
+  shuffleInPlace(candidates);
+  for (const candidate of candidates) {
+    if (distractors.length >= 3) break;
+    taken.add(candidate.toLowerCase());
+    distractors.push(matchAnswerCase(candidate, answer));
+  }
+}
+
+function easyMultipleChoiceOptions(question, category) {
+  const answer = question.answer;
+  const taken = new Set([answer.toLowerCase()]);
+  const distractors = [];
+  const catalog = Array.isArray(SONGS) ? SONGS : [];
+  const preferred = category === 'All' ? question.category : category;
+  takeSameLengthDistractors(catalog.filter(song => songInCategory(song, preferred)), answer, taken, distractors);
+  takeSameLengthDistractors(catalog, answer, taken, distractors);
+  if (distractors.length < 3) {
+    const fallbacks = shuffleInPlace([...(EASY_FALLBACK_WORDS[answer.length] || [])]);
+    for (const word of fallbacks) {
+      if (distractors.length >= 3) break;
+      if (word.length !== answer.length) continue;
+      const key = word.toLowerCase();
+      if (taken.has(key)) continue;
+      taken.add(key);
+      distractors.push(matchAnswerCase(word, answer));
+    }
+  }
+  return shuffleInPlace([answer, ...distractors]);
+}
+
+function currentEasyChoices(question) {
+  if (easyChoices && easyChoicesIndex === index) return easyChoices;
+  easyChoices = easyMultipleChoiceOptions(question, playCategory);
+  easyChoicesIndex = index;
+  return easyChoices;
 }
 
 function paintCategoryOptions() {
@@ -255,6 +344,9 @@ function start(m) {
   unlockAudio();
   mode = m;
   const category = $('category').value;
+  playCategory = category;
+  easyChoices = null;
+  easyChoicesIndex = -1;
   deck = (Array.isArray(SONGS) ? SONGS : []).filter(song => songInCategory(song, category));
   if (!deck.length) {
     menu();
@@ -404,18 +496,19 @@ function draw() {
   $('form').hidden = easy;
   $('choices').hidden = !easy;
   if (easy) {
-    const pool = [...new Set(deck.map(song => song.answer).filter(word => word.toLowerCase() !== question.answer.toLowerCase()))];
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const options = [question.answer, ...pool.slice(0, 3)];
-    for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
-    $('choices').replaceChildren(...options.map(text => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'primary';
-      button.textContent = text;
-      button.onclick = () => guess(text);
-      return button;
-    }));
+    const options = currentEasyChoices(question);
+    const rendered = [...$('choices').children].map(button => button.textContent);
+    const sameButtons = rendered.length === options.length && rendered.every((text, i) => text === options[i]);
+    if (!sameButtons) {
+      $('choices').replaceChildren(...options.map(text => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'primary';
+        button.textContent = text;
+        button.onclick = () => guess(text);
+        return button;
+      }));
+    }
   }
 }
 
@@ -442,6 +535,8 @@ function next() {
   index++;
   letters.clear();
   hints = 1;
+  easyChoices = null;
+  easyChoicesIndex = -1;
   if (index >= deck.length) { finish(); return; }
   draw();
 }

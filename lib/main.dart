@@ -728,11 +728,14 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
         const SizedBox(height: 8),
         if (g.difficulty == Difficulty.easy && g.mode != Mode.hangman)
           Wrap(
+            key: ValueKey(
+                'easy-choices-${g.index}-${g.song.artist}|${g.song.clue}|${g.song.answer}'),
             spacing: 8,
             runSpacing: 8,
             children: g
                 .choices()
                 .map((choice) => FilledButton(
+                      key: ValueKey('easy-choice-$choice'),
                       style: FilledButton.styleFrom(
                           minimumSize: const Size(44, 48)),
                       onPressed: () {
