@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:missing_beat/engine.dart';
 
@@ -223,6 +225,63 @@ void main() {
     expect(
         g.missedSong!.title, current.clue.replaceFirst('___', current.answer));
     expect(g.missedSong!.artist, current.artist);
+  });
+
+  test('easy choices stay cached for the current question', () {
+    final g = Game(Mode.solo, difficulty: Difficulty.easy, random: Random(7));
+    final first = g.choices();
+    expect(first, hasLength(4));
+    expect(first.toSet(), hasLength(4));
+    expect(first, contains(g.song.answer));
+    g.tick();
+    expect(identical(g.choices(), first), isTrue);
+    expect(g.choices(), first);
+    expect(g.submit(g.song.answer), isTrue);
+    final next = g.choices();
+    expect(next, isNot(same(first)));
+    expect(next, contains(g.song.answer));
+    for (final option in next) {
+      expect(option.length, g.song.answer.length);
+    }
+  });
+
+  test('easy multiple choice matches answer length for every catalog song', () {
+    expect(songs.length, 6712);
+    for (final song in songs) {
+      final options = easyMultipleChoiceOptions(
+        song: song,
+        category: allSongsCategory,
+        random: Random(song.clue.length * 31 + song.answer.length),
+      );
+      expect(options, hasLength(4), reason: '${song.title} — ${song.artist}');
+      expect(
+          options.map((option) => option.toLowerCase()).toSet(), hasLength(4),
+          reason: '${song.title} — ${song.artist}');
+      expect(options, contains(song.answer),
+          reason: '${song.title} — ${song.artist}');
+      for (final option in options) {
+        expect(option.length, song.answer.length,
+            reason: '${song.answer} vs $option');
+      }
+    }
+  });
+
+  test('easy multiple choice stays same-length inside a filtered category', () {
+    for (final category in ['Classics', 'Country', 'TikTok Songs']) {
+      final pool = songs.where((song) => songInCategory(song, category));
+      for (final song in pool) {
+        final options = easyMultipleChoiceOptions(
+          song: song,
+          category: category,
+          random: Random(song.answer.length + category.length),
+        );
+        expect(options, hasLength(4), reason: '$category ${song.title}');
+        expect(options, contains(song.answer));
+        expect(options.every((option) => option.length == song.answer.length),
+            isTrue,
+            reason: '$category ${song.answer} $options');
+      }
+    }
   });
 
   test('level starts at 1 and rises every three correct answers', () {

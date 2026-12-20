@@ -7211,8 +7211,235 @@ const songs = [
   Song("___", "Supernature", "Cerrone", "Dance & Club"),
 ];
 
+/// Same-length fallback words used only when the catalog has fewer than three
+/// other answers of the exact character length.
+const easyFallbackWords = <int, List<String>>{
+  1: ['C', 'D', 'G', 'H', 'J', 'K', 'Q', 'V', 'W', 'X', 'Z'],
+  2: ['Go', 'Up', 'Me', 'Us', 'Oh', 'La', 'Do', 'Re', 'Mi', 'Fa', 'So', 'Ti'],
+  3: ['Jam', 'Gig', 'Mic', 'Hit', 'Pop', 'Rap', 'Dub', 'Mix', 'Wax'],
+  4: [
+    'Song',
+    'Beat',
+    'Band',
+    'Tune',
+    'Jazz',
+    'Rock',
+    'Soul',
+    'Funk',
+    'Bass',
+    'Drum'
+  ],
+  5: [
+    'Music',
+    'Dance',
+    'Track',
+    'Album',
+    'Lyric',
+    'Tempo',
+    'Chord',
+    'Remix',
+    'Vinyl',
+    'Stage'
+  ],
+  6: [
+    'Melody',
+    'Rhythm',
+    'Guitar',
+    'Chorus',
+    'Studio',
+    'Encore',
+    'Ballad',
+    'Groove',
+    'Record',
+    'Singer'
+  ],
+  7: [
+    'Harmony',
+    'Concert',
+    'Singing',
+    'Ballads',
+    'Remixes',
+    'Anthems',
+    'Grooves',
+    'Encores'
+  ],
+  8: [
+    'Playlist',
+    'Acoustic',
+    'Headline',
+    'Backbeat',
+    'Downbeat',
+    'Songbook',
+    'Overture',
+    'Choruses'
+  ],
+  9: [
+    'Orchestra',
+    'Harmonica',
+    'Backstage',
+    'Dancehall',
+    'Songbirds',
+    'Nightclub',
+    'Headliner'
+  ],
+  10: ['Soundtrack', 'Dancefloor', 'Percussion', 'Headphones', 'Synthesize'],
+  11: [
+    'Performance',
+    'Masterpiece',
+    'Instruments',
+    'Chartbuster',
+    'Microphones'
+  ],
+  12: [
+    'Instrumental',
+    'Crowdpleaser',
+    'Orchestrated',
+    'Loudspeakers',
+    'Charttoppers'
+  ],
+  13: [
+    'Amplification',
+    'Improvisation',
+    'Concertmaster',
+    'Instrumentals',
+    'Orchestration'
+  ],
+  14: [
+    'Reverberations',
+    'Counterpointed',
+    'Improvisations',
+    'Orchestrations',
+    'Instrumentally'
+  ],
+  15: [
+    'Characteristics',
+    'Acknowledgement',
+    'Instrumentalist',
+    'Representations'
+  ],
+  16: [
+    'Responsibilities',
+    'Uncharacteristic',
+    'Internationalism',
+    'Counterclockwise',
+    'Instrumentalists'
+  ],
+  17: [
+    'Misinterpretation',
+    'Counterrevolution',
+    'Institutionalised',
+    'Characterizations',
+    'Internationalists'
+  ],
+  18: [
+    'Disproportionately',
+    'Institutionalizing',
+    'Characteristically',
+    'Telecommunications'
+  ],
+  19: ['Incomprehensibility', 'Unconstitutionalism'],
+  20: [
+    'Uncharacteristically',
+    'Internationalization',
+    'Counterrevolutionary',
+    'Institutionalization'
+  ],
+  21: [
+    'Otorhinolaryngologist',
+    'Incomprehensibilities',
+    'Electroencephalograms'
+  ],
+  22: [
+    'Counterrevolutionaries',
+    'Deinstitutionalization',
+    'Electroencephalography',
+    'Honorificabilitudinity'
+  ],
+};
+
+String matchAnswerCase(String word, String answer) {
+  if (word.isEmpty || answer.isEmpty) return word;
+  if (answer == answer.toUpperCase() && answer != answer.toLowerCase()) {
+    return word.toUpperCase();
+  }
+  if (answer == answer.toLowerCase()) return word.toLowerCase();
+  return '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}';
+}
+
+void _takeSameLengthDistractors({
+  required Iterable<Song> pool,
+  required String answer,
+  required int length,
+  required Set<String> taken,
+  required List<String> distractors,
+  required Random random,
+}) {
+  if (distractors.length >= 3) return;
+  final candidates = <String>[];
+  final seen = <String>{...taken};
+  for (final other in pool) {
+    if (other.answer.length != length) continue;
+    final key = other.answer.toLowerCase();
+    if (!seen.add(key)) continue;
+    candidates.add(other.answer);
+  }
+  candidates.shuffle(random);
+  for (final candidate in candidates) {
+    if (distractors.length >= 3) break;
+    taken.add(candidate.toLowerCase());
+    distractors.add(matchAnswerCase(candidate, answer));
+  }
+}
+
+/// Builds four Easy-mode options whose character counts all match [song.answer].
+List<String> easyMultipleChoiceOptions({
+  required Song song,
+  String category = allSongsCategory,
+  Random? random,
+}) {
+  final rng = random ?? Random();
+  final answer = song.answer;
+  final length = answer.length;
+  final taken = <String>{answer.toLowerCase()};
+  final distractors = <String>[];
+  final preferred = category == allSongsCategory ? song.category : category;
+
+  _takeSameLengthDistractors(
+    pool: songs.where((other) => other.matchesCategory(preferred)),
+    answer: answer,
+    length: length,
+    taken: taken,
+    distractors: distractors,
+    random: rng,
+  );
+  _takeSameLengthDistractors(
+    pool: songs,
+    answer: answer,
+    length: length,
+    taken: taken,
+    distractors: distractors,
+    random: rng,
+  );
+
+  if (distractors.length < 3) {
+    final fallbacks = [...(easyFallbackWords[length] ?? const <String>[])]
+      ..shuffle(rng);
+    for (final word in fallbacks) {
+      if (distractors.length >= 3) break;
+      if (word.length != length) continue;
+      final key = word.toLowerCase();
+      if (!taken.add(key)) continue;
+      distractors.add(matchAnswerCase(word, answer));
+    }
+  }
+
+  final options = <String>[answer, ...distractors]..shuffle(rng);
+  return options;
+}
+
 class Game {
   final Mode mode;
+  final String category;
   final List<Song> deck;
   final bool hard;
   final Difficulty difficulty;
@@ -7229,8 +7456,10 @@ class Game {
   bool ended = false;
   Song? missedSong;
   String message = '';
+  List<String>? _easyChoices;
+  int _easyChoicesIndex = -1;
   Game(this.mode,
-      {String category = 'All',
+      {this.category = 'All',
       this.hard = false,
       this.difficulty = Difficulty.hard,
       Random? random})
@@ -7393,14 +7622,16 @@ class Game {
   }
 
   List<String> choices() {
-    final pool = deck
-        .map((s) => s.answer)
-        .where((a) => a.toLowerCase() != song.answer.toLowerCase())
-        .toSet()
-        .toList()
-      ..shuffle(_random);
-    final opts = <String>[song.answer, ...pool.take(3)]..shuffle(_random);
-    return opts;
+    if (_easyChoices != null && _easyChoicesIndex == index) {
+      return _easyChoices!;
+    }
+    _easyChoices = List<String>.unmodifiable(easyMultipleChoiceOptions(
+      song: song,
+      category: category,
+      random: _random,
+    ));
+    _easyChoicesIndex = index;
+    return _easyChoices!;
   }
 
   String get result => mode == Mode.duel
