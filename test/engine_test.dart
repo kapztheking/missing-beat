@@ -28,6 +28,25 @@ void main() {
     expect(g.scores[0], 100);
   });
 
+  test('hangman loss ends the run and records the missed song', () {
+    final g = Game(Mode.hangman);
+    final current = g.song;
+    final wrong = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        .split('')
+        .where((letter) => !current.answer.toUpperCase().contains(letter))
+        .take(6);
+    for (final letter in wrong) {
+      g.letter(letter);
+    }
+    expect(g.ended, isTrue);
+    expect(g.misses, 6);
+    expect(g.index, 0);
+    expect(g.missedSong, same(current));
+    expect(g.result, 'Game Over');
+    expect(g.scores[0], 0);
+    expect(g.level, 1);
+  });
+
   test('pass costs five seconds', () {
     final g = Game(Mode.solo);
     g.pass();

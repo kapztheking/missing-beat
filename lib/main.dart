@@ -458,28 +458,44 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     ];
   }
 
-  List<Widget> _gameOver(Game g) => [
-        Text(g.result, style: const TextStyle(fontSize: 32)),
-        Text(
-            'Score: ${g.scores[0]}${g.mode == Mode.duel ? ' / ${g.scores[1]}' : ''}'),
-        Text('Level ${g.level}',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-        if (g.missedSong != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            'The answer was: ${g.missedSong!.title} — ${g.missedSong!.artist}',
+  List<Widget> _gameOver(Game g) {
+    final hangmanLoss = g.mode == Mode.hangman && g.missedSong != null;
+    return [
+      Text(hangmanLoss ? 'Game Over' : g.result,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontSize: hangmanLoss ? 36 : 32,
+              fontWeight: hangmanLoss ? FontWeight.w800 : FontWeight.w400)),
+      if (hangmanLoss) ...[
+        const SizedBox(height: 8),
+        const Text('You ran out of lives',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Color(0xffe6baff)),
-          ),
-        ],
-        FilledButton(
-            onPressed: () => chooseMode(g.mode),
-            child: const Text('Play again')),
-        TextButton(onPressed: home, child: const Text('Main menu')),
-      ];
+            style: TextStyle(fontSize: 18, color: Color(0xffe6baff))),
+      ],
+      Text(
+          'Score: ${g.scores[0]}${g.mode == Mode.duel ? ' / ${g.scores[1]}' : ''}'),
+      Text('Level ${g.level}',
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+      if (g.missedSong != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          'The answer was: ${g.missedSong!.title} — ${g.missedSong!.artist}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: Color(0xffe6baff)),
+        ),
+      ],
+      FilledButton(
+          onPressed: hangmanLoss
+              ? () => start(g.mode, category)
+              : () => chooseMode(g.mode),
+          child: Text(hangmanLoss ? 'Play Again' : 'Play again')),
+      TextButton(
+          onPressed: home, child: Text(hangmanLoss ? 'Home' : 'Main menu')),
+    ];
+  }
 
   List<Widget> _play(Game g) => [
         Row(
@@ -502,6 +518,8 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
         Text('Streak ${g.streak}'),
         const SizedBox(height: 8),
         Card(
+          key: ValueKey(
+              'current-song-${g.song.artist}|${g.song.clue}|${g.song.answer}'),
           color: const Color(0xcc1a1233),
           child: Padding(
             padding: const EdgeInsets.all(12),

@@ -3114,6 +3114,10 @@ class Game {
   void _failCurrent() {
     final current = song;
     message = 'Answer: ${current.answer}';
+    if (mode == Mode.hangman) {
+      _endMissed(current);
+      return;
+    }
     advance();
     if (ended) missedSong = current;
   }
@@ -3183,7 +3187,9 @@ class Game {
                   : scores[0] > scores[1]
                       ? 'Player 1 wins'
                       : 'Player 2 wins')
-      : 'Challenge complete';
+      : mode == Mode.hangman && missedSong != null
+          ? 'Game Over'
+          : 'Challenge complete';
 }
 
 const allSongsCategory = 'All';

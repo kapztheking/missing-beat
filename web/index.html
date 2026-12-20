@@ -114,7 +114,8 @@
   #burst span { position: absolute; top: 28%; font-size: 22px; color: #f3e8ff; animation: fall .8s ease-in forwards; }
   @keyframes fall { to { transform: translateY(70vh) rotate(20deg); opacity: 0; } }
   #mask { font-size: clamp(18px, 5.2vw, 25px); letter-spacing: 2px; color: #e7a8ff; overflow-wrap: anywhere; }
-  #menu button, #profile button.wide, #daily button.wide { display: block; width: 100%; margin: 10px 0; }
+  #menu button, #profile button.wide, #daily button.wide, #result button { display: block; width: 100%; margin: 10px 0; }
+  #resultAnswer { font-size: 20px; font-weight: 700; color: #e6baff; }
   form { display: flex; gap: 8px; margin: 12px 0; max-width: 100%; }
   input, select { min-width: 0; width: 100%; font-size: 16px; }
   form input { flex: 1; }
@@ -211,7 +212,11 @@
   </div>
   <section id="result" hidden>
     <h2 id="resultText"></h2>
+    <p id="resultSubtitle" class="muted" hidden></p>
+    <p id="resultAnswer" hidden></p>
+    <p id="resultScore" hidden></p>
     <button id="again" class="primary" type="button">Play again</button>
+    <button id="resultHome" type="button" hidden>Home</button>
   </section>
   <div id="daily" hidden>
     <nav><b id="dailyStats">Daily</b><button id="dailyHome" type="button">Menu</button></nav>

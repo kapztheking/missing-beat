@@ -21,7 +21,19 @@ Future<void> startMode(WidgetTester tester, String modeLabel,
   await tester.pump();
 }
 
+Key currentSongKey(Song song) =>
+    ValueKey('current-song-${song.artist}|${song.clue}|${song.answer}');
+
 Song songOnScreen() {
+  final keyed = songs
+      .where((song) => find.byKey(currentSongKey(song)).evaluate().isNotEmpty)
+      .toList();
+  if (keyed.length == 1) return keyed.single;
+  if (keyed.length > 1) {
+    fail('Multiple current-song keys were visible: '
+        '${keyed.map((song) => song.title).join(', ')}');
+  }
+
   final candidates = songs
       .where((song) =>
           find.text(song.clue).evaluate().isNotEmpty &&
@@ -37,7 +49,22 @@ Song songOnScreen() {
   final withCategory = (masked.isEmpty ? candidates : masked)
       .where((song) => find.text(song.category).evaluate().isNotEmpty)
       .toList();
-  return withCategory.first;
+  if (withCategory.length == 1) return withCategory.single;
+  fail('Could not uniquely identify the song on screen '
+      '(${withCategory.length} candidates).');
+}
+
+Future<void> loseHangmanLives(WidgetTester tester, Song song) async {
+  final wrong = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+      .split('')
+      .where((letter) => !song.answer.toUpperCase().contains(letter))
+      .take(6)
+      .toList();
+  expect(wrong, hasLength(6));
+  for (final letter in wrong) {
+    await tester.tap(find.byKey(ValueKey('letter-$letter')));
+    await tester.pump();
+  }
 }
 
 void main() {
@@ -296,6 +323,41 @@ void main() {
     expect(find.text('Level 1'), findsOneWidget);
     expect(find.text('The answer was: ${song.title} — ${song.artist}'),
         findsOneWidget);
+    expect(
+        songs.where((candidate) =>
+            candidate.title == song.title && candidate.artist == song.artist),
+        hasLength(1));
+  });
+
+  testWidgets(
+      'hangman game over shows the missed song and Play Again starts fresh',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startMode(tester, 'Classic Hangman');
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text('Score 0'), findsOneWidget);
+    expect(find.text('Lives 6'), findsOneWidget);
+    final song = songOnScreen();
+    await loseHangmanLives(tester, song);
+    expect(find.text('Game Over'), findsOneWidget);
+    expect(find.text('You ran out of lives'), findsOneWidget);
+    expect(find.text('The answer was: ${song.title} — ${song.artist}'),
+        findsOneWidget);
+    expect(find.text('Score: 0'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text('Play Again'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.byKey(const ValueKey('letter-Q')), findsNothing);
+    await tester.tap(find.text('Play Again'));
+    await tester.pump();
+    expect(find.text('Game Over'), findsNothing);
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text('Score 0'), findsOneWidget);
+    expect(find.text('Lives 6'), findsOneWidget);
+    expect(find.byKey(const ValueKey('letter-Q')), findsOneWidget);
+    expect(songOnScreen().clue, isNotEmpty);
   });
 
   testWidgets('category picker stays reachable on a compact iPhone SE',

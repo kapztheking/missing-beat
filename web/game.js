@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, last, muted = false, ctx, playing = false, settled = false, audioUnlocked = false;
-let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard';
+let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard', missedSong = null;
 const DAILY_LEN = 10;
 const PROFILE_KEY = 'mb-profile';
 const DAILY_KEY = 'mb-daily';
@@ -239,6 +239,7 @@ function start(m) {
   clocks = m === 'duel' ? [45, 45] : [60];
   scores = [0, 0];
   settled = false;
+  missedSong = null;
   $('menu').hidden = true;
   $('result').hidden = true;
   $('daily').hidden = true;
@@ -437,7 +438,7 @@ function guess(value, letter = false) {
   $('message').textContent = 'Try again';
   if (mode === 'hang') {
     misses++;
-    if (misses >= 6) { finish(); return; }
+    if (misses >= 6) { missedSong = deck[index]; finish(); return; }
   } else {
     clocks[active] = Math.max(0, clocks[active] - 3);
     if (!clocks[active]) { finish(); return; }
@@ -459,15 +460,39 @@ function win() {
   next();
 }
 
+function songTitle(song) {
+  return String(song.clue || '').replace('___', song.answer);
+}
+
+function paintResult() {
+  const hangmanLoss = mode === 'hang' && missedSong;
+  $('resultSubtitle').hidden = !hangmanLoss;
+  $('resultAnswer').hidden = !hangmanLoss;
+  $('resultScore').hidden = !hangmanLoss;
+  $('resultHome').hidden = !hangmanLoss;
+  $('again').textContent = hangmanLoss ? 'Play Again' : 'Play again';
+  if (hangmanLoss) {
+    $('resultText').textContent = 'Game Over';
+    $('resultSubtitle').textContent = 'You ran out of lives';
+    $('resultAnswer').textContent = `The answer was: ${songTitle(missedSong)} — ${missedSong.artist}`;
+    $('resultScore').textContent = `Score: ${scores[0]} · Level ${1 + Math.floor(hits / 3)}`;
+    return;
+  }
+  $('resultSubtitle').textContent = '';
+  $('resultAnswer').textContent = '';
+  $('resultScore').textContent = '';
+  $('resultText').textContent = mode === 'duel'
+    ? `Player ${clocks[active] === 0 ? 2 - active : scores[0] === scores[1] ? active + 1 : scores[0] > scores[1] ? 1 : 2} wins • ${scores.join(' / ')}`
+    : `Game over • ${scores[0]} points`;
+}
+
 function finish() {
   playing = false;
   clearInterval(timer);
   $('game').hidden = true;
   $('result').hidden = false;
   document.body.dataset.screen = 'result';
-  $('resultText').textContent = mode === 'duel'
-    ? `Player ${clocks[active] === 0 ? 2 - active : scores[0] === scores[1] ? active + 1 : scores[0] > scores[1] ? 1 : 2} wins • ${scores.join(' / ')}`
-    : `Game over • ${scores[0]} points`;
+  paintResult();
   settle();
 }
 
@@ -677,7 +702,7 @@ $('pass').onclick = () => {
   tick();
   if (!playing) return;
   $('message').textContent = `Answer: ${deck[index].answer}`;
-  if (mode === 'hang') { if (++misses >= 6) return finish(); }
+  if (mode === 'hang') { if (++misses >= 6) { missedSong = deck[index]; return finish(); } }
   else {
     clocks[active] = Math.max(0, clocks[active] - 5);
     if (!clocks[active]) return finish();
@@ -691,7 +716,8 @@ $('hint').onclick = () => {
   if (letter) { hints--; scores[active] = Math.max(0, scores[active] - 25); guess(letter, true); }
 };
 $('home').onclick = menu;
-$('again').onclick = menu;
+$('again').onclick = () => { if (mode === 'hang' && missedSong) start('hang'); else menu(); };
+$('resultHome').onclick = menu;
 $('sfx').onclick = () => {
   unlockAudio();
   muted = !muted;
