@@ -489,6 +489,7 @@ function paintResult() {
 function finish() {
   playing = false;
   clearInterval(timer);
+  clearArtistBackground();
   $('game').hidden = true;
   $('result').hidden = false;
   document.body.dataset.screen = 'result';
