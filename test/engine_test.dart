@@ -61,7 +61,14 @@ void main() {
       '2010s',
       '2000s',
       '90s',
-      'Classics'
+      'Classics',
+      'Pop',
+      'R&B',
+      'Hip-Hop & Rap',
+      'Love Songs',
+      'Rock',
+      'Country',
+      'Dance & Club'
     ]);
     expect(songs.length, greaterThanOrEqualTo(2200));
     for (final decade in ['90s', '2000s', '2010s', '2020s']) {
@@ -69,16 +76,19 @@ void main() {
     }
     expect(songCountFor('Classics'), greaterThanOrEqualTo(200));
     expect(songCountFor('TikTok Songs'), greaterThanOrEqualTo(150));
+    for (final genre in catalogGenreOrder) {
+      expect(songCountFor(genre), greaterThanOrEqualTo(150), reason: genre);
+    }
     expect(songs.every((song) => song.title.contains(song.answer)), isTrue);
     expect(songCountFor(allSongsCategory), songs.length);
     expect(
         songs.every((song) =>
-            song.category == 'Classics' ||
-            song.category == '90s' ||
-            song.category == '2000s' ||
-            song.category == '2010s' ||
-            song.category == '2020s' ||
-            song.category == 'TikTok Songs'),
+            catalogEraOrder.contains(song.category) ||
+            catalogGenreOrder.contains(song.category)),
+        isTrue);
+    expect(
+        songs.every((song) =>
+            song.genres.every((genre) => catalogGenreOrder.contains(genre))),
         isTrue);
     final identities = songs
         .map((song) => '${song.artist}|${song.clue}|${song.answer}')
@@ -102,7 +112,7 @@ void main() {
   test('chosen category filters the round song pool', () {
     final g = Game(Mode.rush, category: 'Classics');
     expect(g.deck, isNotEmpty);
-    expect(g.deck.every((song) => song.category == 'Classics'), isTrue);
+    expect(g.deck.every((song) => songInCategory(song, 'Classics')), isTrue);
     expect(g.deck.length, songCountFor('Classics'));
   });
 
@@ -110,7 +120,7 @@ void main() {
     for (final decade in ['90s', '2000s', '2010s', '2020s']) {
       final game = Game(Mode.solo, category: decade);
       expect(game.deck, isNotEmpty);
-      expect(game.deck.every((song) => song.category == decade), isTrue);
+      expect(game.deck.every((song) => songInCategory(song, decade)), isTrue);
       expect(game.deck.length, songCountFor(decade));
     }
     expect(
@@ -139,8 +149,8 @@ void main() {
   test('TikTok Songs filters cleanly and All Songs keeps the full library', () {
     final tiktok = Game(Mode.solo, category: 'TikTok Songs');
     expect(tiktok.deck, isNotEmpty);
-    expect(
-        tiktok.deck.every((song) => song.category == 'TikTok Songs'), isTrue);
+    expect(tiktok.deck.every((song) => songInCategory(song, 'TikTok Songs')),
+        isTrue);
     expect(tiktok.deck.length, songCountFor('TikTok Songs'));
     expect(
         tiktok.deck.any((song) =>
@@ -159,6 +169,47 @@ void main() {
     expect(all.deck.length, songs.length);
     expect(all.deck.where((song) => song.category == 'TikTok Songs').length,
         songCountFor('TikTok Songs'));
+    final allIds = all.deck
+        .map((song) => '${song.artist}|${song.clue}|${song.answer}')
+        .toSet();
+    expect(allIds.length, all.deck.length);
+  });
+
+  test('genre and mood categories filter Rush Solo Hangman and Local Battle',
+      () {
+    for (final genre in catalogGenreOrder) {
+      for (final mode in Mode.values) {
+        final game = Game(mode, category: genre);
+        expect(game.deck, isNotEmpty, reason: '$genre $mode');
+        expect(game.deck.every((song) => songInCategory(song, genre)), isTrue,
+            reason: '$genre $mode');
+        expect(game.deck.length, songCountFor(genre), reason: '$genre $mode');
+        final ids = game.deck
+            .map((song) => '${song.artist}|${song.clue}|${song.answer}')
+            .toSet();
+        expect(ids.length, game.deck.length, reason: '$genre $mode');
+      }
+    }
+    expect(
+        Game(Mode.rush, category: 'Country').deck.any((song) =>
+            song.artist.contains('Wallen') ||
+            song.artist.contains('Parton') ||
+            song.artist.contains('Cash')),
+        isTrue);
+    expect(
+        Game(Mode.solo, category: 'R&B').deck.any((song) =>
+            song.artist.contains('Usher') || song.artist.contains('SZA')),
+        isTrue);
+    expect(
+        Game(Mode.hangman, category: 'Hip-Hop & Rap').deck.any((song) =>
+            song.artist.contains('Eminem') || song.artist.contains('Drake')),
+        isTrue);
+    expect(
+        Game(Mode.duel, category: 'Dance & Club').deck.any((song) =>
+            song.artist.contains('Avicii') ||
+            song.artist.contains('Daft Punk') ||
+            song.artist.contains('Calvin Harris')),
+        isTrue);
   });
 
   test('timeout records the missed song title and artist', () {

@@ -174,13 +174,24 @@
     <button type="button" data-mode="hang">Hangman • 6 lives</button>
     <label>Category
       <select id="category">
-        <option value="All">All Songs</option>
-        <option>TikTok Songs</option>
-        <option>2020s</option>
-        <option>2010s</option>
-        <option>2000s</option>
-        <option>90s</option>
-        <option>Classics</option>
+        <optgroup label="All &amp; Eras">
+          <option value="All">All Songs</option>
+          <option>TikTok Songs</option>
+          <option>2020s</option>
+          <option>2010s</option>
+          <option>2000s</option>
+          <option>90s</option>
+          <option>Classics</option>
+        </optgroup>
+        <optgroup label="Genres &amp; Moods">
+          <option>Pop</option>
+          <option>R&amp;B</option>
+          <option>Hip-Hop &amp; Rap</option>
+          <option>Love Songs</option>
+          <option>Rock</option>
+          <option>Country</option>
+          <option>Dance &amp; Club</option>
+        </optgroup>
       </select>
     </label>
     <label>Difficulty

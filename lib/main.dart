@@ -551,7 +551,49 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       SizedBox(height: compact ? 4 : 8),
       Text('Choose a category', style: TextStyle(fontSize: compact ? 18 : 20)),
       SizedBox(height: compact ? 8 : 12),
-      for (final value in playableCategories())
+      ..._categorySection(
+        title: 'All & Eras',
+        categories: [
+          allSongsCategory,
+          ...playableCategories()
+              .where((value) => catalogEraOrder.contains(value)),
+        ],
+        compact: compact,
+        mode: mode,
+      ),
+      SizedBox(height: compact ? 8 : 12),
+      ..._categorySection(
+        title: 'Genres & Moods',
+        categories: playableCategories()
+            .where((value) => catalogGenreOrder.contains(value))
+            .toList(),
+        compact: compact,
+        mode: mode,
+      ),
+      TextButton(onPressed: home, child: const Text('Back')),
+    ];
+  }
+
+  List<Widget> _categorySection({
+    required String title,
+    required List<String> categories,
+    required bool compact,
+    required Mode mode,
+  }) {
+    return [
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: compact ? 14 : 16,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xffe6baff),
+          ),
+        ),
+      ),
+      SizedBox(height: compact ? 4 : 6),
+      for (final value in categories)
         Padding(
           padding: EdgeInsets.symmetric(vertical: compact ? 4 : 6),
           child: FilledButton(
@@ -569,7 +611,6 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                     fontSize: compact ? 16 : 18, fontWeight: FontWeight.w700)),
           ),
         ),
-      TextButton(onPressed: home, child: const Text('Back')),
     ];
   }
 
@@ -653,7 +694,9 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                Text(g.song.category),
+                Text(category == allSongsCategory
+                    ? g.song.category
+                    : categoryLabel(category)),
                 const SizedBox(height: 8),
                 Text(g.song.clue,
                     textAlign: TextAlign.center,

@@ -4,6 +4,46 @@ let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, 
 const DAILY_LEN = 10;
 const PROFILE_KEY = 'mb-profile';
 const DAILY_KEY = 'mb-daily';
+const CATEGORY_GROUPS = [
+  {label: 'All & Eras', values: ['All', 'TikTok Songs', '2020s', '2010s', '2000s', '90s', 'Classics']},
+  {label: 'Genres & Moods', values: ['Pop', 'R&B', 'Hip-Hop & Rap', 'Love Songs', 'Rock', 'Country', 'Dance & Club']}
+];
+
+function songInCategory(song, category) {
+  return category === 'All' || song.category === category || (Array.isArray(song.genres) && song.genres.includes(category));
+}
+
+function songCountFor(category) {
+  const songs = Array.isArray(SONGS) ? SONGS : [];
+  return category === 'All' ? songs.length : songs.filter(song => songInCategory(song, category)).length;
+}
+
+function categoryLabel(category) {
+  return category === 'All' ? 'All Songs' : category;
+}
+
+function questionCategoryLabel(question) {
+  const selected = $('category') && $('category').value;
+  return selected && selected !== 'All' ? categoryLabel(selected) : question.category;
+}
+
+function paintCategoryOptions() {
+  const select = $('category');
+  if (!select) return;
+  const current = select.value || 'All';
+  select.replaceChildren(...CATEGORY_GROUPS.map(group => {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = group.label;
+    for (const value of group.values) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = `${categoryLabel(value)} · ${songCountFor(value)} songs`;
+      optgroup.append(option);
+    }
+    return optgroup;
+  }));
+  select.value = current;
+}
 
 function unlockAudio() {
   try {
@@ -215,7 +255,7 @@ function start(m) {
   unlockAudio();
   mode = m;
   const category = $('category').value;
-  deck = (Array.isArray(SONGS) ? SONGS : []).filter(song => category === 'All' || song.category === category);
+  deck = (Array.isArray(SONGS) ? SONGS : []).filter(song => songInCategory(song, category));
   if (!deck.length) {
     menu();
     $('soonNote').hidden = false;
@@ -340,7 +380,7 @@ function draw() {
   const question = deck[index];
   stats();
   paintArtistBackground(question.artist, deck[index + 1]?.artist);
-  $('artist').textContent = `${question.artist} • ${question.category}`;
+  $('artist').textContent = `${question.artist} • ${questionCategoryLabel(question)}`;
   $('clue').textContent = question.clue;
   $('mask').textContent = [...question.answer.toUpperCase()].map(letter => letters.has(letter) ? letter : '_').join(' ');
   const qwerty = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
@@ -783,6 +823,7 @@ addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => { if (ctx) ctx.suspend(); });
 addEventListener('pageshow', resumeMusic);
+paintCategoryOptions();
 renderWho();
 probeApi();
 

@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const songs = JSON.parse(readFileSync(new URL('./songs.json', import.meta.url)));
-const categories = ['Classics', '90s', '2000s', '2010s', '2020s', 'TikTok Songs'];
+const eraCategories = ['Classics', '90s', '2000s', '2010s', '2020s', 'TikTok Songs'];
+const genreCategories = ['Pop', 'R&B', 'Hip-Hop & Rap', 'Love Songs', 'Rock', 'Country', 'Dance & Club'];
+const categories = [...eraCategories, ...genreCategories];
 const titleOf = (song) => song.clue.replace('___', song.answer);
+const inCategory = (song, category) =>
+  song.category === category || (Array.isArray(song.genres) && song.genres.includes(category));
 
 test('catalogue has unique playable puzzles', () => {
   assert.ok(songs.length >= 2200);
@@ -17,6 +21,14 @@ test('catalogue has unique playable puzzles', () => {
     assert.equal(song.clue.split('___').length, 2);
     assert.ok(song.artist && song.category);
     assert.ok(categories.includes(song.category), song.category);
+    if (song.genres) {
+      assert.ok(Array.isArray(song.genres));
+      assert.equal(new Set(song.genres).size, song.genres.length);
+      for (const genre of song.genres) {
+        assert.ok(genreCategories.includes(genre), genre);
+        assert.notEqual(genre, song.category);
+      }
+    }
     const identity = `${song.artist}|${song.clue}|${song.answer}`;
     assert.ok(!identities.has(identity), identity);
     identities.add(identity);
@@ -38,7 +50,7 @@ test('catalogue has unique playable puzzles', () => {
 });
 
 test('decade and special categories stay well populated', () => {
-  for (const category of categories) {
+  for (const category of eraCategories) {
     assert.ok(songs.some((song) => song.category === category), category);
   }
   for (const decade of ['90s', '2000s', '2010s', '2020s']) {
@@ -47,4 +59,22 @@ test('decade and special categories stay well populated', () => {
   assert.ok(songs.filter((song) => song.category === 'Classics').length >= 200);
   assert.ok(songs.filter((song) => song.category === 'TikTok Songs').length >= 150);
   assert.ok(!songs.some((song) => song.category === '90s & 00s' || song.category === 'Modern'));
+});
+
+test('genre and mood categories stay well populated without repeating All Songs', () => {
+  const identities = new Set(songs.map((song) => `${song.artist}|${song.clue}|${song.answer}`));
+  assert.equal(identities.size, songs.length);
+  for (const category of genreCategories) {
+    const pool = songs.filter((song) => inCategory(song, category));
+    assert.ok(pool.length >= 150, `${category} ${pool.length}`);
+    const poolIds = new Set(pool.map((song) => `${song.artist}|${song.clue}|${song.answer}`));
+    assert.equal(poolIds.size, pool.length, category);
+  }
+  assert.ok(songs.some((song) => inCategory(song, 'Country') && /Wallen|Combs|Parton|Cash|Twain|Stapleton|Underwood|Bryan/i.test(song.artist)));
+  assert.ok(songs.some((song) => inCategory(song, 'R&B') && /Usher|Alicia Keys|Beyonc|SZA|Weeknd/i.test(song.artist)));
+  assert.ok(songs.some((song) => inCategory(song, 'Hip-Hop & Rap') && /Eminem|Drake|Kendrick|Jay-Z|Kanye/i.test(song.artist)));
+  assert.ok(songs.some((song) => inCategory(song, 'Love Songs') && /Sheeran|Adele|Legend|Houston|Dion/i.test(song.artist)));
+  assert.ok(songs.some((song) => inCategory(song, 'Rock') && /Queen|Nirvana|Oasis|Arctic Monkeys|Foo Fighters/i.test(song.artist)));
+  assert.ok(songs.some((song) => inCategory(song, 'Dance & Club') && /Calvin Harris|Avicii|Guetta|Daft Punk|Disclosure/i.test(song.artist)));
+  assert.ok(songs.some((song) => inCategory(song, 'Pop') && /Taylor Swift|Dua Lipa|Ariana Grande|Bieber|Rihanna/i.test(song.artist)));
 });
