@@ -7,7 +7,9 @@ import 'artist_photos.dart';
 import 'config.dart';
 import 'daily_logic.dart';
 import 'engine.dart';
+import 'instrumental_service.dart';
 import 'local_store.dart';
+import 'music.dart';
 import 'profile.dart';
 
 class DailyPage extends StatefulWidget {
@@ -76,6 +78,7 @@ class _DailyPageState extends State<DailyPage> {
       if (mounted) setState(() => message = e.toString());
     } finally {
       if (mounted) setState(() => busy = false);
+      _syncDailyMusic();
     }
   }
 
@@ -125,6 +128,26 @@ class _DailyPageState extends State<DailyPage> {
           : null,
     };
     if (mounted) setState(() {});
+    _syncDailyMusic();
+  }
+
+  void _syncDailyMusic() {
+    final q = data?['question'];
+    if (q != null && !revealed) {
+      final song = catalogSongFor(
+        clue: '${q['clue']}',
+        artist: '${q['artist']}',
+      );
+      if (song != null) {
+        final daily = dailySongs();
+        final index = data!['index'] is int ? data!['index'] as int : 0;
+        final next = index + 1 < daily.length ? daily[index + 1] : null;
+        InstrumentalService.prefetch(next);
+        GameMusic.instance.playQuestion(song, next: next);
+        return;
+      }
+    }
+    GameMusic.instance.playMenu();
   }
 
   Future<void> shareResult() async {
@@ -149,6 +172,7 @@ class _DailyPageState extends State<DailyPage> {
   void dispose() {
     client?.close(force: true);
     answer.dispose();
+    GameMusic.instance.playMenu();
     super.dispose();
   }
 
@@ -157,67 +181,78 @@ class _DailyPageState extends State<DailyPage> {
     final q = data?['question'];
     final done = data != null && q == null && !revealed;
     final playingDaily = q != null;
-    return Scaffold(
-      extendBodyBehindAppBar: playingDaily,
-      appBar: AppBar(
-        title: const Text('Daily challenge'),
-        backgroundColor: playingDaily ? Colors.transparent : null,
-        elevation: playingDaily ? 0 : null,
-      ),
-      body: Stack(fit: StackFit.expand, children: [
-        if (playingDaily)
-          ArtistBackdrop(
-            artist: '${q['artist']}',
-            nextArtist:
-                deck.isNotEmpty && (data!['index'] as int) + 1 < deck.length
-                    ? deck[(data!['index'] as int) + 1].artist
-                    : null,
-          ),
-        SafeArea(
-            child: ListView(padding: const EdgeInsets.all(24), children: [
-          const Text('Five songs. One challenge every day.',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          if (!gameApiEnabled)
-            const Text('Played on this iPhone. Resets at midnight UTC.'),
-          if (data != null) ...[
-            Text('${data!['day']} • Score ${data!['score']}/10'),
-            if (q != null) ...[
-              Text('Question ${(data!['index'] as int) + 1}/10'),
-              Card(
-                  color: const Color(0xcc1a1233),
-                  child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(children: [
-                        Text(q['clue'], style: const TextStyle(fontSize: 28)),
-                        Text(q['artist']),
-                      ]))),
-              TextField(
-                  controller: answer,
-                  decoration: const InputDecoration(labelText: 'Missing word'),
-                  onSubmitted: (_) => load(submit: true)),
-              FilledButton(
-                  onPressed: busy ? null : () => load(submit: true),
-                  child: const Text('Submit')),
-            ] else if (revealed) ...[
-              Text(message),
-              FilledButton(
-                  onPressed: nextLocal,
-                  child: Text(
-                      (data!['index'] as int) >= 10 ? 'See result' : 'Next')),
-            ] else if (done) ...[
-              const Text('That’s today’s ten. Come back tomorrow.'),
-              FilledButton(
-                  onPressed: shareResult, child: const Text('Share result')),
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) {
+        if (playingDaily && !revealed) {
+          GameMusic.instance.play();
+        } else {
+          GameMusic.instance.playMenu();
+        }
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: playingDaily,
+        appBar: AppBar(
+          title: const Text('Daily challenge'),
+          backgroundColor: playingDaily ? Colors.transparent : null,
+          elevation: playingDaily ? 0 : null,
+        ),
+        body: Stack(fit: StackFit.expand, children: [
+          if (playingDaily)
+            ArtistBackdrop(
+              artist: '${q['artist']}',
+              nextArtist:
+                  deck.isNotEmpty && (data!['index'] as int) + 1 < deck.length
+                      ? deck[(data!['index'] as int) + 1].artist
+                      : null,
+            ),
+          SafeArea(
+              child: ListView(padding: const EdgeInsets.all(24), children: [
+            const Text('Five songs. One challenge every day.',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            if (!gameApiEnabled)
+              const Text('Played on this iPhone. Resets at midnight UTC.'),
+            if (data != null) ...[
+              Text('${data!['day']} • Score ${data!['score']}/10'),
+              if (q != null) ...[
+                Text('Question ${(data!['index'] as int) + 1}/10'),
+                Card(
+                    color: const Color(0xcc1a1233),
+                    child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(children: [
+                          Text(q['clue'], style: const TextStyle(fontSize: 28)),
+                          Text(q['artist']),
+                        ]))),
+                TextField(
+                    controller: answer,
+                    decoration:
+                        const InputDecoration(labelText: 'Missing word'),
+                    onSubmitted: (_) => load(submit: true)),
+                FilledButton(
+                    onPressed: busy ? null : () => load(submit: true),
+                    child: const Text('Submit')),
+              ] else if (revealed) ...[
+                Text(message),
+                FilledButton(
+                    onPressed: nextLocal,
+                    child: Text(
+                        (data!['index'] as int) >= 10 ? 'See result' : 'Next')),
+              ] else if (done) ...[
+                const Text('That’s today’s ten. Come back tomorrow.'),
+                FilledButton(
+                    onPressed: shareResult, child: const Text('Share result')),
+              ],
             ],
-          ],
-          Text(revealed ? '' : message),
-          if (busy) const LinearProgressIndicator(),
-          if (gameApiEnabled)
-            TextButton(
-                onPressed: busy ? null : () => load(),
-                child: const Text('Refresh')),
-        ])),
-      ]),
+            Text(revealed ? '' : message),
+            if (busy) const LinearProgressIndicator(),
+            if (gameApiEnabled)
+              TextButton(
+                  onPressed: busy ? null : () => load(),
+                  child: const Text('Refresh')),
+          ])),
+        ]),
+      ),
     );
   }
 }

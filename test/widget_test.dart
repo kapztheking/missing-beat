@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:missing_beat/artist_photos.dart';
 import 'package:missing_beat/engine.dart';
+import 'package:missing_beat/instrumental_service.dart';
 import 'package:missing_beat/main.dart';
 import 'package:missing_beat/music.dart';
 import 'package:missing_beat/profile_store.dart';
@@ -78,10 +79,14 @@ void main() {
     await ProfileStore.resetForTests();
     await ProfileStore.ensureLoaded();
     ArtistPhotos.resetForTests();
+    InstrumentalService.resetForTests();
+    GameMusic.instance.resetForTests();
   });
 
   tearDown(() {
     ArtistPhotos.resetForTests();
+    InstrumentalService.resetForTests();
+    GameMusic.instance.resetForTests();
   });
 
   testWidgets('splash shows the logo for three seconds, then home',

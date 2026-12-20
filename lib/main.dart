@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'artist_photos.dart';
 import 'config.dart';
 import 'engine.dart';
+import 'instrumental_service.dart';
 import 'music.dart';
 import 'online.dart';
 import 'profile.dart';
@@ -147,6 +148,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       game = null;
       showLevelUp = false;
     });
+    GameMusic.instance.playMenu();
   }
 
   void start(Mode mode, String selectedCategory) {
@@ -157,11 +159,17 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     shownLevel = 1;
     showLevelUp = false;
     category = selectedCategory;
-    GameMusic.instance.play(rush: mode == Mode.rush);
+    final started =
+        Game(mode, category: selectedCategory, difficulty: difficulty);
+    GameMusic.instance.playQuestion(
+      started.song,
+      next: started.deck.length > 1 ? started.deck[1] : null,
+      rush: mode == Mode.rush,
+    );
     setState(() {
       pendingMode = null;
       newPersonalBest = false;
-      game = Game(mode, category: selectedCategory, difficulty: difficulty);
+      game = started;
     });
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || game == null) return;
@@ -170,6 +178,9 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       _maybeLevelUp();
       if (!before && game!.ended) {
         _saveResult();
+        GameMusic.instance.playMenu();
+      } else if (!(game?.ended ?? true)) {
+        _syncQuestionMusic();
       }
       if (game?.ended ?? true) timer?.cancel();
     });
@@ -199,8 +210,28 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     if (game?.ended ?? false) {
       timer?.cancel();
       _saveResult();
+      GameMusic.instance.playMenu();
+    } else {
+      _syncQuestionMusic();
     }
     setState(() {});
+  }
+
+  void _syncQuestionMusic() {
+    final current = game;
+    if (current == null || current.ended) {
+      GameMusic.instance.playMenu();
+      return;
+    }
+    final next = current.index + 1 < current.deck.length
+        ? current.deck[current.index + 1]
+        : null;
+    InstrumentalService.prefetch(next);
+    GameMusic.instance.playQuestion(
+      current.song,
+      next: next,
+      rush: current.mode == Mode.rush,
+    );
   }
 
   Future<void> _saveResult() async {
@@ -245,7 +276,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       showLevelUp = false;
       newPersonalBest = false;
     });
-    GameMusic.instance.play();
+    GameMusic.instance.playMenu();
   }
 
   @override
@@ -272,7 +303,11 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
-        GameMusic.instance.play(rush: game?.mode == Mode.rush);
+        if (game != null && !game!.ended) {
+          GameMusic.instance.play(rush: game!.mode == Mode.rush);
+        } else {
+          GameMusic.instance.playMenu();
+        }
       },
       child: Scaffold(
         extendBodyBehindAppBar: playing,
@@ -380,132 +415,130 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     final profile = ProfileStore.active;
     final named = profile.hasName;
     return [
-        Material(
-          color: const Color(0xff2a1b4d),
+      Material(
+        color: const Color(0xff2a1b4d),
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          key: const ValueKey('profile-pill'),
           borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            key: const ValueKey('profile-pill'),
-            borderRadius: BorderRadius.circular(18),
-            onTap: () async {
-              await showProfileSheet(context);
-              if (mounted) setState(() {});
-            },
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                  14,
-                  MediaQuery.sizeOf(context).height < 700 ? 8 : 12,
-                  14,
-                  MediaQuery.sizeOf(context).height < 700 ? 8 : 12),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: const Color(0xffc026d3),
-                    child: Text(
-                      named ? profile.displayName[0].toUpperCase() : '?',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
+          onTap: () async {
+            await showProfileSheet(context);
+            if (mounted) setState(() {});
+          },
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+                14,
+                MediaQuery.sizeOf(context).height < 700 ? 8 : 12,
+                14,
+                MediaQuery.sizeOf(context).height < 700 ? 8 : 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: const Color(0xffc026d3),
+                  child: Text(
+                    named ? profile.displayName[0].toUpperCase() : '?',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          named
-                              ? 'Playing as ${profile.displayName}'
-                              : 'Set your name',
-                          style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800),
-                        ),
-                        Text(
-                          named
-                              ? 'Best ${profile.bestScore} · Level ${profile.bestLevel}'
-                              : 'Tap to save your high scores on this phone',
-                          style: const TextStyle(
-                              fontSize: 13, color: Color(0xffe6baff)),
-                        ),
-                      ],
-                    ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        named
+                            ? 'Playing as ${profile.displayName}'
+                            : 'Set your name',
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        named
+                            ? 'Best ${profile.bestScore} · Level ${profile.bestLevel}'
+                            : 'Tap to save your high scores on this phone',
+                        style: const TextStyle(
+                            fontSize: 13, color: Color(0xffe6baff)),
+                      ),
+                    ],
                   ),
-                  const Icon(Icons.chevron_right),
-                ],
-              ),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Image.asset('assets/brand/wordmark.png',
-            height: MediaQuery.sizeOf(context).height < 700 ? 64 : 84,
-            fit: BoxFit.contain),
-        const SizedBox(height: 12),
-        const Text('Know your music?',
-            style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-        const Text('Find the missing word. Beat the clock.'),
-        const Text('iPhone silent switch can mute the music.',
-            style: TextStyle(fontSize: 13)),
-        const SizedBox(height: 24),
+      ),
+      const SizedBox(height: 16),
+      Image.asset('assets/brand/wordmark.png',
+          height: MediaQuery.sizeOf(context).height < 700 ? 64 : 84,
+          fit: BoxFit.contain),
+      const SizedBox(height: 12),
+      const Text('Know your music?',
+          style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+      const Text('Find the missing word. Beat the clock.'),
+      const Text('iPhone silent switch can mute the music.',
+          style: TextStyle(fontSize: 13)),
+      const SizedBox(height: 24),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              backgroundColor: const Color(0xffc026d3)),
+          onPressed: () => chooseMode(Mode.rush),
+          child: const Padding(
+              padding: EdgeInsets.all(14),
+              child: Text('Rush · 60 seconds',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+        ),
+      ),
+      for (final m in [Mode.solo, Mode.duel, Mode.hangman])
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: FilledButton(
-            style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                backgroundColor: const Color(0xffc026d3)),
-            onPressed: () => chooseMode(Mode.rush),
-            child: const Padding(
-                padding: EdgeInsets.all(14),
-                child: Text('Rush · 60 seconds',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+            style:
+                FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: () => chooseMode(m),
+            child: Padding(
+                padding: const EdgeInsets.all(12), child: Text(_modeTitle(m))),
           ),
         ),
-        for (final m in [Mode.solo, Mode.duel, Mode.hangman])
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48)),
-              onPressed: () => chooseMode(m),
-              child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(_modeTitle(m))),
-            ),
-          ),
-        DropdownButton<Difficulty>(
-          value: difficulty,
-          isExpanded: true,
-          items: const [
-            DropdownMenuItem(
-                value: Difficulty.easy, child: Text('Easy · multiple choice')),
-            DropdownMenuItem(
-                value: Difficulty.hard, child: Text('Hard · type the word')),
-          ],
-          onChanged: (v) => setState(() => difficulty = v!),
-        ),
-        FilledButton(
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const DailyPage())),
-            child: const Text('Daily challenge')),
-        OutlinedButton(
+      DropdownButton<Difficulty>(
+        value: difficulty,
+        isExpanded: true,
+        items: const [
+          DropdownMenuItem(
+              value: Difficulty.easy, child: Text('Easy · multiple choice')),
+          DropdownMenuItem(
+              value: Difficulty.hard, child: Text('Hard · type the word')),
+        ],
+        onChanged: (v) => setState(() => difficulty = v!),
+      ),
+      FilledButton(
           onPressed: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const ProfilePage())),
-          child: Text(gameApiEnabled
-              ? 'Profile & leaderboard'
-              : 'Profile · saved on this iPhone'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => gameApiEnabled
-                ? const OnlineArena()
-                : const ComingSoon(
-                    title: 'Online battle',
-                    body:
-                        'Ranked matches and online rooms are coming soon. Solo, local battle, hangman, and the daily challenge work on this iPhone.',
-                  ),
-          )),
-          child: Text(
-              gameApiEnabled ? 'Online battle' : 'Online battle · coming soon'),
-        ),
-      ];
+              .push(MaterialPageRoute(builder: (_) => const DailyPage())),
+          child: const Text('Daily challenge')),
+      OutlinedButton(
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ProfilePage())),
+        child: Text(gameApiEnabled
+            ? 'Profile & leaderboard'
+            : 'Profile · saved on this iPhone'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => gameApiEnabled
+              ? const OnlineArena()
+              : const ComingSoon(
+                  title: 'Online battle',
+                  body:
+                      'Ranked matches and online rooms are coming soon. Solo, local battle, hangman, and the daily challenge work on this iPhone.',
+                ),
+        )),
+        child: Text(
+            gameApiEnabled ? 'Online battle' : 'Online battle · coming soon'),
+      ),
+    ];
   }
 
   List<Widget> _categoryPicker(Mode mode) {
