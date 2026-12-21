@@ -108,7 +108,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   Timer? timer;
   Timer? levelUpTimer;
   String category = allSongsCategory;
-  Difficulty difficulty = Difficulty.hard;
+  Difficulty difficulty = Difficulty.easy;
   final answer = TextEditingController();
   bool saved = false;
   int shownLevel = 1;
@@ -503,17 +503,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                 padding: const EdgeInsets.all(12), child: Text(_modeTitle(m))),
           ),
         ),
-      DropdownButton<Difficulty>(
-        value: difficulty,
-        isExpanded: true,
-        items: const [
-          DropdownMenuItem(
-              value: Difficulty.easy, child: Text('Easy · multiple choice')),
-          DropdownMenuItem(
-              value: Difficulty.hard, child: Text('Hard · type the word')),
-        ],
-        onChanged: (v) => setState(() => difficulty = v!),
-      ),
+      _difficultySelector(),
       FilledButton(
           onPressed: () => Navigator.of(context)
               .push(MaterialPageRoute(builder: (_) => const DailyPage())),
@@ -541,6 +531,31 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     ];
   }
 
+  Widget _difficultySelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Difficulty',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+        ),
+        DropdownButton<Difficulty>(
+          key: const ValueKey('difficulty'),
+          value: difficulty,
+          isExpanded: true,
+          items: const [
+            DropdownMenuItem(
+                value: Difficulty.easy, child: Text('Easy · multiple choice')),
+            DropdownMenuItem(
+                value: Difficulty.hard, child: Text('Hard · type the word')),
+          ],
+          onChanged: (v) => setState(() => difficulty = v!),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _categoryPicker(Mode mode) {
     final size = MediaQuery.sizeOf(context);
     final compact = size.height < 700 || size.width < 360;
@@ -550,6 +565,8 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
               fontSize: compact ? 24 : 28, fontWeight: FontWeight.bold)),
       SizedBox(height: compact ? 4 : 8),
       Text('Choose a category', style: TextStyle(fontSize: compact ? 18 : 20)),
+      SizedBox(height: compact ? 8 : 12),
+      _difficultySelector(),
       SizedBox(height: compact ? 8 : 12),
       ..._categorySection(
         title: 'All & Eras',

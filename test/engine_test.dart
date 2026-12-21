@@ -4,6 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:missing_beat/engine.dart';
 
 void main() {
+  test('new games default to Easy difficulty', () {
+    expect(Game(Mode.solo).difficulty, Difficulty.easy);
+    expect(Game(Mode.rush).difficulty, Difficulty.easy);
+    expect(Game(Mode.duel).difficulty, Difficulty.easy);
+    expect(Game(Mode.hangman).difficulty, Difficulty.easy);
+  });
+
+  test('Hard mode still accepts a typed missing word', () {
+    final g = Game(Mode.solo, difficulty: Difficulty.hard, random: Random(3));
+    expect(g.difficulty, Difficulty.hard);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.scores[0], 100);
+  });
+
   test('correct duel answer switches clock', () {
     final g = Game(Mode.duel);
     expect(g.submit(g.song.answer), true);
