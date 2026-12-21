@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, last, muted = false, ctx, playing = false, settled = false, audioUnlocked = false;
-let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'hard', missedSong = null;
+let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'easy', missedSong = null;
 let playCategory = 'All', easyChoices = null, easyChoicesIndex = -1;
 const EASY_FALLBACK_WORDS = {
   1: ['C', 'D', 'G', 'H', 'J', 'K', 'Q', 'V', 'W', 'X', 'Z'],
@@ -343,6 +343,7 @@ function settle() {
 function start(m) {
   unlockAudio();
   mode = m;
+  difficulty = $('difficulty').value === 'hard' ? 'hard' : 'easy';
   const category = $('category').value;
   playCategory = category;
   easyChoices = null;
@@ -872,7 +873,8 @@ $('dailyShare').onclick = () => {
   if (navigator.share) navigator.share({ title: 'Missing Beat', text }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { $('dailyMessage').textContent = 'Result copied'; }).catch(() => {});
 };
-$('difficulty').onchange = () => { difficulty = $('difficulty').value; };
+$('difficulty').onchange = () => { difficulty = $('difficulty').value === 'hard' ? 'hard' : 'easy'; };
+if ($('difficulty')) difficulty = $('difficulty').value === 'hard' ? 'hard' : 'easy';
 $('profileOpen').onclick = openProfile;
 if ($('profilePill')) $('profilePill').onclick = openProfile;
 $('profileHome').onclick = menu;

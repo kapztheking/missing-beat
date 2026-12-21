@@ -15,6 +15,16 @@ Future<void> pumpPastSplash(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 280));
 }
 
+Future<void> chooseDifficulty(WidgetTester tester, String label) async {
+  await tester.scrollUntilVisible(find.byKey(const ValueKey('difficulty')), 120);
+  await tester.ensureVisible(find.byKey(const ValueKey('difficulty')));
+  await tester.pump();
+  await tester.tap(find.byKey(const ValueKey('difficulty')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 Future<void> startMode(WidgetTester tester, String modeLabel,
     {String category = allSongsCategory}) async {
   await tester.scrollUntilVisible(find.text(modeLabel), 120);
@@ -136,6 +146,14 @@ void main() {
     expect(find.text('Set your name'), findsOneWidget);
     expect(find.text('Rush · 60 seconds'), findsOneWidget);
     expect(find.text('Solo challenge'), findsOneWidget);
+    expect(find.text('Difficulty'), findsOneWidget);
+    expect(find.text('Easy · multiple choice'), findsOneWidget);
+    expect(
+        tester
+            .widget<DropdownButton<Difficulty>>(
+                find.byKey(const ValueKey('difficulty')))
+            .value,
+        Difficulty.easy);
     expect(find.text('Online battle · coming soon'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Rush · 60 seconds')).dy,
         lessThan(tester.getTopLeft(find.text('Solo challenge')).dy));
@@ -331,10 +349,6 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
-    await tester.tap(find.byType(DropdownButton<Difficulty>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Easy · multiple choice').last);
-    await tester.pumpAndSettle();
     await startMode(tester, 'Solo challenge');
     expect(find.text('Level 1'), findsOneWidget);
     for (var i = 0; i < 3; i++) {
@@ -566,10 +580,6 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
-    await tester.tap(find.byType(DropdownButton<Difficulty>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Easy · multiple choice').last);
-    await tester.pumpAndSettle();
     await startMode(tester, 'Solo challenge');
     final song = songOnScreen();
     Finder choiceButtons() => find.byWidgetPredicate((widget) {
@@ -604,6 +614,81 @@ void main() {
       }
       expect(songOnScreen().answer, song.answer);
     }
+  });
+
+  testWidgets('launching the app starts a new game in Easy multiple choice',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    expect(
+        tester
+            .widget<DropdownButton<Difficulty>>(
+                find.byKey(const ValueKey('difficulty')))
+            .value,
+        Difficulty.easy);
+    await startMode(tester, 'Solo challenge');
+    final song = songOnScreen();
+    expect(find.byKey(ValueKey('easy-choice-${song.answer}')), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Submit'), findsNothing);
+    await tester.tap(find.byKey(ValueKey('easy-choice-${song.answer}')));
+    await tester.pump();
+    expect(find.text('Score 100'), findsOneWidget);
+  });
+
+  testWidgets('players can switch to Hard mode and type the missing word',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await chooseDifficulty(tester, 'Hard · type the word');
+    expect(
+        tester
+            .widget<DropdownButton<Difficulty>>(
+                find.byKey(const ValueKey('difficulty')))
+            .value,
+        Difficulty.hard);
+    await tester.tap(find.text('Solo challenge'));
+    await tester.pump();
+    expect(find.text('Choose a category'), findsOneWidget);
+    expect(
+        tester
+            .widget<DropdownButton<Difficulty>>(
+                find.byKey(const ValueKey('difficulty')))
+            .value,
+        Difficulty.hard);
+    await tester.tap(find.byKey(const ValueKey('category-All')));
+    await tester.pump();
+    final song = songOnScreen();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Submit'), findsOneWidget);
+    expect(find.byKey(ValueKey('easy-choice-${song.answer}')), findsNothing);
+    await tester.enterText(find.byType(TextField), song.answer);
+    await tester.tap(find.text('Submit'));
+    await tester.pump();
+    expect(find.text('Score 100'), findsOneWidget);
+  });
+
+  testWidgets('category setup can switch difficulty before the round starts',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await tester.tap(find.text('Rush · 60 seconds'));
+    await tester.pump();
+    expect(find.text('Choose a category'), findsOneWidget);
+    expect(
+        tester
+            .widget<DropdownButton<Difficulty>>(
+                find.byKey(const ValueKey('difficulty')))
+            .value,
+        Difficulty.easy);
+    await chooseDifficulty(tester, 'Hard · type the word');
+    await tester.tap(find.byKey(const ValueKey('category-All')));
+    await tester.pump();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Submit'), findsOneWidget);
   });
 
   testWidgets('music toggle stays available from the home screen',

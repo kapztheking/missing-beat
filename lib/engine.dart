@@ -7461,7 +7461,7 @@ class Game {
   Game(this.mode,
       {this.category = 'All',
       this.hard = false,
-      this.difficulty = Difficulty.hard,
+      this.difficulty = Difficulty.easy,
       Random? random})
       : _random = random ?? Random(),
         deck = songs.where((s) => s.matchesCategory(category)).toList() {
