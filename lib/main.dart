@@ -110,6 +110,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   String category = allSongsCategory;
   Difficulty difficulty = Difficulty.easy;
   final answer = TextEditingController();
+  late final List<TextEditingController> playerNameControllers;
   bool saved = false;
   int shownLevel = 1;
   bool showLevelUp = false;
@@ -117,11 +118,21 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   int modeBest = 0;
   int overallBest = 0;
   int bestLevel = 1;
+  int pendingPlayers = 2;
+  int battlePlayers = 2;
+  int lastBattleActive = 0;
+  bool awaitingHandoff = false;
+  bool pickingDifficulty = false;
+  String? expandedGenre;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    playerNameControllers = [
+      for (var i = 0; i < 4; i++)
+        TextEditingController(text: defaultPlayerName(i))
+    ];
     GameMusic.instance.prepare();
     _loadProfiles();
   }
@@ -140,16 +151,25 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     }
   }
 
-  void chooseMode(Mode mode) {
+  void chooseMode(Mode mode, {int players = 2}) {
     timer?.cancel();
     levelUpTimer?.cancel();
     setState(() {
       pendingMode = mode;
+      pendingPlayers = mode == Mode.duel ? clampLocalBattlePlayers(players) : 2;
+      pickingDifficulty = true;
+      expandedGenre = null;
+      difficulty = Difficulty.easy;
       game = null;
       showLevelUp = false;
+      awaitingHandoff = false;
     });
     GameMusic.instance.playMenu();
   }
+
+  List<String> _battleNames(int count) => [
+        for (var i = 0; i < count; i++) playerNameControllers[i].text,
+      ];
 
   void start(Mode mode, String selectedCategory) {
     timer?.cancel();
@@ -158,9 +178,16 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     saved = false;
     shownLevel = 1;
     showLevelUp = false;
+    awaitingHandoff = false;
+    lastBattleActive = 0;
     category = selectedCategory;
-    final started =
-        Game(mode, category: selectedCategory, difficulty: difficulty);
+    battlePlayers =
+        mode == Mode.duel ? clampLocalBattlePlayers(pendingPlayers) : 2;
+    final started = Game(mode,
+        category: selectedCategory,
+        difficulty: difficulty,
+        playerCount: battlePlayers,
+        playerNames: _battleNames(battlePlayers));
     GameMusic.instance.playQuestion(
       started.song,
       next: started.deck.length > 1 ? started.deck[1] : null,
@@ -172,7 +199,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       game = started;
     });
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || game == null) return;
+      if (!mounted || game == null || awaitingHandoff) return;
       final before = game!.ended;
       setState(() => game?.tick());
       _maybeLevelUp();
@@ -209,12 +236,25 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     _maybeLevelUp();
     if (game?.ended ?? false) {
       timer?.cancel();
+      awaitingHandoff = false;
       _saveResult();
       GameMusic.instance.playMenu();
     } else {
       _syncQuestionMusic();
+      final current = game;
+      if (current != null &&
+          current.isLocalBattle &&
+          current.active != lastBattleActive) {
+        awaitingHandoff = true;
+      }
     }
+    lastBattleActive = game?.active ?? 0;
     setState(() {});
+  }
+
+  void acceptHandoff() {
+    if (!awaitingHandoff) return;
+    setState(() => awaitingHandoff = false);
   }
 
   void _syncQuestionMusic() {
@@ -239,11 +279,10 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     saved = true;
     final g = game!;
     final xp = g.mode == Mode.duel
-        ? (g.scores[0] > g.scores[1] ? g.scores[0] : g.scores[1])
+        ? g.scores.reduce((best, score) => score > best ? score : best)
         : g.scores[0];
-    final detail = g.mode == Mode.duel
-        ? '${g.scores[0]} / ${g.scores[1]}'
-        : '${g.scores[0]} pts';
+    final detail =
+        g.mode == Mode.duel ? g.scores.join(' / ') : '${g.scores[0]} pts';
     final recorded = await ProfileStore.record(
       switch (g.mode) {
         Mode.solo => 'Solo',
@@ -273,8 +312,11 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     setState(() {
       game = null;
       pendingMode = null;
+      pickingDifficulty = false;
+      expandedGenre = null;
       showLevelUp = false;
       newPersonalBest = false;
+      awaitingHandoff = false;
     });
     GameMusic.instance.playMenu();
   }
@@ -285,12 +327,17 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     timer?.cancel();
     levelUpTimer?.cancel();
     answer.dispose();
+    for (final controller in playerNameControllers) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
   String _modeTitle(Mode mode) => switch (mode) {
         Mode.solo => 'Solo challenge',
-        Mode.duel => 'Local head-to-head',
+        Mode.duel => pendingPlayers == 4
+            ? 'Local battle · 4 players'
+            : 'Local head-to-head',
         Mode.hangman => 'Classic Hangman',
         Mode.rush => 'Rush · 60 seconds',
       };
@@ -366,17 +413,62 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                       children: [
                         ListView(
                           key: ValueKey(g == null
-                              ? (picking ? 'pick-${pendingMode!.name}' : 'home')
+                              ? (picking
+                                  ? 'pick-${pendingMode!.name}-$pendingPlayers-${pickingDifficulty ? 'diff' : 'cat'}'
+                                  : 'home')
                               : (g.ended ? 'over' : 'play')),
                           padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
                           children: g == null
                               ? (picking
-                                  ? _categoryPicker(pendingMode!)
+                                  ? (pickingDifficulty
+                                      ? _difficultyPicker(pendingMode!)
+                                      : _categoryPicker(pendingMode!))
                                   : _home())
                               : g.ended
                                   ? _gameOver(g)
                                   : _play(g),
                         ),
+                        if (awaitingHandoff && g != null && !g.ended)
+                          Positioned.fill(
+                            child: ColoredBox(
+                              color: const Color(0xee100b25),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('Pass the phone',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              fontSize: 28,
+                                              fontWeight: FontWeight.w800)),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '${g.playerName()} · your turn',
+                                        key: const ValueKey('handoff-player'),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                            fontSize: 20,
+                                            color: Color(0xffe6baff)),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      FilledButton(
+                                        key: const ValueKey('handoff-continue'),
+                                        style: FilledButton.styleFrom(
+                                            minimumSize:
+                                                const Size.fromHeight(52),
+                                            backgroundColor:
+                                                const Color(0xffc026d3)),
+                                        onPressed: acceptHandoff,
+                                        child: const Text('Continue'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (showLevelUp)
                           const IgnorePointer(
                             child: Align(
@@ -492,7 +584,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
         ),
       ),
-      for (final m in [Mode.solo, Mode.duel, Mode.hangman])
+      for (final m in [Mode.solo, Mode.duel])
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: FilledButton(
@@ -500,10 +592,34 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                 FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: () => chooseMode(m),
             child: Padding(
-                padding: const EdgeInsets.all(12), child: Text(_modeTitle(m))),
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                    m == Mode.duel ? 'Local head-to-head' : _modeTitle(m))),
           ),
         ),
-      _difficultySelector(),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: FilledButton(
+          key: const ValueKey('local-battle-4'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              backgroundColor: const Color(0xff7c3aed)),
+          onPressed: () => chooseMode(Mode.duel, players: 4),
+          child: const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text('Local battle · 4 players')),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          onPressed: () => chooseMode(Mode.hangman),
+          child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(_modeTitle(Mode.hangman))),
+        ),
+      ),
       FilledButton(
           onPressed: () => Navigator.of(context)
               .push(MaterialPageRoute(builder: (_) => const DailyPage())),
@@ -531,29 +647,51 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     ];
   }
 
-  Widget _difficultySelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Text('Difficulty',
-              style: TextStyle(fontWeight: FontWeight.w700)),
+  void confirmDifficulty(Difficulty value) {
+    setState(() {
+      difficulty = value;
+      pickingDifficulty = false;
+    });
+  }
+
+  List<Widget> _difficultyPicker(Mode mode) {
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.height < 700 || size.width < 360;
+    return [
+      Text(_modeTitle(mode),
+          style: TextStyle(
+              fontSize: compact ? 24 : 28, fontWeight: FontWeight.bold)),
+      SizedBox(height: compact ? 8 : 12),
+      const Text('Choose difficulty',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      const Text('Easy is the quick default. Hard asks you to type the word.'),
+      SizedBox(height: compact ? 12 : 16),
+      FilledButton(
+        key: const ValueKey('difficulty-easy'),
+        style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+            backgroundColor: const Color(0xffc026d3)),
+        onPressed: () => confirmDifficulty(Difficulty.easy),
+        child: const Padding(
+          padding: EdgeInsets.all(12),
+          child: Text('Easy · multiple choice',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         ),
-        DropdownButton<Difficulty>(
-          key: const ValueKey('difficulty'),
-          value: difficulty,
-          isExpanded: true,
-          items: const [
-            DropdownMenuItem(
-                value: Difficulty.easy, child: Text('Easy · multiple choice')),
-            DropdownMenuItem(
-                value: Difficulty.hard, child: Text('Hard · type the word')),
-          ],
-          onChanged: (v) => setState(() => difficulty = v!),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton(
+        key: const ValueKey('difficulty-hard'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: () => confirmDifficulty(Difficulty.hard),
+        child: const Padding(
+          padding: EdgeInsets.all(12),
+          child: Text('Hard · type the word',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         ),
-      ],
-    );
+      ),
+      TextButton(onPressed: home, child: const Text('Back')),
+    ];
   }
 
   List<Widget> _categoryPicker(Mode mode) {
@@ -564,9 +702,16 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
           style: TextStyle(
               fontSize: compact ? 24 : 28, fontWeight: FontWeight.bold)),
       SizedBox(height: compact ? 4 : 8),
+      Text(
+        difficulty == Difficulty.hard
+            ? 'Hard · type the word'
+            : 'Easy · multiple choice',
+        key: const ValueKey('chosen-difficulty'),
+        style: const TextStyle(color: Color(0xffe6baff)),
+      ),
+      SizedBox(height: compact ? 4 : 8),
+      if (mode == Mode.duel) ..._localBattleSetup(compact),
       Text('Choose a category', style: TextStyle(fontSize: compact ? 18 : 20)),
-      SizedBox(height: compact ? 8 : 12),
-      _difficultySelector(),
       SizedBox(height: compact ? 8 : 12),
       ..._categorySection(
         title: 'All & Eras',
@@ -579,16 +724,103 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
         mode: mode,
       ),
       SizedBox(height: compact ? 8 : 12),
-      ..._categorySection(
-        title: 'Genres & Moods',
-        categories: playableCategories()
-            .where((value) => catalogGenreOrder.contains(value))
-            .toList(),
-        compact: compact,
-        mode: mode,
-      ),
-      TextButton(onPressed: home, child: const Text('Back')),
+      ..._genreSection(compact: compact, mode: mode),
+      TextButton(
+          onPressed: () => setState(() => pickingDifficulty = true),
+          child: const Text('Back')),
     ];
+  }
+
+  List<Widget> _genreSection({required bool compact, required Mode mode}) {
+    final genres = playableCategories()
+        .where((value) => catalogGenreOrder.contains(value))
+        .toList();
+    return [
+      const Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'Genres & Moods',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: Color(0xffe6baff),
+          ),
+        ),
+      ),
+      SizedBox(height: compact ? 4 : 6),
+      for (final genre in genres) ...[
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: compact ? 4 : 6),
+          child: FilledButton(
+            key: ValueKey('category-$genre'),
+            style: FilledButton.styleFrom(
+              minimumSize: Size.fromHeight(compact ? 48 : 52),
+              backgroundColor:
+                  expandedGenre == genre ? const Color(0xff7c3aed) : null,
+            ),
+            onPressed: () => setState(() {
+              expandedGenre = expandedGenre == genre ? null : genre;
+            }),
+            child: Text(
+                '${categoryLabel(genre)} · ${songCountFor(genre)} songs',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: compact ? 16 : 18, fontWeight: FontWeight.w700)),
+          ),
+        ),
+        if (expandedGenre == genre) _genreDecadeStrip(genre, mode, compact),
+      ],
+    ];
+  }
+
+  Widget _genreDecadeStrip(String genre, Mode mode, bool compact) {
+    final decades = playableGenreDecades(genre);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        key: ValueKey('genre-decades-$genre'),
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _decadeChip(
+            key: ValueKey('genre-all-$genre'),
+            label: 'All ${genreShortLabel(genre)} · ${songCountFor(genre)}',
+            onPressed: () => start(mode, genre),
+            compact: compact,
+            primary: true,
+          ),
+          for (final decade in decades)
+            _decadeChip(
+              key: ValueKey('genre-decade-$genre-$decade'),
+              label:
+                  '$decade · ${songCountFor(genreDecadeCategory(genre, decade))}',
+              onPressed: () => start(mode, genreDecadeCategory(genre, decade)),
+              compact: compact,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _decadeChip({
+    required Key key,
+    required String label,
+    required VoidCallback onPressed,
+    required bool compact,
+    bool primary = false,
+  }) {
+    return FilledButton(
+      key: key,
+      style: FilledButton.styleFrom(
+        minimumSize: Size(compact ? 72 : 84, 44),
+        backgroundColor: primary ? const Color(0xffc026d3) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      ),
+      onPressed: onPressed,
+      child: Text(label,
+          style: TextStyle(
+              fontSize: compact ? 13 : 14, fontWeight: FontWeight.w700)),
+    );
   }
 
   List<Widget> _categorySection({
@@ -631,7 +863,186 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     ];
   }
 
+  List<Widget> _localBattleSetup(bool compact) {
+    return [
+      const Align(
+        alignment: Alignment.centerLeft,
+        child: Text('Players', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          for (final count in const [2, 4]) ...[
+            if (count != 2) const SizedBox(width: 8),
+            Expanded(
+              child: pendingPlayers == count
+                  ? FilledButton(
+                      key: ValueKey('players-$count'),
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          backgroundColor: const Color(0xffc026d3)),
+                      onPressed: () => setState(() => pendingPlayers = count),
+                      child: Text('$count Players'),
+                    )
+                  : OutlinedButton(
+                      key: ValueKey('players-$count'),
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48)),
+                      onPressed: () => setState(() => pendingPlayers = count),
+                      child: Text('$count Players'),
+                    ),
+            ),
+          ],
+        ],
+      ),
+      SizedBox(height: compact ? 8 : 12),
+      for (var i = 0; i < pendingPlayers; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: TextField(
+            key: ValueKey('player-name-$i'),
+            controller: playerNameControllers[i],
+            textInputAction: i == pendingPlayers - 1
+                ? TextInputAction.done
+                : TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: defaultPlayerName(i),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ),
+      SizedBox(height: compact ? 4 : 8),
+    ];
+  }
+
+  Widget _battleScoreboard(Game g) {
+    return Column(
+      key: const ValueKey('battle-scoreboard'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${g.playerName()} · your turn',
+          key: const ValueKey('active-player'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        for (var row = 0; row < (g.playerCount / 2).ceil(); row++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              children: [
+                for (var col = 0; col < 2; col++) ...[
+                  if (col == 1) const SizedBox(width: 6),
+                  Expanded(
+                    child: row * 2 + col < g.playerCount
+                        ? _playerScoreChip(g, row * 2 + col)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _playerScoreChip(Game g, int index) {
+    final active = g.active == index;
+    return Container(
+      key: ValueKey('scoreboard-player-$index'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: active ? const Color(0xffc026d3) : const Color(0xcc1a1233),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: active ? const Color(0xfff0abfc) : const Color(0xff64498b)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            g.playerNames[index],
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          Text('${g.scores[index]} pts · ${g.clocks[index]}s',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13)),
+        ],
+      ),
+    );
+  }
+
+  String _placeLabel(BattleStanding row, List<BattleStanding> standings) {
+    final tied =
+        standings.where((other) => other.place == row.place).length > 1;
+    final suffix = switch (row.place) {
+      1 => '1st',
+      2 => '2nd',
+      3 => '3rd',
+      _ => '${row.place}th',
+    };
+    return tied ? '$suffix · tie' : suffix;
+  }
+
+  List<Widget> _battleResults(Game g) {
+    return [
+      Text(g.result,
+          key: const ValueKey('battle-result'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 12),
+      for (final row in g.standings)
+        Container(
+          key: ValueKey('podium-${row.index}'),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: row.place == 1
+                ? const Color(0xffc026d3)
+                : const Color(0xcc1a1233),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 72,
+                child: Text(_placeLabel(row, g.standings),
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+              Expanded(
+                child: Text(row.name,
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              Text('${row.score} pts'),
+            ],
+          ),
+        ),
+      if (g.missedSong != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          'The answer was: ${g.missedSong!.title} — ${g.missedSong!.artist}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: Color(0xffe6baff)),
+        ),
+      ],
+      FilledButton(
+          onPressed: () {
+            pendingPlayers = g.playerCount;
+            start(g.mode, category);
+          },
+          child: const Text('Play Again')),
+      TextButton(onPressed: home, child: const Text('Home')),
+    ];
+  }
+
   List<Widget> _gameOver(Game g) {
+    if (g.isLocalBattle) return _battleResults(g);
     final hangmanLoss = g.mode == Mode.hangman && g.missedSong != null;
     return [
       Text(hangmanLoss ? 'Game Over' : g.result,
@@ -645,8 +1056,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, color: Color(0xffe6baff))),
       ],
-      Text(
-          'Score: ${g.scores[0]}${g.mode == Mode.duel ? ' / ${g.scores[1]}' : ''}'),
+      Text('Score: ${g.scores[0]}'),
       Text('Level ${g.level}',
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
       if (g.missedSong != null) ...[
@@ -684,21 +1094,20 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   }
 
   List<Widget> _play(Game g) => [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(g.mode == Mode.duel
-                ? 'Player ${g.active + 1}'
-                : 'Score ${g.scores[0]}'),
-            Text(
-                g.mode == Mode.hangman
-                    ? 'Lives ${6 - g.misses}'
-                    : '${g.clocks[g.active]}s',
-                style: const TextStyle(fontSize: 28)),
-          ],
-        ),
-        if (g.mode == Mode.duel)
-          Text('P1: ${g.clocks[0]}s • P2: ${g.clocks[1]}s'),
+        if (g.isLocalBattle)
+          _battleScoreboard(g)
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Score ${g.scores[0]}'),
+              Text(
+                  g.mode == Mode.hangman
+                      ? 'Lives ${6 - g.misses}'
+                      : '${g.clocks[g.active]}s',
+                  style: const TextStyle(fontSize: 28)),
+            ],
+          ),
         Text('Level ${g.level}',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
         Text('Streak ${g.streak}'),
@@ -755,10 +1164,12 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                       key: ValueKey('easy-choice-$choice'),
                       style: FilledButton.styleFrom(
                           minimumSize: const Size(44, 48)),
-                      onPressed: () {
-                        final ok = g.submit(choice);
-                        _afterMove(ok);
-                      },
+                      onPressed: awaitingHandoff
+                          ? null
+                          : () {
+                              final ok = g.submit(choice);
+                              _afterMove(ok);
+                            },
                       child: Text(choice),
                     ))
                 .toList(),
@@ -769,6 +1180,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
             decoration: const InputDecoration(
                 labelText: 'Missing word', border: OutlineInputBorder()),
             onSubmitted: (v) {
+              if (awaitingHandoff) return;
               final ok = g.submit(v);
               answer.clear();
               _afterMove(ok);
@@ -778,16 +1190,19 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
           FilledButton(
             style:
                 FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () {
-              final ok = g.submit(answer.text);
-              answer.clear();
-              _afterMove(ok);
-            },
+            onPressed: awaitingHandoff
+                ? null
+                : () {
+                    final ok = g.submit(answer.text);
+                    answer.clear();
+                    _afterMove(ok);
+                  },
             child: const Text('Submit'),
           ),
         LetterKeys(
           guessed: (c) => g.guessed.contains(c),
           onLetter: (c) {
+            if (awaitingHandoff) return;
             g.letter(c);
             _afterMove(g.message.startsWith('Correct'));
           },
@@ -799,12 +1214,13 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
               child: OutlinedButton(
                 style:
                     OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
-                onPressed: g.hints == 0 || g.mode == Mode.duel
-                    ? null
-                    : () {
-                        g.hint();
-                        _afterMove(g.message.startsWith('Correct'));
-                      },
+                onPressed:
+                    awaitingHandoff || g.hints == 0 || g.mode == Mode.duel
+                        ? null
+                        : () {
+                            g.hint();
+                            _afterMove(g.message.startsWith('Correct'));
+                          },
                 child: Text('Hint (${g.hints})'),
               ),
             ),
@@ -813,10 +1229,12 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
               child: OutlinedButton(
                 style:
                     OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
-                onPressed: () {
-                  g.pass();
-                  _afterMove(false);
-                },
+                onPressed: awaitingHandoff
+                    ? null
+                    : () {
+                        g.pass();
+                        _afterMove(false);
+                      },
                 child: const Text('Pass'),
               ),
             ),
