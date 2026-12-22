@@ -16,25 +16,33 @@ Future<void> pumpPastSplash(WidgetTester tester) async {
 }
 
 Future<void> chooseDifficulty(WidgetTester tester, String label) async {
-  await tester.scrollUntilVisible(find.byKey(const ValueKey('difficulty')), 120);
-  await tester.ensureVisible(find.byKey(const ValueKey('difficulty')));
+  expect(find.text('Choose difficulty'), findsOneWidget);
+  final key = label.startsWith('Hard')
+      ? const ValueKey('difficulty-hard')
+      : const ValueKey('difficulty-easy');
+  await tester.tap(find.byKey(key));
   await tester.pump();
-  await tester.tap(find.byKey(const ValueKey('difficulty')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(label).last);
-  await tester.pumpAndSettle();
 }
 
 Future<void> startMode(WidgetTester tester, String modeLabel,
-    {String category = allSongsCategory}) async {
+    {String category = allSongsCategory,
+    String difficultyLabel = 'Easy · multiple choice'}) async {
   await tester.scrollUntilVisible(find.text(modeLabel), 120);
   await tester.ensureVisible(find.text(modeLabel));
   await tester.pump();
   await tester.tap(find.text(modeLabel));
   await tester.pump();
+  expect(find.text('Choose difficulty'), findsOneWidget);
+  expect(find.byKey(const ValueKey('difficulty-easy')), findsOneWidget);
+  expect(find.byKey(const ValueKey('difficulty-hard')), findsOneWidget);
+  await chooseDifficulty(tester, difficultyLabel);
   expect(find.text('Choose a category'), findsOneWidget);
   await tester.tap(find.byKey(ValueKey('category-$category')));
   await tester.pump();
+  if (catalogGenreOrder.contains(category)) {
+    await tester.tap(find.byKey(ValueKey('genre-all-$category')));
+    await tester.pump();
+  }
 }
 
 Key currentSongKey(Song song) =>
@@ -146,18 +154,18 @@ void main() {
     expect(find.text('Set your name'), findsOneWidget);
     expect(find.text('Rush · 60 seconds'), findsOneWidget);
     expect(find.text('Solo challenge'), findsOneWidget);
-    expect(find.text('Difficulty'), findsOneWidget);
-    expect(find.text('Easy · multiple choice'), findsOneWidget);
-    expect(
-        tester
-            .widget<DropdownButton<Difficulty>>(
-                find.byKey(const ValueKey('difficulty')))
-            .value,
-        Difficulty.easy);
+    expect(find.text('Local head-to-head'), findsOneWidget);
+    expect(find.text('Local battle · 4 players'), findsOneWidget);
+    expect(find.text('Difficulty'), findsNothing);
+    expect(find.text('Easy · multiple choice'), findsNothing);
     expect(find.text('Online battle · coming soon'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Rush · 60 seconds')).dy,
         lessThan(tester.getTopLeft(find.text('Solo challenge')).dy));
     expect(tester.getTopLeft(find.text('Solo challenge')).dy,
+        lessThan(tester.getTopLeft(find.text('Local head-to-head')).dy));
+    expect(tester.getTopLeft(find.text('Local head-to-head')).dy,
+        lessThan(tester.getTopLeft(find.text('Local battle · 4 players')).dy));
+    expect(tester.getTopLeft(find.text('Local battle · 4 players')).dy,
         lessThan(tester.getTopLeft(find.text('Daily challenge')).dy));
     expect(
         tester.getTopLeft(find.text('Daily challenge')).dy,
@@ -171,6 +179,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     await tester.tap(find.text('Rush · 60 seconds'));
+    await tester.pump();
+    expect(find.text('Choose difficulty'), findsOneWidget);
+    expect(find.text('Easy · multiple choice'), findsOneWidget);
+    expect(find.text('Hard · type the word'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
     await tester.pump();
     expect(find.text('Choose a category'), findsOneWidget);
     expect(find.text('All Songs · ${songCountFor(allSongsCategory)} songs'),
@@ -257,7 +270,7 @@ void main() {
     await tester.pump();
     expect(find.text('Classics'), findsWidgets);
     expect(find.text('Level 1'), findsOneWidget);
-    expect(songOnScreen().category, 'Classics');
+    expect(songInCategory(songOnScreen(), 'Classics'), isTrue);
   });
 
   testWidgets('letter keys are large enough to tap on an iPhone SE',
@@ -423,6 +436,7 @@ void main() {
       'Rush · 60 seconds',
       'Solo challenge',
       'Local head-to-head',
+      'Local battle · 4 players',
       'Classic Hangman'
     ]) {
       await tester.scrollUntilVisible(find.text(mode), 120);
@@ -430,24 +444,36 @@ void main() {
       await tester.pump();
       await tester.tap(find.text(mode));
       await tester.pump();
+      expect(find.text('Choose difficulty'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
+      await tester.pump();
       expect(find.text('Choose a category'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('All & Eras'), 80);
+      final picker = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('All & Eras'), 80,
+          scrollable: picker);
       expect(find.text('All & Eras'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Genres & Moods'), 80);
+      await tester.scrollUntilVisible(find.text('Genres & Moods'), 80,
+          scrollable: picker);
       expect(find.text('Genres & Moods'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('All & Eras'), -80);
+      await tester.scrollUntilVisible(find.text('All & Eras'), -80,
+          scrollable: picker);
       for (final category in playableCategories()) {
         final label =
             '${categoryLabel(category)} · ${songCountFor(category)} songs';
-        await tester.scrollUntilVisible(find.text(label), 80);
+        await tester.scrollUntilVisible(find.text(label), 80,
+            scrollable: picker);
         expect(find.text(label), findsOneWidget);
         final rect = tester.getRect(find.text(label));
         expect(rect.left, greaterThanOrEqualTo(0));
         expect(rect.right, lessThanOrEqualTo(320));
       }
-      await tester.scrollUntilVisible(find.text('Back'), 80);
+      await tester.scrollUntilVisible(find.text('Back'), 80,
+          scrollable: picker);
       await tester.ensureVisible(find.text('Back'));
       await tester.pump();
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      expect(find.text('Choose difficulty'), findsOneWidget);
       await tester.tap(find.text('Back'));
       await tester.pump();
       expect(find.text('Know your music?'), findsOneWidget);
@@ -460,7 +486,7 @@ void main() {
     await pumpPastSplash(tester);
     await startMode(tester, 'Rush · 60 seconds', category: '2020s');
     expect(find.text('2020s'), findsWidgets);
-    expect(songOnScreen().category, '2020s');
+    expect(songInCategory(songOnScreen(), '2020s'), isTrue);
   });
 
   testWidgets('genre category starts a Country round', (tester) async {
@@ -621,12 +647,6 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
-    expect(
-        tester
-            .widget<DropdownButton<Difficulty>>(
-                find.byKey(const ValueKey('difficulty')))
-            .value,
-        Difficulty.easy);
     await startMode(tester, 'Solo challenge');
     final song = songOnScreen();
     expect(find.byKey(ValueKey('easy-choice-${song.answer}')), findsOneWidget);
@@ -642,24 +662,8 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
-    await chooseDifficulty(tester, 'Hard · type the word');
-    expect(
-        tester
-            .widget<DropdownButton<Difficulty>>(
-                find.byKey(const ValueKey('difficulty')))
-            .value,
-        Difficulty.hard);
-    await tester.tap(find.text('Solo challenge'));
-    await tester.pump();
-    expect(find.text('Choose a category'), findsOneWidget);
-    expect(
-        tester
-            .widget<DropdownButton<Difficulty>>(
-                find.byKey(const ValueKey('difficulty')))
-            .value,
-        Difficulty.hard);
-    await tester.tap(find.byKey(const ValueKey('category-All')));
-    await tester.pump();
+    await startMode(tester, 'Solo challenge',
+        difficultyLabel: 'Hard · type the word');
     final song = songOnScreen();
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
@@ -677,18 +681,231 @@ void main() {
     await pumpPastSplash(tester);
     await tester.tap(find.text('Rush · 60 seconds'));
     await tester.pump();
-    expect(find.text('Choose a category'), findsOneWidget);
-    expect(
-        tester
-            .widget<DropdownButton<Difficulty>>(
-                find.byKey(const ValueKey('difficulty')))
-            .value,
-        Difficulty.easy);
+    expect(find.text('Choose difficulty'), findsOneWidget);
     await chooseDifficulty(tester, 'Hard · type the word');
+    expect(find.text('Choose a category'), findsOneWidget);
+    expect(find.text('Hard · type the word'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('category-All')));
     await tester.pump();
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
+  });
+
+  Future<void> startLocalBattle(WidgetTester tester,
+      {required int players,
+      String category = allSongsCategory,
+      String difficultyLabel = 'Easy · multiple choice'}) async {
+    final label =
+        players == 4 ? 'Local battle · 4 players' : 'Local head-to-head';
+    await startMode(tester, label,
+        category: category, difficultyLabel: difficultyLabel);
+  }
+
+  Future<void> continueHandoff(WidgetTester tester) async {
+    expect(find.text('Pass the phone'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('handoff-continue')));
+    await tester.pump();
+  }
+
+  Future<void> answerEasyCorrectly(WidgetTester tester) async {
+    final song = songOnScreen();
+    await tester.tap(find.byKey(ValueKey('easy-choice-${song.answer}')));
+    await tester.pump();
+  }
+
+  testWidgets('local battle setup can pick 2 or 4 players and edit names',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await tester.tap(find.text('Local head-to-head'));
+    await tester.pump();
+    expect(find.text('Choose difficulty'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
+    await tester.pump();
+    expect(find.text('Choose a category'), findsOneWidget);
+    expect(find.byKey(const ValueKey('players-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('players-4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-name-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-name-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-name-2')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('players-4')));
+    await tester.pump();
+    expect(find.text('Local battle · 4 players'), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-name-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-name-3')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('player-name-0')), 'Ada');
+    await tester.enterText(find.byKey(const ValueKey('player-name-1')), 'Bea');
+    await tester.enterText(find.byKey(const ValueKey('player-name-2')), 'Cy');
+    await tester.enterText(find.byKey(const ValueKey('player-name-3')), 'Dee');
+    await tester.tap(find.byKey(const ValueKey('category-All')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('battle-scoreboard')), findsOneWidget);
+    expect(find.text('Ada · your turn'), findsOneWidget);
+    expect(find.text('Ada'), findsWidgets);
+    expect(find.text('Bea'), findsOneWidget);
+    expect(find.text('Cy'), findsOneWidget);
+    expect(find.text('Dee'), findsOneWidget);
+  });
+
+  testWidgets('four-player local battle rotates turns and scores each player',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester, players: 4);
+    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    for (var turn = 0; turn < 4; turn++) {
+      expect(find.text('Player ${turn + 1} · your turn'), findsOneWidget);
+      await answerEasyCorrectly(tester);
+      await continueHandoff(tester);
+      expect(find.text('Player ${(turn + 1) % 4 + 1} · your turn'),
+          findsOneWidget);
+    }
+    expect(find.text('100 pts · 45s'), findsOneWidget);
+    expect(find.text('200 pts · 45s'), findsOneWidget);
+    expect(find.text('300 pts · 45s'), findsOneWidget);
+    expect(find.text('400 pts · 45s'), findsOneWidget);
+    final board =
+        tester.getRect(find.byKey(const ValueKey('battle-scoreboard')));
+    expect(board.left, greaterThanOrEqualTo(0));
+    expect(board.right, lessThanOrEqualTo(390));
+    for (var i = 0; i < 4; i++) {
+      final chip = tester.getRect(find.byKey(ValueKey('scoreboard-player-$i')));
+      expect(chip.left, greaterThanOrEqualTo(0));
+      expect(chip.right, lessThanOrEqualTo(390));
+    }
+  });
+
+  testWidgets('four-player hard mode still types the missing word',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester,
+        players: 4, difficultyLabel: 'Hard · type the word');
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Submit'), findsOneWidget);
+    final song = songOnScreen();
+    await tester.enterText(find.byType(TextField), song.answer);
+    await tester.tap(find.text('Submit'));
+    await tester.pump();
+    await continueHandoff(tester);
+    expect(find.text('Player 2 · your turn'), findsOneWidget);
+    expect(
+        tester
+            .widget<Container>(
+                find.byKey(const ValueKey('scoreboard-player-0')))
+            .child,
+        isNotNull);
+    expect(find.text('100 pts · 45s'), findsOneWidget);
+  });
+
+  testWidgets('four-player results rank players and handle ties',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester, players: 4);
+    await answerEasyCorrectly(tester);
+    await continueHandoff(tester);
+    await tester.scrollUntilVisible(find.text('Pass'), 80);
+    await tester.ensureVisible(find.text('Pass'));
+    await tester.pump();
+    await tester.tap(find.text('Pass'));
+    await tester.pump();
+    // Player 2 passed, so the clock drops and the same player stays up.
+    expect(find.text('Player 2 · your turn'), findsOneWidget);
+    for (var i = 0; i < 45; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byKey(const ValueKey('battle-result')), findsOneWidget);
+    expect(find.text('Player 1 wins'), findsOneWidget);
+    expect(find.byKey(const ValueKey('podium-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('podium-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('podium-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('podium-3')), findsOneWidget);
+    expect(find.text('Play Again'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    await tester.tap(find.text('Play Again'));
+    await tester.pump();
+    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battle-scoreboard')), findsOneWidget);
+  });
+
+  testWidgets('tied four-player scores share the top place', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester, players: 4);
+    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    for (var i = 0; i < 45; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Tie: Player 2 & Player 3 & Player 4'), findsOneWidget);
+    expect(find.text('1st · tie'), findsNWidgets(3));
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('two-player local battle still starts quickly and rotates',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester, players: 2);
+    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    expect(find.byKey(const ValueKey('scoreboard-player-2')), findsNothing);
+    await answerEasyCorrectly(tester);
+    await continueHandoff(tester);
+    expect(find.text('Player 2 · your turn'), findsOneWidget);
+    expect(find.text('100 pts · 45s'), findsOneWidget);
+  });
+
+  testWidgets('every mode asks for Easy or Hard before categories',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    for (final mode in [
+      'Rush · 60 seconds',
+      'Solo challenge',
+      'Local head-to-head',
+      'Local battle · 4 players',
+      'Classic Hangman'
+    ]) {
+      await tester.tap(find.text(mode));
+      await tester.pump();
+      expect(find.text('Choose difficulty'), findsOneWidget);
+      expect(find.byKey(const ValueKey('difficulty-easy')), findsOneWidget);
+      expect(find.byKey(const ValueKey('difficulty-hard')), findsOneWidget);
+      expect(find.text('Easy · multiple choice'), findsOneWidget);
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      expect(find.text('Know your music?'), findsOneWidget);
+    }
+  });
+
+  testWidgets('genre picker reveals decade chips including 90s R&B',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await tester.tap(find.text('Solo challenge'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('category-R&B')), 80);
+    await tester.tap(find.byKey(const ValueKey('category-R&B')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('genre-decades-R&B')), findsOneWidget);
+    expect(find.byKey(const ValueKey('genre-all-R&B')), findsOneWidget);
+    expect(find.byKey(const ValueKey('genre-decade-R&B-90s')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('genre-decade-R&B-90s')));
+    await tester.pump();
+    final song = songOnScreen();
+    expect(songInCategory(song, genreDecadeCategory('R&B', '90s')), isTrue);
+    expect(find.byKey(ValueKey('easy-choice-${song.answer}')), findsOneWidget);
   });
 
   testWidgets('music toggle stays available from the home screen',

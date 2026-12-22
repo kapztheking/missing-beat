@@ -36,6 +36,79 @@ void main() {
     expect(g.result, 'Player 2 wins');
   });
 
+  test('local battle names default cleanly and trim blanks', () {
+    expect(
+        localBattleNames(4), ['Player 1', 'Player 2', 'Player 3', 'Player 4']);
+    expect(localBattleNames(4, ['Ada', '  ', 'Cy', '']),
+        ['Ada', 'Player 2', 'Cy', 'Player 4']);
+    final game = Game(Mode.duel, playerCount: 4, playerNames: ['A', 'B']);
+    expect(game.playerCount, 4);
+    expect(game.playerNames, ['A', 'B', 'Player 3', 'Player 4']);
+    expect(game.scores, [0, 0, 0, 0]);
+    expect(game.clocks, [45, 45, 45, 45]);
+  });
+
+  test('four-player correct answers rotate through every seat', () {
+    final g = Game(Mode.duel, playerCount: 4, random: Random(11));
+    expect(g.active, 0);
+    for (var turn = 0; turn < 8; turn++) {
+      expect(g.active, turn % 4);
+      expect(g.submit(g.song.answer), isTrue);
+    }
+    expect(g.active, 0);
+    expect(g.hits, 8);
+    expect(g.scores.every((score) => score > 0), isTrue);
+  });
+
+  test('four-player scoring stays with the active player', () {
+    final g = Game(Mode.duel, playerCount: 4, random: Random(5));
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.scores, [100, 0, 0, 0]);
+    expect(g.active, 1);
+    expect(g.submit('not-the-answer'), isFalse);
+    expect(g.scores, [100, 0, 0, 0]);
+    expect(g.active, 1);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.scores[1], 100);
+    expect(g.active, 2);
+  });
+
+  test('four-player timeout ranks the timed-out player last', () {
+    final g = Game(Mode.duel, playerCount: 4, random: Random(2));
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.active, 1);
+    for (var i = 0; i < 45; i++) {
+      g.tick();
+    }
+    expect(g.ended, isTrue);
+    expect(g.clocks[1], 0);
+    expect(g.standings.first.name, 'Player 1');
+    expect(g.standings.first.score, 100);
+    expect(g.standings.last.name, 'Player 2');
+    expect(g.standings.last.timedOut, isTrue);
+    expect(g.result, 'Player 1 wins');
+  });
+
+  test('four-player ties share a place and a tied result', () {
+    final g = Game(Mode.duel, playerCount: 4, random: Random(9));
+    g.scores[0] = 200;
+    g.scores[1] = 200;
+    g.scores[2] = 100;
+    g.scores[3] = 0;
+    g.ended = true;
+    expect(g.standings.map((row) => row.place), [1, 1, 3, 4]);
+    expect(g.result, 'Tie: Player 1 & Player 2');
+  });
+
+  test('two-player duel still switches after a correct answer', () {
+    final g = Game(Mode.duel, playerCount: 2);
+    expect(g.playerCount, 2);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.active, 1);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.active, 0);
+  });
+
   test('letters solve puzzle', () {
     final g = Game(Mode.hangman);
     for (final c in g.song.answer.toUpperCase().split('').toSet()) {
@@ -260,7 +333,7 @@ void main() {
   });
 
   test('easy multiple choice matches answer length for every catalog song', () {
-    expect(songs.length, 6712);
+    expect(songs.length, 6736);
     for (final song in songs) {
       final options = easyMultipleChoiceOptions(
         song: song,
@@ -280,8 +353,41 @@ void main() {
     }
   });
 
+  test('genre decade buckets stay populated and filter cleanly', () {
+    for (final genre in catalogGenreOrder) {
+      expect(songCountFor(genre), greaterThanOrEqualTo(150), reason: genre);
+      final decades = playableGenreDecades(genre);
+      expect(decades, isNotEmpty, reason: genre);
+      for (final decade in decades) {
+        final category = genreDecadeCategory(genre, decade);
+        expect(songCountFor(category), greaterThanOrEqualTo(20),
+            reason: category);
+        final game = Game(Mode.rush, category: category);
+        expect(game.deck, isNotEmpty, reason: category);
+        expect(
+            game.deck.every((song) => songInCategory(song, category)), isTrue,
+            reason: category);
+        expect(game.deck.every((song) => song.matchesGenre(genre)), isTrue,
+            reason: category);
+        expect(game.deck.every((song) => song.decade == decade), isTrue,
+            reason: category);
+      }
+    }
+    expect(playableGenreDecades('R&B'), containsAll(['90s', '2000s', '2010s']));
+    expect(playableGenreDecades('Pop'), containsAll(['90s', '2000s', '2010s']));
+    expect(playableGenreDecades('Hip-Hop & Rap'),
+        containsAll(['90s', '2000s', '2010s']));
+  });
+
   test('easy multiple choice stays same-length inside a filtered category', () {
-    for (final category in ['Classics', 'Country', 'TikTok Songs']) {
+    for (final category in [
+      'Classics',
+      'Country',
+      'TikTok Songs',
+      genreDecadeCategory('R&B', '90s'),
+      genreDecadeCategory('Pop', '2000s'),
+      genreDecadeCategory('Hip-Hop & Rap', '2010s'),
+    ]) {
       final pool = songs.where((song) => songInCategory(song, category));
       for (final song in pool) {
         final options = easyMultipleChoiceOptions(

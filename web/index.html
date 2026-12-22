@@ -138,6 +138,57 @@
   }
   .actions { display: flex; gap: 8px; }
   .actions button { flex: 1; }
+  #genreDecades { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  #genreDecades button { width: auto; min-height: 44px; padding: 8px 10px; }
+  #genreDecades button.selected { background: #c026d3; border-color: #c026d3; font-weight: 800; }
+  #setup {
+    position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center;
+    background: rgba(16,11,37,.94); padding: 24px;
+  }
+  #setup .card { width: min(100%, 400px); }
+  #playerCount { display: flex; gap: 8px; margin: 10px 0; }
+  #playerCount button { flex: 1; }
+  #playerCount button.selected { background: #c026d3; border-color: #c026d3; font-weight: 800; }
+  #playerNames { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  #playerNames label { margin: 0; font-size: 13px; }
+  #scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  #scoreboard .player {
+    min-width: 0;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgba(26, 18, 51, .82);
+    border: 1px solid #64498b;
+    text-align: center;
+  }
+  #scoreboard .player.active { background: #c026d3; border-color: #f0abfc; }
+  #scoreboard .name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #scoreboard .meta { font-size: 13px; }
+  #handoff {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 11, 37, .94);
+    padding: 24px;
+    text-align: center;
+  }
+  #handoff .card { width: min(100%, 360px); }
+  #podium { list-style: none; padding: 0; margin: 12px 0; text-align: left; }
+  #podium li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    margin: 8px 0;
+    border: 0;
+    border-radius: 12px;
+    background: #21163d;
+  }
+  #podium li.lead { background: #c026d3; }
+  #podium .place { width: 72px; font-weight: 800; flex: 0 0 auto; }
+  #podium .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   ul { list-style: none; padding: 0; margin: 0; text-align: left; }
   li { padding: 8px 0; border-bottom: 1px solid #64498b; overflow-wrap: anywhere; }
   body[data-screen="game"] #hero,
@@ -170,7 +221,18 @@
     <p id="net" class="muted">Offline on this phone. No server needed.</p>
     <button class="primary" type="button" data-mode="rush">Rush • 60 seconds</button>
     <button type="button" data-mode="solo">Solo • 60 seconds</button>
-    <button type="button" data-mode="duel">Local battle • 2 players</button>
+    <button type="button" data-mode="duel" data-players="2">Local battle • 2 players</button>
+    <button type="button" data-mode="duel" data-players="4">Local battle • 4 players</button>
+    <div id="playerCount">
+      <button type="button" id="players2" class="selected">2 Players</button>
+      <button type="button" id="players4">4 Players</button>
+    </div>
+    <div id="playerNames">
+      <label>Player 1 <input id="name0" maxlength="18" value="Player 1" autocomplete="nickname"></label>
+      <label>Player 2 <input id="name1" maxlength="18" value="Player 2" autocomplete="nickname"></label>
+      <label id="name2Wrap" hidden>Player 3 <input id="name2" maxlength="18" value="Player 3" autocomplete="nickname"></label>
+      <label id="name3Wrap" hidden>Player 4 <input id="name3" maxlength="18" value="Player 4" autocomplete="nickname"></label>
+    </div>
     <button type="button" data-mode="hang">Hangman • 6 lives</button>
     <label>Category
       <select id="category">
@@ -194,12 +256,7 @@
         </optgroup>
       </select>
     </label>
-    <label>Difficulty
-      <select id="difficulty">
-        <option value="easy" selected>Easy · multiple choice</option>
-        <option value="hard">Hard · type the word</option>
-      </select>
-    </label>
+    <div id="genreDecades" hidden></div>
     <button type="button" id="dailyOpen">Daily challenge • 10 songs</button>
     <button type="button" id="profileOpen">Profile • saved on this phone</button>
     <button type="button" class="soon" data-soon="ranked">Ranked match · coming soon</button>
@@ -209,6 +266,7 @@
   </div>
   <div id="game" hidden>
     <nav><b id="stats"></b><button id="home" type="button">Menu</button></nav>
+    <div id="scoreboard" hidden></div>
     <progress id="bar" max="60" value="60"></progress>
     <section>
       <small id="artist"></small>
@@ -229,9 +287,26 @@
     <p id="resultSubtitle" class="muted" hidden></p>
     <p id="resultAnswer" hidden></p>
     <p id="resultScore" hidden></p>
+    <ol id="podium" hidden></ol>
     <button id="again" class="primary" type="button">Play again</button>
     <button id="resultHome" type="button" hidden>Home</button>
   </section>
+  <div id="setup" hidden>
+    <div class="card">
+      <h2>Choose difficulty</h2>
+      <p class="muted">Easy is the quick default. Hard asks you to type the word.</p>
+      <button id="difficultyEasy" class="primary" type="button">Easy · multiple choice</button>
+      <button id="difficultyHard" type="button">Hard · type the word</button>
+      <button id="setupBack" type="button">Back</button>
+    </div>
+  </div>
+  <div id="handoff" hidden>
+    <div class="card">
+      <h2>Pass the phone</h2>
+      <p id="handoffPlayer"></p>
+      <button id="handoffContinue" class="primary" type="button">Continue</button>
+    </div>
+  </div>
   <div id="daily" hidden>
     <nav><b id="dailyStats">Daily</b><button id="dailyHome" type="button">Menu</button></nav>
     <section>

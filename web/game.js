@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, last, muted = false, ctx, playing = false, settled = false, audioUnlocked = false;
 let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'easy', missedSong = null;
 let playCategory = 'All', easyChoices = null, easyChoicesIndex = -1;
+let playerCount = 2, playerNames = ['Player 1', 'Player 2'], awaitingHandoff = false, lastBattleActive = 0;
 const EASY_FALLBACK_WORDS = {
   1: ['C', 'D', 'G', 'H', 'J', 'K', 'Q', 'V', 'W', 'X', 'Z'],
   2: ['Go', 'Up', 'Me', 'Us', 'Oh', 'La', 'Do', 'Re', 'Mi', 'Fa', 'So', 'Ti'],
@@ -33,9 +34,37 @@ const CATEGORY_GROUPS = [
   {label: 'All & Eras', values: ['All', 'TikTok Songs', '2020s', '2010s', '2000s', '90s', 'Classics']},
   {label: 'Genres & Moods', values: ['Pop', 'R&B', 'Hip-Hop & Rap', 'Love Songs', 'Rock', 'Country', 'Dance & Club']}
 ];
+const GENRE_DECADES = ['80s', '90s', '2000s', '2010s', '2020s'];
+const GENRES = CATEGORY_GROUPS[1].values;
+
+function genreShortLabel(genre) {
+  return genre === 'Hip-Hop & Rap' ? 'Hip-Hop' : genre;
+}
+
+function genreDecadeCategory(genre, decade) {
+  return `${genre} · ${decade}`;
+}
+
+function parseGenreDecade(category) {
+  const index = String(category || '').indexOf(' · ');
+  if (index <= 0) return null;
+  const genre = category.slice(0, index);
+  const decade = category.slice(index + 3);
+  if (!GENRES.includes(genre) || !GENRE_DECADES.includes(decade)) return null;
+  return { genre, decade };
+}
+
+function matchesGenre(song, genre) {
+  return song.category === genre || (Array.isArray(song.genres) && song.genres.includes(genre));
+}
 
 function songInCategory(song, category) {
-  return category === 'All' || song.category === category || (Array.isArray(song.genres) && song.genres.includes(category));
+  if (category === 'All') return true;
+  const combo = parseGenreDecade(category);
+  if (combo) return matchesGenre(song, combo.genre) && song.decade === combo.decade;
+  if (category === 'Classics') return song.category === 'Classics' || song.decade === 'Classics';
+  if (GENRE_DECADES.includes(category)) return song.decade === category || song.category === category;
+  return song.category === category || (Array.isArray(song.genres) && song.genres.includes(category)) || song.decade === category;
 }
 
 function songCountFor(category) {
@@ -44,11 +73,17 @@ function songCountFor(category) {
 }
 
 function categoryLabel(category) {
-  return category === 'All' ? 'All Songs' : category;
+  if (category === 'All') return 'All Songs';
+  const combo = parseGenreDecade(category);
+  return combo ? `${combo.decade} ${genreShortLabel(combo.genre)}` : category;
+}
+
+function playableGenreDecades(genre) {
+  return GENRE_DECADES.filter(decade => songCountFor(genreDecadeCategory(genre, decade)) >= 20);
 }
 
 function questionCategoryLabel(question) {
-  const selected = $('category') && $('category').value;
+  const selected = selectedPlayCategory();
   return selected && selected !== 'All' ? categoryLabel(selected) : question.category;
 }
 
@@ -116,6 +151,46 @@ function currentEasyChoices(question) {
   return easyChoices;
 }
 
+function paintGenreDecades() {
+  const strip = $('genreDecades');
+  const select = $('category');
+  if (!strip || !select) return;
+  const genre = GENRES.includes(select.value) ? select.value : '';
+  strip.hidden = !genre;
+  if (!genre) {
+    strip.replaceChildren();
+    return;
+  }
+  const chips = [
+    { value: genre, label: `All ${genreShortLabel(genre)} · ${songCountFor(genre)}` },
+    ...playableGenreDecades(genre).map(decade => ({
+      value: genreDecadeCategory(genre, decade),
+      label: `${decade} · ${songCountFor(genreDecadeCategory(genre, decade))}`
+    }))
+  ];
+  if (!select.dataset.playCategory || (select.dataset.playCategory !== genre && parseGenreDecade(select.dataset.playCategory)?.genre !== genre)) {
+    select.dataset.playCategory = genre;
+  }
+  strip.replaceChildren(...chips.map(chip => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = chip.label;
+    button.className = select.dataset.playCategory === chip.value ? 'selected' : '';
+    button.onclick = () => {
+      select.dataset.playCategory = chip.value;
+      paintGenreDecades();
+    };
+    return button;
+  }));
+}
+
+function selectedPlayCategory() {
+  const select = $('category');
+  if (!select) return 'All';
+  if (GENRES.includes(select.value)) return select.dataset.playCategory || select.value;
+  return select.value;
+}
+
 function paintCategoryOptions() {
   const select = $('category');
   if (!select) return;
@@ -132,6 +207,7 @@ function paintCategoryOptions() {
     return optgroup;
   }));
   select.value = current;
+  paintGenreDecades();
 }
 
 function unlockAudio() {
@@ -281,7 +357,7 @@ function show(id) {
   document.body.dataset.screen = id;
 }
 
-function menu() { show('menu'); renderWho(); }
+function menu() { hideHandoff(); show('menu'); renderWho(); }
 
 function blankProfile() { return { name: '', xp: 0, history: [], played: 0, bestScore: 0, bestStreak: 0, correct: 0, attempts: 0 }; }
 
@@ -316,6 +392,98 @@ function renderWho() {
   }
 }
 
+function defaultPlayerName(index) { return `Player ${index + 1}`; }
+
+function clampPlayers(count) {
+  const value = Number(count) || 2;
+  return value >= 4 ? 4 : 2;
+}
+
+function readPlayerNames(count) {
+  return Array.from({ length: count }, (_, i) => {
+    const input = $(`name${i}`);
+    const raw = input ? String(input.value || '').trim() : '';
+    return raw || defaultPlayerName(i);
+  });
+}
+
+function setPlayerCount(count) {
+  playerCount = clampPlayers(count);
+  $('players2')?.classList.toggle('selected', playerCount === 2);
+  $('players4')?.classList.toggle('selected', playerCount === 4);
+  if ($('name2Wrap')) $('name2Wrap').hidden = playerCount < 4;
+  if ($('name3Wrap')) $('name3Wrap').hidden = playerCount < 4;
+}
+
+function battleStandings() {
+  const order = Array.from({ length: playerCount }, (_, i) => i);
+  order.sort((a, b) => {
+    const aOut = clocks[a] === 0, bOut = clocks[b] === 0;
+    if (aOut !== bOut) return aOut ? 1 : -1;
+    if (scores[b] !== scores[a]) return scores[b] - scores[a];
+    return a - b;
+  });
+  const rows = [];
+  for (let i = 0; i < order.length; i++) {
+    const index = order[i];
+    const tied = i > 0 && (clocks[index] === 0) === (clocks[order[i - 1]] === 0) && scores[index] === scores[order[i - 1]];
+    rows.push({
+      index,
+      name: playerNames[index],
+      score: scores[index],
+      place: tied ? rows[i - 1].place : i + 1,
+    });
+  }
+  return rows;
+}
+
+function battleResultText() {
+  if (playerCount === 2) {
+    if (clocks[0] === 0) return `${playerNames[1]} wins • ${scores.join(' / ')}`;
+    if (clocks[1] === 0) return `${playerNames[0]} wins • ${scores.join(' / ')}`;
+    if (scores[0] === scores[1]) return `Draw • ${scores.join(' / ')}`;
+    return `${scores[0] > scores[1] ? playerNames[0] : playerNames[1]} wins • ${scores.join(' / ')}`;
+  }
+  const leaders = battleStandings().filter(row => row.place === 1);
+  if (leaders.length === 1) return `${leaders[0].name} wins`;
+  return `Tie: ${leaders.map(row => row.name).join(' & ')}`;
+}
+
+function paintScoreboard() {
+  const board = $('scoreboard');
+  if (!board) return;
+  board.hidden = mode !== 'duel';
+  if (mode !== 'duel') {
+    board.replaceChildren();
+    return;
+  }
+  board.replaceChildren(...playerNames.map((name, i) => {
+    const cell = document.createElement('div');
+    cell.className = `player${i === active ? ' active' : ''}`;
+    cell.dataset.player = String(i);
+    const label = document.createElement('div');
+    label.className = 'name';
+    label.textContent = name;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${scores[i]} pts · ${Math.ceil(clocks[i])}s`;
+    cell.append(label, meta);
+    return cell;
+  }));
+}
+
+function showHandoff() {
+  awaitingHandoff = true;
+  $('handoff').hidden = false;
+  $('handoffPlayer').textContent = `${playerNames[active]} · your turn`;
+}
+
+function hideHandoff() {
+  awaitingHandoff = false;
+  if ($('handoff')) $('handoff').hidden = true;
+  last = performance.now();
+}
+
 function remember(modeName, detail, xp, extra) {
   const data = profile();
   data.xp += xp;
@@ -329,7 +497,7 @@ function settle() {
   if (settled) return;
   settled = true;
   const data = profile();
-  const score = mode === 'duel' ? Math.max(scores[0], scores[1]) : scores[0];
+  const score = mode === 'duel' ? Math.max(...scores) : scores[0];
   data.played = (data.played || 0) + 1;
   data.bestScore = Math.max(data.bestScore || 0, score);
   data.bestStreak = Math.max(data.bestStreak || 0, streak);
@@ -340,11 +508,13 @@ function settle() {
   remember(label, mode === 'duel' ? scores.join(' / ') : `${scores[0]} pts`, score);
 }
 
-function start(m) {
+function start(m, players) {
   unlockAudio();
   mode = m;
-  difficulty = $('difficulty').value === 'hard' ? 'hard' : 'easy';
-  const category = $('category').value;
+  if (m === 'duel') setPlayerCount(players || playerCount);
+  playerNames = m === 'duel' ? readPlayerNames(playerCount) : ['Player 1'];
+  difficulty = difficulty === 'hard' ? 'hard' : 'easy';
+  const category = selectedPlayCategory();
   playCategory = category;
   easyChoices = null;
   easyChoicesIndex = -1;
@@ -362,10 +532,13 @@ function start(m) {
   index = active = misses = streak = attempts = hits = 0;
   letters = new Set();
   hints = 1;
-  clocks = m === 'duel' ? [45, 45] : [60];
-  scores = [0, 0];
+  clocks = m === 'duel' ? Array.from({ length: playerCount }, () => 45) : [60];
+  scores = m === 'duel' ? Array.from({ length: playerCount }, () => 0) : [0, 0];
   settled = false;
   missedSong = null;
+  awaitingHandoff = false;
+  lastBattleActive = 0;
+  hideHandoff();
   $('menu').hidden = true;
   $('result').hidden = true;
   $('daily').hidden = true;
@@ -381,7 +554,7 @@ function start(m) {
 }
 
 function tick() {
-  if (!playing || mode === 'hang') return;
+  if (!playing || mode === 'hang' || awaitingHandoff) return;
   const now = performance.now();
   clocks[active] = Math.max(0, clocks[active] - (now - last) / 1000);
   last = now;
@@ -391,12 +564,13 @@ function tick() {
 
 function stats() {
   $('stats').textContent = mode === 'duel'
-    ? `P${active + 1} turn • ${Math.ceil(clocks[0])}s / ${Math.ceil(clocks[1])}s`
+    ? `${playerNames[active]} · your turn`
     : mode === 'hang'
       ? `${6 - misses} lives • ${scores[0]} pts`
       : `${Math.ceil(clocks[0])}s • ${scores[0]} pts`;
   $('bar').max = mode === 'hang' ? 6 : mode === 'duel' ? 45 : 60;
   $('bar').value = mode === 'hang' ? 6 - misses : clocks[active];
+  paintScoreboard();
 }
 
 const artistPhotoCache = new Map();
@@ -543,7 +717,7 @@ function next() {
 }
 
 function guess(value, letter = false) {
-  if (!playing) return;
+  if (!playing || awaitingHandoff) return;
   tick();
   if (!playing) return;
   const answer = deck[index].answer.toUpperCase();
@@ -585,8 +759,10 @@ function win() {
   buzz(streak >= 3 ? [12, 30, 12, 30, 24] : [18, 24, 18]);
   burst();
   $('message').textContent = `Correct! +${pts}`;
-  if (mode === 'duel') active = 1 - active;
+  if (mode === 'duel') active = (active + 1) % playerCount;
   next();
+  if (playing && mode === 'duel' && active !== lastBattleActive) showHandoff();
+  lastBattleActive = active;
 }
 
 function songTitle(song) {
@@ -598,8 +774,9 @@ function paintResult() {
   $('resultSubtitle').hidden = !hangmanLoss;
   $('resultAnswer').hidden = !hangmanLoss;
   $('resultScore').hidden = !hangmanLoss;
-  $('resultHome').hidden = !hangmanLoss;
-  $('again').textContent = hangmanLoss ? 'Play Again' : 'Play again';
+  $('resultHome').hidden = !(hangmanLoss || mode === 'duel');
+  $('again').textContent = hangmanLoss || mode === 'duel' ? 'Play Again' : 'Play again';
+  if ($('podium')) $('podium').hidden = mode !== 'duel';
   if (hangmanLoss) {
     $('resultText').textContent = 'Game Over';
     $('resultSubtitle').textContent = 'You ran out of lives';
@@ -610,13 +787,28 @@ function paintResult() {
   $('resultSubtitle').textContent = '';
   $('resultAnswer').textContent = '';
   $('resultScore').textContent = '';
-  $('resultText').textContent = mode === 'duel'
-    ? `Player ${clocks[active] === 0 ? 2 - active : scores[0] === scores[1] ? active + 1 : scores[0] > scores[1] ? 1 : 2} wins • ${scores.join(' / ')}`
-    : `Game over • ${scores[0]} points`;
+  if (mode === 'duel') {
+    $('resultText').textContent = battleResultText();
+    const standings = battleStandings();
+    $('podium').replaceChildren(...standings.map(row => {
+      const item = document.createElement('li');
+      if (row.place === 1) item.className = 'lead';
+      const tied = standings.filter(other => other.place === row.place).length > 1;
+      const suffix = row.place === 1 ? '1st' : row.place === 2 ? '2nd' : row.place === 3 ? '3rd' : `${row.place}th`;
+      item.innerHTML = `<span class="place">${tied ? `${suffix} · tie` : suffix}</span><span class="who"></span><span class="pts">${row.score} pts</span>`;
+      item.querySelector('.who').textContent = row.name;
+      return item;
+    }));
+    return;
+  }
+  if ($('podium')) $('podium').replaceChildren();
+  $('resultText').textContent = `Game over • ${scores[0]} points`;
 }
 
 function finish() {
   playing = false;
+  awaitingHandoff = false;
+  hideHandoff();
   clearInterval(timer);
   clearArtistBackground();
   $('game').hidden = true;
@@ -828,7 +1020,7 @@ function keepInputVisible(input) {
 $('form').onsubmit = event => { event.preventDefault(); unlockAudio(); guess($('answer').value); };
 $('pass').onclick = () => {
   unlockAudio();
-  if (!playing) return;
+  if (!playing || awaitingHandoff) return;
   tick();
   if (!playing) return;
   $('message').textContent = `Answer: ${deck[index].answer}`;
@@ -846,8 +1038,15 @@ $('hint').onclick = () => {
   if (letter) { hints--; scores[active] = Math.max(0, scores[active] - 25); guess(letter, true); }
 };
 $('home').onclick = menu;
-$('again').onclick = () => { if (mode === 'hang' && missedSong) start('hang'); else menu(); };
+$('again').onclick = () => {
+  if (mode === 'hang' && missedSong) start('hang');
+  else if (mode === 'duel') start('duel', playerCount);
+  else menu();
+};
 $('resultHome').onclick = menu;
+$('players2').onclick = () => setPlayerCount(2);
+$('players4').onclick = () => setPlayerCount(4);
+$('handoffContinue').onclick = () => hideHandoff();
 $('sfx').onclick = () => {
   unlockAudio();
   muted = !muted;
@@ -862,7 +1061,25 @@ $('music').onclick = () => {
   if (musicOn) ensureMusic();
   else stopMusic();
 };
-document.querySelectorAll('[data-mode]').forEach(button => { button.onclick = () => start(button.dataset.mode); });
+let pendingMode = null, pendingPlayers = 2;
+function openDifficulty(modeName, players) {
+  pendingMode = modeName;
+  pendingPlayers = players || 2;
+  difficulty = 'easy';
+  $('setup').hidden = false;
+}
+function closeDifficulty() {
+  pendingMode = null;
+  $('setup').hidden = true;
+}
+document.querySelectorAll('[data-mode]').forEach(button => {
+  button.onclick = () => openDifficulty(button.dataset.mode, button.dataset.players);
+});
+$('difficultyEasy').onclick = () => { difficulty = 'easy'; const modeName = pendingMode, players = pendingPlayers; closeDifficulty(); start(modeName, players); };
+$('difficultyHard').onclick = () => { difficulty = 'hard'; const modeName = pendingMode, players = pendingPlayers; closeDifficulty(); start(modeName, players); };
+$('setupBack').onclick = closeDifficulty;
+$('category').onchange = () => { $('category').dataset.playCategory = ''; paintGenreDecades(); };
+setPlayerCount(2);
 $('dailyOpen').onclick = () => { openDaily(); };
 $('dailyHome').onclick = menu;
 $('dailyForm').onsubmit = event => { event.preventDefault(); unlockAudio(); submitDaily($('dailyAnswer').value); };
@@ -873,8 +1090,7 @@ $('dailyShare').onclick = () => {
   if (navigator.share) navigator.share({ title: 'Missing Beat', text }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { $('dailyMessage').textContent = 'Result copied'; }).catch(() => {});
 };
-$('difficulty').onchange = () => { difficulty = $('difficulty').value === 'hard' ? 'hard' : 'easy'; };
-if ($('difficulty')) difficulty = $('difficulty').value === 'hard' ? 'hard' : 'easy';
+difficulty = 'easy';
 $('profileOpen').onclick = openProfile;
 if ($('profilePill')) $('profilePill').onclick = openProfile;
 $('profileHome').onclick = menu;

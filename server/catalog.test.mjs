@@ -7,8 +7,18 @@ const eraCategories = ['Classics', '90s', '2000s', '2010s', '2020s', 'TikTok Son
 const genreCategories = ['Pop', 'R&B', 'Hip-Hop & Rap', 'Love Songs', 'Rock', 'Country', 'Dance & Club'];
 const categories = [...eraCategories, ...genreCategories];
 const titleOf = (song) => song.clue.replace('___', song.answer);
-const inCategory = (song, category) =>
-  song.category === category || (Array.isArray(song.genres) && song.genres.includes(category));
+const decades = ['80s', '90s', '2000s', '2010s', '2020s'];
+const matchesGenre = (song, genre) =>
+  song.category === genre || (Array.isArray(song.genres) && song.genres.includes(genre));
+const inCategory = (song, category) => {
+  if (category.includes(' · ')) {
+    const [genre, decade] = category.split(' · ');
+    return matchesGenre(song, genre) && song.decade === decade;
+  }
+  if (category === 'Classics') return song.category === 'Classics' || song.decade === 'Classics';
+  if (decades.includes(category)) return song.decade === category || song.category === category;
+  return song.category === category || (Array.isArray(song.genres) && song.genres.includes(category)) || song.decade === category;
+};
 
 test('catalogue has unique playable puzzles', () => {
   assert.ok(songs.length >= 2200);
@@ -21,6 +31,7 @@ test('catalogue has unique playable puzzles', () => {
     assert.equal(song.clue.split('___').length, 2);
     assert.ok(song.artist && song.category);
     assert.ok(categories.includes(song.category), song.category);
+    if (song.decade) assert.ok(['Classics', '80s', '90s', '2000s', '2010s', '2020s'].includes(song.decade), song.decade);
     if (song.genres) {
       assert.ok(Array.isArray(song.genres));
       assert.equal(new Set(song.genres).size, song.genres.length);
@@ -77,4 +88,19 @@ test('genre and mood categories stay well populated without repeating All Songs'
   assert.ok(songs.some((song) => inCategory(song, 'Rock') && /Queen|Nirvana|Oasis|Arctic Monkeys|Foo Fighters/i.test(song.artist)));
   assert.ok(songs.some((song) => inCategory(song, 'Dance & Club') && /Calvin Harris|Avicii|Guetta|Daft Punk|Disclosure/i.test(song.artist)));
   assert.ok(songs.some((song) => inCategory(song, 'Pop') && /Taylor Swift|Dua Lipa|Ariana Grande|Bieber|Rihanna/i.test(song.artist)));
+});
+
+test('genre decade buckets stay populated and never empty', () => {
+  for (const genre of genreCategories) {
+    const shown = decades.filter((decade) => songs.filter((song) => inCategory(song, `${genre} · ${decade}`)).length >= 20);
+    assert.ok(shown.length >= 3, `${genre} ${shown.join(',')}`);
+    for (const decade of shown) {
+      const pool = songs.filter((song) => inCategory(song, `${genre} · ${decade}`));
+      assert.ok(pool.length >= 20, `${genre} ${decade} ${pool.length}`);
+      assert.ok(pool.every((song) => matchesGenre(song, genre) && song.decade === decade));
+    }
+  }
+  assert.ok(songs.filter((song) => inCategory(song, 'R&B · 90s')).length >= 20);
+  assert.ok(songs.filter((song) => inCategory(song, 'Pop · 80s')).length >= 20);
+  assert.ok(songs.filter((song) => song.decade).length >= 5000);
 });
