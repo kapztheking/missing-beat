@@ -1,0 +1,762 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import 'config.dart';
+import 'engine.dart';
+import 'music.dart';
+import 'party_client.dart';
+import 'party_protocol.dart';
+import 'party_scan.dart';
+import 'profile_store.dart';
+
+class PartyRoomPage extends StatefulWidget {
+  const PartyRoomPage({
+    super.key,
+    this.client,
+    this.scanQr,
+  });
+
+  final PartyClient? client;
+  final Future<String?> Function(BuildContext context)? scanQr;
+
+  @override
+  State<PartyRoomPage> createState() => _PartyRoomPageState();
+}
+
+class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserver {
+  late final PartyClient client;
+  late final bool _ownsClient;
+  final name = TextEditingController();
+  final code = TextEditingController();
+  final answer = TextEditingController();
+  StreamSubscription? _sub;
+  PartySnapshot? room;
+  String error = '';
+  String difficulty = 'easy';
+  String category = allSongsCategory;
+  String? expandedGenre;
+  bool hosting = false;
+  bool joining = false;
+  bool busy = false;
+  Timer? clock;
+  int remainingMs = 0;
+  String? lastQuestionKey;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _ownsClient = widget.client == null;
+    client = widget.client ?? PartyClient();
+    final profile = ProfileStore.active;
+    if (profile.hasName) name.text = profile.displayName;
+    _sub = client.messages.listen(_onMessage);
+    clock = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (!mounted || room?.question == null) return;
+      final left = room!.question!.deadline - DateTime.now().millisecondsSinceEpoch;
+      setState(() => remainingMs = left < 0 ? 0 : left);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && client.code != null) {
+      client.connect();
+      GameMusic.instance.resume();
+    } else if (state != AppLifecycleState.resumed) {
+      GameMusic.instance.pause();
+    }
+  }
+
+  void _onMessage(Map<String, dynamic> message) {
+    if (!mounted) return;
+    if (message['type'] == 'error') {
+      final text = '${message['error'] ?? 'Something went wrong'}';
+      if (room != null &&
+          room!.phase != 'lobby' &&
+          (text.contains('No question') || text.contains('Already answered'))) {
+        return;
+      }
+      setState(() {
+        error = text;
+        busy = false;
+      });
+      return;
+    }
+    if (message['type'] == 'pong') return;
+    if (message['code'] != null) {
+      final snapshot = PartySnapshot.fromJson(message);
+      setState(() {
+        room = snapshot;
+        error = '';
+        busy = false;
+        remainingMs = snapshot.question?.remainingMs ?? 0;
+        difficulty = snapshot.difficulty;
+        category = snapshot.category;
+      });
+      _syncMusic(snapshot);
+      if (snapshot.phase == 'reveal') {
+        final correct = snapshot.you?['lastCorrect'] == true;
+        if (GameMusic.instance.sfxOn) {
+          HapticFeedback.mediumImpact();
+          SystemSound.play(
+              correct ? SystemSoundType.click : SystemSoundType.alert);
+        }
+      }
+    }
+  }
+
+  void _syncMusic(PartySnapshot snapshot) {
+    final question = snapshot.question;
+    if (snapshot.phase == 'question' && question != null) {
+      final key = '${question.index}|${question.clue}|${question.artist}';
+      if (key != lastQuestionKey) {
+        lastQuestionKey = key;
+        GameMusic.instance.play();
+      }
+      return;
+    }
+    if ((snapshot.phase == 'reveal' || snapshot.phase == 'results') &&
+        question?.answer != null) {
+      GameMusic.instance.playQuestionParts(
+        clue: question!.clue,
+        answer: question.answer!,
+        artist: question.artist,
+      );
+      return;
+    }
+    if (snapshot.phase == 'lobby' || snapshot.phase == 'results') {
+      GameMusic.instance.playMenu();
+    }
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      error = '';
+    });
+    try {
+      await action();
+    } catch (err) {
+      if (mounted) {
+        setState(() {
+          error = err.toString();
+          busy = false;
+        });
+      }
+    }
+  }
+
+  String get _playerName {
+    final value = name.text.trim();
+    return value.isEmpty ? 'Player' : value;
+  }
+
+  Future<void> _host() => _run(() async {
+        hosting = true;
+        joining = false;
+        await client.create(
+          name: _playerName,
+          difficulty: difficulty,
+          category: category,
+        );
+      });
+
+  Future<void> _join() => _run(() async {
+        joining = true;
+        hosting = false;
+        final roomCode = normalizePartyCode(code.text);
+        if (!isPartyCode(roomCode)) {
+          throw Exception('Enter the 4-letter room code');
+        }
+        await client.join(name: _playerName, code: roomCode);
+      });
+
+  Future<void> _scan() async {
+    final scanned = widget.scanQr != null
+        ? await widget.scanQr!(context)
+        : await Navigator.of(context).push<String>(
+            MaterialPageRoute(builder: (_) => const PartyScanPage()),
+          );
+    if (scanned == null || !mounted) return;
+    setState(() => code.text = normalizePartyCode(scanned));
+    await _join();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    clock?.cancel();
+    _sub?.cancel();
+    name.dispose();
+    code.dispose();
+    answer.dispose();
+    if (_ownsClient) {
+      client.leave();
+    }
+    GameMusic.instance.playMenu();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!gameApiEnabled && widget.client == null) {
+      return const Scaffold(
+        body: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Party Room needs the online game server. Solo, local battle, hangman, and the daily challenge still work on this iPhone.',
+            style: TextStyle(fontSize: 20),
+          ),
+        ),
+      );
+    }
+    final snapshot = room;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Party Room'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () async {
+            await client.leave();
+            if (context.mounted) Navigator.of(context).maybePop();
+          },
+        ),
+      ),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Stack(
+              children: [
+                ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  children: [
+                    if (snapshot == null)
+                      ..._entry()
+                    else if (snapshot.phase == 'lobby')
+                      ..._lobby(snapshot)
+                    else if (snapshot.phase == 'results')
+                      ..._results(snapshot)
+                    else
+                      ..._play(snapshot),
+                    if (error.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(error,
+                            key: const ValueKey('party-error'),
+                            style: const TextStyle(color: Colors.orangeAccent)),
+                      ),
+                    if (busy) const LinearProgressIndicator(),
+                  ],
+                ),
+                if (snapshot?.phase == 'reveal')
+                  Positioned.fill(child: _partyFeedbackOverlay(snapshot!)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _entry() {
+    final compact = MediaQuery.sizeOf(context).height < 700;
+    if (!hosting && !joining) {
+      return [
+        const Text('Party Room',
+            style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        const Text(
+            'Up to 8 phones. Same question, 3 lives, last player standing.'),
+        const SizedBox(height: 20),
+        FilledButton(
+          key: const ValueKey('party-host'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              backgroundColor: const Color(0xffc026d3)),
+          onPressed: () => setState(() => hosting = true),
+          child: const Text('Host',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          key: const ValueKey('party-join'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          onPressed: () => setState(() => joining = true),
+          child: const Text('Join',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+        ),
+      ];
+    }
+    return [
+      Text(hosting ? 'Host a room' : 'Join a room',
+          style: TextStyle(
+              fontSize: compact ? 26 : 30, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 12),
+      TextField(
+        key: const ValueKey('party-name'),
+        controller: name,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(
+            labelText: 'Your name', border: OutlineInputBorder()),
+      ),
+      const SizedBox(height: 12),
+      if (hosting) ..._hostSetup(compact) else ..._joinSetup(),
+      TextButton(
+        onPressed: () => setState(() {
+          hosting = false;
+          joining = false;
+        }),
+        child: const Text('Back'),
+      ),
+    ];
+  }
+
+  List<Widget> _hostSetup(bool compact) {
+    return [
+      const Text('Difficulty', style: TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: difficulty == 'easy'
+                ? FilledButton(
+                    key: const ValueKey('party-easy'),
+                    onPressed: () => setState(() => difficulty = 'easy'),
+                    child: const Text('Easy'),
+                  )
+                : OutlinedButton(
+                    key: const ValueKey('party-easy'),
+                    onPressed: () => setState(() => difficulty = 'easy'),
+                    child: const Text('Easy'),
+                  ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: difficulty == 'hard'
+                ? FilledButton(
+                    key: const ValueKey('party-hard'),
+                    onPressed: () => setState(() => difficulty = 'hard'),
+                    child: const Text('Hard'),
+                  )
+                : OutlinedButton(
+                    key: const ValueKey('party-hard'),
+                    onPressed: () => setState(() => difficulty = 'hard'),
+                    child: const Text('Hard'),
+                  ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        key: const ValueKey('party-category'),
+        initialValue: catalogGenreOrder.contains(category) ||
+                parseGenreDecade(category) != null
+            ? (parseGenreDecade(category)?.genre ?? category)
+            : category,
+        decoration: const InputDecoration(
+            labelText: 'Category', border: OutlineInputBorder()),
+        items: [
+          for (final value in [
+            allSongsCategory,
+            ...playableCategories().where((item) => item != allSongsCategory),
+          ])
+            DropdownMenuItem(
+              value: value,
+              child: Text(categoryLabel(value)),
+            ),
+        ],
+        onChanged: (value) {
+          if (value == null) return;
+          setState(() {
+            category = value;
+            expandedGenre = catalogGenreOrder.contains(value) ? value : null;
+          });
+        },
+      ),
+      if (expandedGenre != null) ...[
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ActionChip(
+              key: ValueKey('party-genre-all-$expandedGenre'),
+              label: Text('All ${genreShortLabel(expandedGenre!)}'),
+              onPressed: () => setState(() => category = expandedGenre!),
+            ),
+            for (final decade in playableGenreDecades(expandedGenre!))
+              ActionChip(
+                key: ValueKey('party-genre-decade-$expandedGenre-$decade'),
+                label: Text(decade),
+                onPressed: () => setState(
+                    () => category = genreDecadeCategory(expandedGenre!, decade)),
+              ),
+          ],
+        ),
+      ],
+      SizedBox(height: compact ? 12 : 16),
+      FilledButton(
+        key: const ValueKey('party-create'),
+        style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            backgroundColor: const Color(0xffc026d3)),
+        onPressed: busy ? null : _host,
+        child: const Text('Create room'),
+      ),
+    ];
+  }
+
+  List<Widget> _joinSetup() {
+    return [
+      TextField(
+        key: const ValueKey('party-code'),
+        controller: code,
+        textCapitalization: TextCapitalization.characters,
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z]')),
+          LengthLimitingTextInputFormatter(4),
+        ],
+        decoration: const InputDecoration(
+            labelText: 'Room code', border: OutlineInputBorder()),
+      ),
+      const SizedBox(height: 12),
+      FilledButton(
+        key: const ValueKey('party-join-submit'),
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: busy ? null : _join,
+        child: const Text('Join room'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        key: const ValueKey('party-scan'),
+        onPressed: busy ? null : _scan,
+        icon: const Icon(Icons.qr_code_scanner),
+        label: const Text('Scan QR code'),
+      ),
+    ];
+  }
+
+  List<Widget> _lobby(PartySnapshot snapshot) {
+    final compact = MediaQuery.sizeOf(context).height < 700 ||
+        MediaQuery.sizeOf(context).width < 360;
+    return [
+      Text(snapshot.isHost ? 'Your room is open' : 'Waiting for the host',
+          style: TextStyle(
+              fontSize: compact ? 22 : 26, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      Text(
+        '${snapshot.difficulty == 'hard' ? 'Hard · type the word' : 'Easy · multiple choice'} · ${categoryLabel(snapshot.category)}',
+        style: const TextStyle(color: Color(0xffe6baff)),
+      ),
+      SizedBox(height: compact ? 8 : 16),
+      Center(
+        child: Text(
+          snapshot.code,
+          key: const ValueKey('party-room-code'),
+          style: TextStyle(
+              fontSize: compact ? 36 : 52,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 8),
+        ),
+      ),
+      if (snapshot.isHost) ...[
+        const SizedBox(height: 8),
+        Center(
+          child: Container(
+            key: const ValueKey('party-qr'),
+            padding: const EdgeInsets.all(8),
+            color: Colors.white,
+            child: QrImageView(
+              data: snapshot.qr,
+              size: compact ? 132 : 188,
+              backgroundColor: Colors.white,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text('Friends can scan this QR or type the code.',
+            textAlign: TextAlign.center),
+      ],
+      const SizedBox(height: 16),
+      Text('${snapshot.players.length} / $partyMaxPlayers players',
+          style: const TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      for (final player in snapshot.players)
+        ListTile(
+          key: ValueKey('party-lobby-${player.id}'),
+          dense: true,
+          leading: Icon(player.connected ? Icons.phone_iphone : Icons.phone_disabled),
+          title: Text(player.name),
+          trailing: Text(player.host ? 'Host' : (player.connected ? 'Ready' : 'Away')),
+        ),
+      if (snapshot.isHost)
+        FilledButton(
+          key: const ValueKey('party-start'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              backgroundColor: const Color(0xffc026d3)),
+          onPressed: snapshot.players.length >= partyMinPlayers
+              ? () => client.start()
+              : null,
+          child: const Text('Start'),
+        )
+      else
+        const Text('The host will start when everyone is in.',
+            textAlign: TextAlign.center),
+    ];
+  }
+
+  List<Widget> _scoreboard(PartySnapshot snapshot) {
+    final compact = MediaQuery.sizeOf(context).width < 360 || snapshot.players.length > 4;
+    return [
+      for (var row = 0; row < (snapshot.players.length / 2).ceil(); row++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: [
+              for (var col = 0; col < 2; col++) ...[
+                if (col == 1) const SizedBox(width: 6),
+                Expanded(
+                  child: row * 2 + col < snapshot.players.length
+                      ? _chip(snapshot.players[row * 2 + col], compact)
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
+  }
+
+  Widget _chip(PartyPlayer player, bool compact) {
+    return Opacity(
+      opacity: player.eliminated ? 0.55 : 1,
+      child: Container(
+        key: ValueKey('party-player-${player.id}'),
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 6 : 8),
+        decoration: BoxDecoration(
+          color: player.answered && !player.eliminated
+              ? const Color(0xff7c3aed)
+              : const Color(0xcc1a1233),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Text(player.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    decoration:
+                        player.eliminated ? TextDecoration.lineThrough : null)),
+            Text(player.eliminated ? 'OUT' : battleLivesLabel(player.lives),
+                style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('${player.score} pts', style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _play(PartySnapshot snapshot) {
+    final question = snapshot.question;
+    final seconds = (remainingMs / 1000).ceil();
+    final locked = snapshot.youAnswered || snapshot.youEliminated || snapshot.phase != 'question';
+    return [
+      ..._scoreboard(snapshot),
+      const SizedBox(height: 8),
+      Text('$seconds s',
+          key: const ValueKey('party-timer'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+      if (snapshot.youEliminated)
+        const Text('You are OUT — hang tight for the results.',
+            textAlign: TextAlign.center),
+      if (question != null)
+        Card(
+          key: const ValueKey('party-question'),
+          color: const Color(0xcc1a1233),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Text(category == allSongsCategory
+                    ? question.category
+                    : categoryLabel(snapshot.category)),
+                const SizedBox(height: 8),
+                Text(question.clue,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 26, fontWeight: FontWeight.bold)),
+                Text(question.mask,
+                    style: const TextStyle(
+                        fontSize: 22, color: Colors.purpleAccent)),
+                Text(question.artist),
+                if (question.answer != null) ...[
+                  const SizedBox(height: 8),
+                  Text('Answer: ${question.answer}',
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w700)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      if (snapshot.phase == 'question' && question != null && !snapshot.youEliminated) ...[
+        const SizedBox(height: 8),
+        if (snapshot.difficulty == 'easy' && question.choices != null)
+          Wrap(
+            key: const ValueKey('party-choices'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final choice in question.choices!)
+                FilledButton(
+                  key: ValueKey('party-choice-$choice'),
+                  onPressed: locked
+                      ? null
+                      : () {
+                          client.answer(choice);
+                        },
+                  child: Text(choice),
+                ),
+            ],
+          )
+        else ...[
+          TextField(
+            key: const ValueKey('party-answer'),
+            controller: answer,
+            enabled: !locked,
+            decoration: const InputDecoration(
+                labelText: 'Missing word', border: OutlineInputBorder()),
+            onSubmitted: locked
+                ? null
+                : (value) {
+                    client.answer(value);
+                    answer.clear();
+                  },
+          ),
+          FilledButton(
+            onPressed: locked
+                ? null
+                : () {
+                    client.answer(answer.text);
+                    answer.clear();
+                  },
+            child: const Text('Submit'),
+          ),
+        ],
+        if (snapshot.youAnswered)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('Answer locked in. Waiting for the others…',
+                textAlign: TextAlign.center),
+          ),
+      ],
+    ];
+  }
+
+  Widget _partyFeedbackOverlay(PartySnapshot snapshot) {
+    final correct = snapshot.you?['lastCorrect'] == true;
+    final eliminated = snapshot.youEliminated;
+    final name = '${snapshot.you?['name'] ?? 'You'}';
+    final answer = snapshot.question?.answer ?? snapshot.reveal?['answer'];
+    final title = snapshot.question?.title ?? snapshot.reveal?['title'];
+    final artist = snapshot.question?.artist ?? snapshot.reveal?['artist'];
+    return ColoredBox(
+      key: const ValueKey('party-feedback'),
+      color: const Color(0xee100b25),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                correct ? Icons.check_circle : Icons.cancel,
+                key: ValueKey(
+                    correct ? 'party-feedback-correct' : 'party-feedback-wrong'),
+                size: 84,
+                color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                correct ? 'Correct!' : (eliminated ? 'OUT' : 'Wrong'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                name,
+                key: const ValueKey('party-feedback-player'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title != null ? '$title — $artist' : 'Answer: $answer',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18, color: Color(0xffe6baff)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _results(PartySnapshot snapshot) {
+    return [
+      Text(snapshot.result ?? 'Results',
+          key: const ValueKey('party-result'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 12),
+      for (final row in snapshot.standings ?? const <PartyStanding>[])
+        Container(
+          key: ValueKey('party-podium-${row.id}'),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: row.place == 1 ? const Color(0xffc026d3) : const Color(0xcc1a1233),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                  width: 48,
+                  child: Text('${row.place}',
+                      style: const TextStyle(fontWeight: FontWeight.w800))),
+              Expanded(child: Text(row.name)),
+              Text(row.eliminated
+                  ? 'OUT · ${row.score} pts'
+                  : '${battleLivesLabel(row.lives)} · ${row.score} pts'),
+            ],
+          ),
+        ),
+      if (snapshot.isHost)
+        FilledButton(
+          key: const ValueKey('party-play-again'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              backgroundColor: const Color(0xffc026d3)),
+          onPressed: () => client.playAgain(),
+          child: const Text('Play Again'),
+        )
+      else
+        const Text('Waiting for the host to start another game.',
+            textAlign: TextAlign.center),
+    ];
+  }
+}

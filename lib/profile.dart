@@ -1,7 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'api_http.dart';
 import 'config.dart';
 import 'profile_store.dart';
 
@@ -11,26 +10,7 @@ class Identity {
   static Future<String?> token() => storage.read(key: 'profile:$base');
   static Future<Map<String, dynamic>> request(String path,
       {Map<String, dynamic>? body}) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
-    try {
-      final req = await client
-          .openUrl(body == null ? 'GET' : 'POST', Uri.parse('$base$path'))
-          .timeout(const Duration(seconds: 8));
-      final t = await token();
-      if (t != null) req.headers.set('Authorization', 'Bearer $t');
-      if (body != null) {
-        req.headers.contentType = ContentType.json;
-        req.write(jsonEncode(body));
-      }
-      final res = await req.close().timeout(const Duration(seconds: 8));
-      final data = jsonDecode(
-              await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 8)))
-          as Map<String, dynamic>;
-      if (res.statusCode >= 400) throw Exception(data['error']);
-      return data;
-    } finally {
-      client.close(force: true);
-    }
+    return apiRequest('$base$path', body: body, token: await token());
   }
 }
 
