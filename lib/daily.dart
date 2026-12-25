@@ -1,8 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'api_http.dart';
 import 'artist_photos.dart';
 import 'config.dart';
 import 'daily_logic.dart';
@@ -20,7 +19,6 @@ class DailyPage extends StatefulWidget {
 
 class _DailyPageState extends State<DailyPage> {
   final answer = TextEditingController();
-  HttpClient? client;
   Map<String, dynamic>? data;
   List<Song> deck = [];
   bool busy = false;
@@ -32,30 +30,13 @@ class _DailyPageState extends State<DailyPage> {
   @override
   void initState() {
     super.initState();
-    if (gameApiEnabled) {
-      client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
-    }
     load();
   }
 
   Future<Map<String, dynamic>> call([Map<String, dynamic>? body]) async {
     final token = await Identity.token();
     if (token == null) throw Exception('Register in Profile first');
-    final req = await client!
-        .openUrl(body == null ? 'GET' : 'POST', Uri.parse('$gameApi/daily'))
-        .timeout(const Duration(seconds: 6));
-    req.headers.set('Authorization', 'Bearer $token');
-    if (body != null) {
-      req.headers.contentType = ContentType.json;
-      req.write(jsonEncode(body));
-    }
-    final res = await req.close().timeout(const Duration(seconds: 6));
-    final result = jsonDecode(await res
-        .transform(utf8.decoder)
-        .join()
-        .timeout(const Duration(seconds: 6))) as Map<String, dynamic>;
-    if (res.statusCode >= 400) throw Exception(result['error']);
-    return result;
+    return apiRequest('$gameApi/daily', body: body, token: token);
   }
 
   Future<void> load({bool submit = false}) async {
@@ -170,7 +151,6 @@ class _DailyPageState extends State<DailyPage> {
 
   @override
   void dispose() {
-    client?.close(force: true);
     answer.dispose();
     GameMusic.instance.playMenu();
     super.dispose();

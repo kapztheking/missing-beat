@@ -1,8 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'api_http.dart';
 import 'config.dart';
 import 'profile.dart';
 
@@ -12,19 +11,12 @@ class OnlineArena extends StatefulWidget {
 }
 class _OnlineArenaState extends State<OnlineArena> {
   final code=TextEditingController(), answer=TextEditingController();
-  final client=HttpClient()..connectionTimeout=const Duration(seconds:5);
   static const base=gameApi;
   String? id,token; int player=0; Map<String,dynamic>? state;
   bool searching=false; bool busy=false; String error=''; Timer? timer;
   Future<Map<String,dynamic>> request(String path,{Map<String,dynamic>? body}) async {
-    final req=await client.openUrl(body==null?'GET':'POST',Uri.parse('$base$path')).timeout(const Duration(seconds:6));
     final auth=token??await Identity.token();
-    if(auth!=null)req.headers.set('Authorization','Bearer $auth');
-    if(body!=null){req.headers.contentType=ContentType.json;req.write(jsonEncode(body));}
-    final res=await req.close().timeout(const Duration(seconds:6));
-    final data=jsonDecode(await res.transform(utf8.decoder).join().timeout(const Duration(seconds:6))) as Map<String,dynamic>;
-    if(res.statusCode>=400)throw Exception(data['error']??'Request failed');
-    return data;
+    return apiRequest('$base$path', body: body, token: auth);
   }
   Future<void> run(Future<void> Function() action) async {
     if(busy||!mounted)return;setState((){busy=true;error='';});
@@ -52,7 +44,7 @@ class _OnlineArenaState extends State<OnlineArena> {
     final data=await request('/rooms/$id/act',body:{'action':action,'value':answer.text,'revision':state?['revision']});
     if(mounted)setState((){state=data;answer.clear();});
   });
-  @override void dispose(){timer?.cancel();client.close(force:true);code.dispose();answer.dispose();super.dispose();}
+  @override void dispose(){timer?.cancel();code.dispose();answer.dispose();super.dispose();}
   @override Widget build(BuildContext context){
     final s=state,q=s?['question'] as Map<String,dynamic>?;
     final active=s?['active']==player, winner=s?['winner'];

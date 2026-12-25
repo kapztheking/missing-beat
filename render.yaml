@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: missing-beat-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: PROFILE_FILE
+        value: /data/profiles.json
+    disk:
+      name: missing-beat-data
+      mountPath: /data
+      sizeGB: 1

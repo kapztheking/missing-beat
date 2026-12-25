@@ -7,6 +7,7 @@ import 'engine.dart';
 import 'instrumental_service.dart';
 import 'music.dart';
 import 'online.dart';
+import 'party.dart';
 import 'profile.dart';
 import 'profile_store.dart';
 import 'daily.dart';
@@ -107,6 +108,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   Mode? pendingMode;
   Timer? timer;
   Timer? levelUpTimer;
+  Timer? battleFeedbackTimer;
   String category = allSongsCategory;
   Difficulty difficulty = Difficulty.easy;
   final answer = TextEditingController();
@@ -123,6 +125,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   int lastBattleActive = 0;
   bool awaitingHandoff = false;
   bool showingElimination = false;
+  bool showingBattleFeedback = false;
   bool pickingDifficulty = false;
   String? expandedGenre;
 
@@ -155,6 +158,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   void chooseMode(Mode mode, {int players = 2}) {
     timer?.cancel();
     levelUpTimer?.cancel();
+    battleFeedbackTimer?.cancel();
     setState(() {
       pendingMode = mode;
       pendingPlayers = mode == Mode.duel ? clampLocalBattlePlayers(players) : 2;
@@ -165,6 +169,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       showLevelUp = false;
       awaitingHandoff = false;
       showingElimination = false;
+      showingBattleFeedback = false;
     });
     GameMusic.instance.playMenu();
   }
@@ -182,6 +187,8 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     showLevelUp = false;
     awaitingHandoff = false;
     showingElimination = false;
+    showingBattleFeedback = false;
+    battleFeedbackTimer?.cancel();
     lastBattleActive = 0;
     category = selectedCategory;
     battlePlayers =
@@ -202,7 +209,11 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       game = started;
     });
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || game == null || awaitingHandoff || showingElimination) {
+      if (!mounted ||
+          game == null ||
+          awaitingHandoff ||
+          showingElimination ||
+          showingBattleFeedback) {
         return;
       }
       final before = game!.ended;
@@ -242,6 +253,10 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     feel(ok);
     _maybeLevelUp();
     _queueBattleOverlays();
+    if (showingBattleFeedback) {
+      setState(() {});
+      return;
+    }
     if ((game?.ended ?? false) && !showingElimination) {
       timer?.cancel();
       awaitingHandoff = false;
@@ -264,6 +279,28 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   void _queueBattleOverlays() {
     final current = game;
     if (current == null || !current.isLocalBattle) return;
+    if (current.battleFeedback != null) {
+      showingBattleFeedback = true;
+      awaitingHandoff = false;
+      battleFeedbackTimer?.cancel();
+      battleFeedbackTimer = Timer(const Duration(milliseconds: battleFeedbackMs), () {
+        if (!mounted || game == null) return;
+        game!.completeBattleFeedback();
+        showingBattleFeedback = false;
+        _queueBattleOverlays();
+        if ((game?.ended ?? false) && !showingElimination) {
+          timer?.cancel();
+          awaitingHandoff = false;
+          _saveResult();
+          GameMusic.instance.playMenu();
+        } else if (!(game?.ended ?? true) && !showingElimination) {
+          _syncQuestionMusic();
+        }
+        lastBattleActive = game?.active ?? 0;
+        setState(() {});
+      });
+      return;
+    }
     if (current.justEliminated != null) {
       showingElimination = true;
       awaitingHandoff = false;
@@ -348,6 +385,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   void home() {
     timer?.cancel();
     levelUpTimer?.cancel();
+    battleFeedbackTimer?.cancel();
     setState(() {
       game = null;
       pendingMode = null;
@@ -357,6 +395,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       newPersonalBest = false;
       awaitingHandoff = false;
       showingElimination = false;
+      showingBattleFeedback = false;
     });
     GameMusic.instance.playMenu();
   }
@@ -366,6 +405,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
     levelUpTimer?.cancel();
+    battleFeedbackTimer?.cancel();
     answer.dispose();
     for (final controller in playerNameControllers) {
       controller.dispose();
@@ -386,7 +426,8 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final g = game;
     final picking = pendingMode != null && g == null;
-    final playing = g != null && (!g.ended || showingElimination);
+    final playing =
+        g != null && (!g.ended || showingElimination || showingBattleFeedback);
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
@@ -470,6 +511,10 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                                       ? _eliminationHold(g)
                                       : _play(g),
                         ),
+                        if (showingBattleFeedback && g != null)
+                          Positioned.fill(
+                            child: _battleFeedbackOverlay(g),
+                          ),
                         if (showingElimination && g != null)
                           Positioned.fill(
                             child: ColoredBox(
@@ -525,7 +570,8 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                         if (awaitingHandoff &&
                             g != null &&
                             !g.ended &&
-                            !showingElimination)
+                            !showingElimination &&
+                            !showingBattleFeedback)
                           Positioned.fill(
                             child: ColoredBox(
                               color: const Color(0xee100b25),
@@ -705,6 +751,29 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
           child: const Padding(
               padding: EdgeInsets.all(12),
               child: Text('Local battle · 2–8 players')),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: FilledButton(
+          key: const ValueKey('party-room-entry'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              backgroundColor: const Color(0xffdb2777)),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => gameApiEnabled
+                ? const PartyRoomPage()
+                : const ComingSoon(
+                    title: 'Party Room',
+                    body:
+                        'Party Room lets up to 8 phones join the same battle. Solo, local battle, hangman, and the daily challenge work on this iPhone.',
+                  ),
+          )),
+          child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(gameApiEnabled
+                  ? 'Party Room · up to 8 phones'
+                  : 'Party Room · coming soon')),
         ),
       ),
       Padding(
@@ -1031,6 +1100,57 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
         ),
       SizedBox(height: compact ? 4 : 8),
     ];
+  }
+
+  Widget _battleFeedbackOverlay(Game g) {
+    final correct = g.battleFeedback == 'correct';
+    final song = g.battleFeedbackSong ?? g.song;
+    final name = g.playerName(g.battleFeedbackPlayer);
+    return ColoredBox(
+      key: const ValueKey('battle-feedback'),
+      color: const Color(0xee100b25),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                correct ? Icons.check_circle : Icons.cancel,
+                key: ValueKey(correct ? 'battle-feedback-correct' : 'battle-feedback-wrong'),
+                size: 84,
+                color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                correct ? 'Correct!' : 'Wrong',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                name,
+                key: const ValueKey('battle-feedback-player'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                correct
+                    ? '${song.title} — ${song.artist}'
+                    : g.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18, color: Color(0xffe6baff)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _battleScoreboard(Game g) {

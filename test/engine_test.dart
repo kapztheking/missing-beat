@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:missing_beat/engine.dart';
 
+void finishBattleFeedback(Game game) => game.completeBattleFeedback();
+
 void main() {
   test('new games default to Easy difficulty', () {
     expect(Game(Mode.solo).difficulty, Difficulty.easy);
@@ -18,9 +20,23 @@ void main() {
     expect(g.scores[0], 100);
   });
 
+  test('local battle holds the turn until correct feedback completes', () {
+    final g = Game(Mode.duel, playerCount: 2, random: Random(3));
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.battleFeedback, 'correct');
+    expect(g.active, 0);
+    expect(g.submit(g.song.answer), isFalse);
+    finishBattleFeedback(g);
+    expect(g.battleFeedback, isNull);
+    expect(g.active, 1);
+  });
+
   test('correct duel answer switches clock', () {
     final g = Game(Mode.duel);
     expect(g.submit(g.song.answer), true);
+    expect(g.battleFeedback, 'correct');
+    expect(g.active, 0);
+    finishBattleFeedback(g);
     expect(g.active, 1);
     expect(g.scores[0], 100);
     g.tick();
@@ -34,6 +50,9 @@ void main() {
     }
     expect(g.ended, isFalse);
     expect(g.lives, [2, 3]);
+    expect(g.battleFeedback, 'timeout');
+    expect(g.active, 0);
+    finishBattleFeedback(g);
     expect(g.active, 1);
     expect(g.clocks[1], 45);
   });
@@ -60,6 +79,8 @@ void main() {
     for (var turn = 0; turn < 8; turn++) {
       expect(g.active, turn % 4);
       expect(g.submit(g.song.answer), isTrue);
+      expect(g.battleFeedback, 'correct');
+      finishBattleFeedback(g);
     }
     expect(g.active, 0);
     expect(g.hits, 8);
@@ -70,12 +91,17 @@ void main() {
     final g = Game(Mode.duel, playerCount: 4, random: Random(5));
     expect(g.submit(g.song.answer), isTrue);
     expect(g.scores, [100, 0, 0, 0]);
+    expect(g.active, 0);
+    finishBattleFeedback(g);
     expect(g.active, 1);
     expect(g.submit('not-the-answer'), isFalse);
+    expect(g.battleFeedback, 'wrong');
+    finishBattleFeedback(g);
     expect(g.scores, [100, 0, 0, 0]);
     expect(g.lives[1], 2);
     expect(g.active, 1);
     expect(g.submit(g.song.answer), isTrue);
+    finishBattleFeedback(g);
     expect(g.scores[1], 100);
     expect(g.active, 2);
   });
@@ -83,12 +109,15 @@ void main() {
   test('four-player timeout costs a life and play continues', () {
     final g = Game(Mode.duel, playerCount: 4, random: Random(2));
     expect(g.submit(g.song.answer), isTrue);
+    finishBattleFeedback(g);
     expect(g.active, 1);
     for (var i = 0; i < 45; i++) {
       g.tick();
     }
     expect(g.ended, isFalse);
     expect(g.lives[1], 2);
+    expect(g.battleFeedback, 'timeout');
+    finishBattleFeedback(g);
     expect(g.active, 2);
     expect(g.scores[0], 100);
   });
@@ -113,6 +142,8 @@ void main() {
       ]);
       expect(game.lives, List<int>.filled(count, 3));
       expect(game.submit(game.song.answer), isTrue);
+      expect(game.active, 0);
+      finishBattleFeedback(game);
       expect(game.active, 1);
     }
   });
@@ -120,12 +151,17 @@ void main() {
   test('wrong answers cost lives and eliminate a player at zero', () {
     final g = Game(Mode.duel, playerCount: 3, random: Random(4));
     expect(g.submit('nope'), isFalse);
+    expect(g.battleFeedback, 'wrong');
+    finishBattleFeedback(g);
     expect(g.lives[0], 2);
     expect(g.active, 0);
     expect(g.submit('still-nope'), isFalse);
+    finishBattleFeedback(g);
     expect(g.lives[0], 1);
     expect(g.submit('miss-again'), isFalse);
     expect(g.lives[0], 0);
+    expect(g.active, 0);
+    finishBattleFeedback(g);
     expect(g.isEliminated(0), isTrue);
     expect(g.justEliminated, 0);
     expect(g.active, 1);
@@ -137,10 +173,13 @@ void main() {
     g.lives[1] = 0;
     g.eliminationOrder.add(1);
     expect(g.submit(g.song.answer), isTrue);
+    finishBattleFeedback(g);
     expect(g.active, 2);
     expect(g.submit(g.song.answer), isTrue);
+    finishBattleFeedback(g);
     expect(g.active, 3);
     expect(g.submit(g.song.answer), isTrue);
+    finishBattleFeedback(g);
     expect(g.active, 0);
   });
 
@@ -149,10 +188,12 @@ void main() {
     g.lives[0] = 1;
     g.lives[1] = 1;
     expect(g.submit('nope'), isFalse);
+    finishBattleFeedback(g);
     expect(g.isEliminated(0), isTrue);
     expect(g.active, 1);
     g.clearEliminationNotice();
     expect(g.submit('nah'), isFalse);
+    finishBattleFeedback(g);
     expect(g.ended, isTrue);
     expect(g.result, 'Player 3 wins');
     expect(g.standings.map((row) => row.name),
@@ -166,6 +207,8 @@ void main() {
     for (var i = 0; i < 45; i++) {
       g.tick();
     }
+    expect(g.battleFeedback, 'timeout');
+    finishBattleFeedback(g);
     expect(g.ended, isTrue);
     expect(g.result, 'Player 2 wins');
     expect(g.standings.first.name, 'Player 2');
@@ -176,8 +219,12 @@ void main() {
     final g = Game(Mode.duel, playerCount: 2);
     expect(g.playerCount, 2);
     expect(g.submit(g.song.answer), isTrue);
+    expect(g.battleFeedback, 'correct');
+    expect(g.active, 0);
+    finishBattleFeedback(g);
     expect(g.active, 1);
     expect(g.submit(g.song.answer), isTrue);
+    finishBattleFeedback(g);
     expect(g.active, 0);
   });
 

@@ -8522,6 +8522,7 @@ List<String> easyMultipleChoiceOptions({
 const localBattleMinPlayers = 2;
 const localBattleMaxPlayers = 8;
 const localBattleStartingLives = 3;
+const battleFeedbackMs = 1500;
 
 int clampLocalBattlePlayers(int count) => count < localBattleMinPlayers
     ? localBattleMinPlayers
@@ -8595,6 +8596,11 @@ class Game {
   int? justEliminated;
   Song? missedSong;
   String message = '';
+  String? battleFeedback;
+  Song? battleFeedbackSong;
+  int battleFeedbackPlayer = 0;
+  bool _feedbackEliminated = false;
+  bool _feedbackHandoff = false;
   List<String>? _easyChoices;
   int _easyChoicesIndex = -1;
   Game(this.mode,
@@ -8714,7 +8720,7 @@ class Game {
   }
 
   void tick() {
-    if (ended || mode == Mode.hangman) return;
+    if (ended || mode == Mode.hangman || battleFeedback != null) return;
     if (--clocks[active] <= 0) {
       clocks[active] = 0;
       if (isLocalBattle) {
@@ -8779,24 +8785,54 @@ class Game {
     if (!isLocalBattle || ended) return;
     lives[active] = lives[active] > 0 ? lives[active] - 1 : 0;
     final remaining = lives[active];
+    battleFeedback = timeout ? 'timeout' : 'wrong';
+    battleFeedbackSong = song;
+    battleFeedbackPlayer = active;
+    missedSong = song;
     if (remaining <= 0) {
       lives[active] = 0;
       if (!eliminationOrder.contains(active)) eliminationOrder.add(active);
-      justEliminated = active;
+      _feedbackEliminated = true;
+      _feedbackHandoff = livingCount > 1;
       message = '${playerName()} is OUT!';
-      missedSong = song;
-      if (livingCount <= 1) {
-        ended = true;
-        return;
-      }
-      _handoffBattleTurn();
       return;
     }
+    _feedbackEliminated = false;
+    _feedbackHandoff = timeout;
     message = timeout
         ? 'Time! $remaining ${remaining == 1 ? 'life' : 'lives'} left'
         : 'Missed! $remaining ${remaining == 1 ? 'life' : 'lives'} left';
-    if (timeout) {
-      missedSong = song;
+  }
+
+  void completeBattleFeedback() {
+    if (!isLocalBattle || battleFeedback == null) return;
+    final kind = battleFeedback;
+    battleFeedback = null;
+    battleFeedbackSong = null;
+    if (kind == 'correct') {
+      index++;
+      guessed.clear();
+      misses = 0;
+      hints = 1;
+      _easyChoices = null;
+      if (index >= deck.length) {
+        ended = true;
+        return;
+      }
+      _beginBattleTurn(nextLivingPlayer());
+      return;
+    }
+    if (_feedbackEliminated) {
+      justEliminated = battleFeedbackPlayer;
+      _feedbackEliminated = false;
+      if (livingCount <= 1) {
+        ended = true;
+        _feedbackHandoff = false;
+        return;
+      }
+    }
+    if (_feedbackHandoff) {
+      _feedbackHandoff = false;
       _handoffBattleTurn();
     }
   }
@@ -8836,9 +8872,19 @@ class Game {
   }
 
   bool submit(String value) {
-    if (ended) return false;
+    if (ended || battleFeedback != null) return false;
     if (_matches(value)) {
       message = 'Correct! +${100 * multiplier}';
+      if (isLocalBattle) {
+        scores[active] += 100 * multiplier;
+        streak++;
+        hits++;
+        attempts++;
+        battleFeedback = 'correct';
+        battleFeedbackSong = song;
+        battleFeedbackPlayer = active;
+        return true;
+      }
       advance(correct: true);
       return true;
     }
@@ -8884,7 +8930,7 @@ class Game {
   }
 
   void letter(String value) {
-    if (ended) return;
+    if (ended || battleFeedback != null) return;
     final c = value.toUpperCase();
     if (!RegExp(r'^[A-Z]$').hasMatch(c) || !guessed.add(c)) return;
     if (!song.answer.toUpperCase().contains(c)) {
@@ -8899,6 +8945,16 @@ class Game {
     }
     if (!ended && !mask.contains('_')) {
       message = 'Correct! +${100 * multiplier}';
+      if (isLocalBattle) {
+        scores[active] += 100 * multiplier;
+        streak++;
+        hits++;
+        attempts++;
+        battleFeedback = 'correct';
+        battleFeedbackSong = song;
+        battleFeedbackPlayer = active;
+        return;
+      }
       advance(correct: true);
     }
   }
@@ -8914,7 +8970,7 @@ class Game {
   }
 
   void pass() {
-    if (ended) return;
+    if (ended || battleFeedback != null) return;
     final current = song;
     message = 'Answer: ${song.answer}';
     streak = 0;

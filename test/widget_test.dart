@@ -156,6 +156,7 @@ void main() {
     expect(find.text('Solo challenge'), findsOneWidget);
     expect(find.text('Local head-to-head'), findsOneWidget);
     expect(find.text('Local battle · 2–8 players'), findsOneWidget);
+    expect(find.text('Party Room · coming soon'), findsOneWidget);
     expect(find.text('Difficulty'), findsNothing);
     expect(find.text('Easy · multiple choice'), findsNothing);
     expect(find.text('Online battle · coming soon'), findsOneWidget);
@@ -168,6 +169,8 @@ void main() {
         lessThan(
             tester.getTopLeft(find.text('Local battle · 2–8 players')).dy));
     expect(tester.getTopLeft(find.text('Local battle · 2–8 players')).dy,
+        lessThan(tester.getTopLeft(find.text('Party Room · coming soon')).dy));
+    expect(tester.getTopLeft(find.text('Party Room · coming soon')).dy,
         lessThan(tester.getTopLeft(find.text('Daily challenge')).dy));
     expect(
         tester.getTopLeft(find.text('Daily challenge')).dy,
@@ -732,6 +735,12 @@ void main() {
     }
   }
 
+  Future<void> finishBattleFeedback(WidgetTester tester) async {
+    expect(find.byKey(const ValueKey('battle-feedback')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: battleFeedbackMs));
+    await tester.pump();
+  }
+
   Future<void> continueHandoff(WidgetTester tester) async {
     expect(find.text('Pass the phone'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('handoff-continue')));
@@ -798,6 +807,9 @@ void main() {
     for (var turn = 0; turn < 4; turn++) {
       expect(find.text('Player ${turn + 1} · your turn · 45s'), findsOneWidget);
       await answerEasyCorrectly(tester);
+      expect(find.text('Correct!'), findsOneWidget);
+      expect(find.text('Pass the phone'), findsNothing);
+      await finishBattleFeedback(tester);
       await continueHandoff(tester);
       expect(find.text('Player ${(turn + 1) % 4 + 1} · your turn · 45s'),
           findsOneWidget);
@@ -831,6 +843,8 @@ void main() {
     await tester.enterText(find.byType(TextField), song.answer);
     await tester.tap(find.text('Submit'));
     await tester.pump();
+    expect(find.text('Correct!'), findsOneWidget);
+    await finishBattleFeedback(tester);
     await continueHandoff(tester);
     expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
     expect(
@@ -864,6 +878,8 @@ void main() {
         ].firstWhere((label) => label != song.answer);
         await tester.tap(find.byKey(ValueKey('easy-choice-$miss')));
         await tester.pump();
+        expect(find.text('Wrong'), findsOneWidget);
+        await finishBattleFeedback(tester);
       }
     }
 
@@ -891,6 +907,31 @@ void main() {
     expect(find.byKey(const ValueKey('battle-scoreboard')), findsOneWidget);
   });
 
+  testWidgets('correct feedback stays up before the local battle turn advances',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester, players: 2);
+    final song = songOnScreen();
+    await tester.tap(find.byKey(ValueKey('easy-choice-${song.answer}')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('battle-feedback')), findsOneWidget);
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battle-feedback-player')), findsOneWidget);
+    expect(find.text('Player 1'), findsWidgets);
+    expect(find.text('${song.title} — ${song.artist}'), findsOneWidget);
+    expect(find.text('Pass the phone'), findsNothing);
+    expect(find.text('Player 2 · your turn · 45s'), findsNothing);
+    await tester.pump(const Duration(milliseconds: battleFeedbackMs - 1));
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Pass the phone'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump();
+    expect(find.text('Correct!'), findsNothing);
+    expect(find.text('Pass the phone'), findsOneWidget);
+  });
+
   testWidgets('timeout costs a life and keeps the battle going',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
@@ -901,6 +942,8 @@ void main() {
     for (var i = 0; i < 45; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
+    expect(find.text('Wrong'), findsOneWidget);
+    await finishBattleFeedback(tester);
     await continueHandoff(tester);
     expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
     expect(find.text('♥♥♡'), findsOneWidget);
@@ -916,6 +959,9 @@ void main() {
     expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
     expect(find.byKey(const ValueKey('scoreboard-player-2')), findsNothing);
     await answerEasyCorrectly(tester);
+    expect(find.byKey(const ValueKey('battle-feedback-correct')), findsOneWidget);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
+    await finishBattleFeedback(tester);
     await continueHandoff(tester);
     expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
     expect(find.text('100 pts'), findsOneWidget);
@@ -960,6 +1006,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(ValueKey('easy-choice-$miss')));
     await tester.pump();
+    expect(find.text('Wrong'), findsOneWidget);
+    await finishBattleFeedback(tester);
     await tester.scrollUntilVisible(
         find.byKey(const ValueKey('scoreboard-lives-0')), -80,
         scrollable: playScroll);

@@ -49,7 +49,15 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - name: Prepare the iOS project and Swift packages
-        run: flutter build ios --config-only --release --no-codesign
+        env:
+          GAME_API: ${{ vars.GAME_API || secrets.GAME_API }}
+        run: |
+          set -euo pipefail
+          args=(build ios --config-only --release --no-codesign)
+          if [ -n "${GAME_API:-}" ]; then
+            args+=(--dart-define="GAME_API=${GAME_API}")
+          fi
+          flutter "${args[@]}"
       - name: Prepare the App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
