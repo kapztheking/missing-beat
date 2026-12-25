@@ -2,6 +2,7 @@ services:
   - type: web
     name: missing-beat-api
     runtime: docker
+    plan: free
     dockerfilePath: ./server/Dockerfile
     dockerContext: ./server
     healthCheckPath: /health
@@ -10,8 +11,4 @@ services:
       - key: PORT
         value: "8080"
       - key: PROFILE_FILE
-        value: /data/profiles.json
-    disk:
-      name: missing-beat-data
-      mountPath: /data
-      sizeGB: 1
+        value: /tmp/profiles.json
