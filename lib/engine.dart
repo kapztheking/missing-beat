@@ -8519,13 +8519,22 @@ List<String> easyMultipleChoiceOptions({
   return options;
 }
 
-int clampLocalBattlePlayers(int count) => count < 2
-    ? 2
-    : count > 4
-        ? 4
+const localBattleMinPlayers = 2;
+const localBattleMaxPlayers = 8;
+const localBattleStartingLives = 3;
+
+int clampLocalBattlePlayers(int count) => count < localBattleMinPlayers
+    ? localBattleMinPlayers
+    : count > localBattleMaxPlayers
+        ? localBattleMaxPlayers
         : count;
 
 String defaultPlayerName(int index) => 'Player ${index + 1}';
+
+String battleLivesLabel(int lives) {
+  final remaining = lives.clamp(0, localBattleStartingLives);
+  return '${'♥' * remaining}${'♡' * (localBattleStartingLives - remaining)}';
+}
 
 List<String> localBattleNames(int count, [List<String>? names]) {
   final players = clampLocalBattlePlayers(count);
@@ -8543,15 +8552,21 @@ class BattleStanding {
   final String name;
   final int score;
   final int clock;
+  final int lives;
   final int place;
   final bool timedOut;
+  final bool eliminated;
+  final int eliminationOrder;
   const BattleStanding({
     required this.index,
     required this.name,
     required this.score,
     required this.clock,
+    required this.lives,
     required this.place,
     required this.timedOut,
+    required this.eliminated,
+    required this.eliminationOrder,
   });
 }
 
@@ -8566,6 +8581,8 @@ class Game {
   final List<String> playerNames;
   final List<int> scores;
   final List<int> clocks;
+  final List<int> lives;
+  final List<int> eliminationOrder;
   final guessed = <String>{};
   int active = 0,
       index = 0,
@@ -8575,6 +8592,7 @@ class Game {
       hits = 0,
       attempts = 0;
   bool ended = false;
+  int? justEliminated;
   Song? missedSong;
   String message = '';
   List<String>? _easyChoices;
@@ -8595,6 +8613,10 @@ class Game {
             mode == Mode.duel ? clampLocalBattlePlayers(playerCount) : 2, 0),
         clocks = List<int>.filled(
             mode == Mode.duel ? clampLocalBattlePlayers(playerCount) : 2, 45),
+        lives = List<int>.filled(
+            mode == Mode.duel ? clampLocalBattlePlayers(playerCount) : 2,
+            localBattleStartingLives),
+        eliminationOrder = <int>[],
         _random = random ?? Random(),
         deck = songs.where((s) => songInCategory(s, category)).toList() {
     deck.shuffle(_random);
@@ -8606,18 +8628,55 @@ class Game {
     }
   }
   bool get isLocalBattle => mode == Mode.duel;
+  int get battleClockStart => hard ? 30 : 45;
+  int get livingCount =>
+      lives.take(playerCount).where((value) => value > 0).length;
+  bool isEliminated(int index) =>
+      isLocalBattle && index >= 0 && index < lives.length && lives[index] <= 0;
   String playerName([int? index]) {
     final slot = index ?? active;
     if (slot < 0 || slot >= playerNames.length) return defaultPlayerName(0);
     return playerNames[slot];
   }
 
+  int nextLivingPlayer([int? from]) {
+    final start = from ?? active;
+    for (var step = 1; step <= playerCount; step++) {
+      final slot = (start + step) % playerCount;
+      if (lives[slot] > 0) return slot;
+    }
+    return start;
+  }
+
+  int _eliminationPlace(int player) {
+    final slot = eliminationOrder.indexOf(player);
+    return slot < 0 ? eliminationOrder.length : slot;
+  }
+
+  bool _tiedStanding(int player, int other) {
+    final playerOut = isEliminated(player);
+    final otherOut = isEliminated(other);
+    if (playerOut != otherOut) return false;
+    if (playerOut) {
+      return _eliminationPlace(player) == _eliminationPlace(other) &&
+          scores[player] == scores[other];
+    }
+    return lives[player] == lives[other] && scores[player] == scores[other];
+  }
+
   List<BattleStanding> get standings {
     final order = [for (var i = 0; i < playerCount; i++) i];
     order.sort((a, b) {
-      final aOut = clocks[a] == 0;
-      final bOut = clocks[b] == 0;
+      final aOut = isEliminated(a);
+      final bOut = isEliminated(b);
       if (aOut != bOut) return aOut ? 1 : -1;
+      if (!aOut) {
+        final byLives = lives[b].compareTo(lives[a]);
+        if (byLives != 0) return byLives;
+      } else {
+        final byExit = _eliminationPlace(b).compareTo(_eliminationPlace(a));
+        if (byExit != 0) return byExit;
+      }
       final byScore = scores[b].compareTo(scores[a]);
       if (byScore != 0) return byScore;
       return a.compareTo(b);
@@ -8625,16 +8684,17 @@ class Game {
     final rows = <BattleStanding>[];
     for (var i = 0; i < order.length; i++) {
       final player = order[i];
-      final tiedWithPrevious = i > 0 &&
-          (clocks[player] == 0) == (clocks[order[i - 1]] == 0) &&
-          scores[player] == scores[order[i - 1]];
+      final tiedWithPrevious = i > 0 && _tiedStanding(player, order[i - 1]);
       rows.add(BattleStanding(
         index: player,
         name: playerNames[player],
         score: scores[player],
         clock: clocks[player],
+        lives: lives[player],
         place: tiedWithPrevious ? rows[i - 1].place : i + 1,
         timedOut: clocks[player] == 0,
+        eliminated: isEliminated(player),
+        eliminationOrder: _eliminationPlace(player),
       ));
     }
     return rows;
@@ -8657,7 +8717,11 @@ class Game {
     if (ended || mode == Mode.hangman) return;
     if (--clocks[active] <= 0) {
       clocks[active] = 0;
-      _endMissed(song);
+      if (isLocalBattle) {
+        _battleTimeout();
+      } else {
+        _endMissed(song);
+      }
     }
   }
 
@@ -8675,13 +8739,74 @@ class Game {
     guessed.clear();
     misses = 0;
     hints = 1;
+    _easyChoices = null;
     if (index >= deck.length) {
       ended = true;
       return;
     }
     if (mode == Mode.duel && correct) {
-      active = (active + 1) % playerCount;
+      _beginBattleTurn(nextLivingPlayer());
     }
+  }
+
+  void _beginBattleTurn(int player) {
+    active = player;
+    if (isLocalBattle) clocks[active] = battleClockStart;
+  }
+
+  void _handoffBattleTurn() {
+    if (ended) return;
+    final current = song;
+    index++;
+    guessed.clear();
+    misses = 0;
+    hints = 1;
+    _easyChoices = null;
+    streak = 0;
+    if (index >= deck.length) {
+      ended = true;
+      missedSong = current;
+      return;
+    }
+    if (livingCount <= 1) {
+      ended = true;
+      return;
+    }
+    _beginBattleTurn(nextLivingPlayer());
+  }
+
+  void _loseBattleLife({required bool timeout}) {
+    if (!isLocalBattle || ended) return;
+    lives[active] = lives[active] > 0 ? lives[active] - 1 : 0;
+    final remaining = lives[active];
+    if (remaining <= 0) {
+      lives[active] = 0;
+      if (!eliminationOrder.contains(active)) eliminationOrder.add(active);
+      justEliminated = active;
+      message = '${playerName()} is OUT!';
+      missedSong = song;
+      if (livingCount <= 1) {
+        ended = true;
+        return;
+      }
+      _handoffBattleTurn();
+      return;
+    }
+    message = timeout
+        ? 'Time! $remaining ${remaining == 1 ? 'life' : 'lives'} left'
+        : 'Missed! $remaining ${remaining == 1 ? 'life' : 'lives'} left';
+    if (timeout) {
+      missedSong = song;
+      _handoffBattleTurn();
+    }
+  }
+
+  void _battleTimeout() {
+    _loseBattleLife(timeout: true);
+  }
+
+  void clearEliminationNotice() {
+    justEliminated = null;
   }
 
   bool _matches(String value) {
@@ -8717,23 +8842,34 @@ class Game {
       advance(correct: true);
       return true;
     }
-    message = 'Try again';
     streak = 0;
     attempts++;
     if (mode == Mode.hangman) {
+      message = 'Try again';
       misses++;
       if (misses >= 6) {
         _failCurrent();
       }
+    } else if (isLocalBattle) {
+      _loseBattleLife(timeout: false);
     } else {
+      message = 'Try again';
       penalty(3);
     }
     return false;
   }
 
-  void penalty(int seconds) {
+  bool penalty(int seconds) {
     clocks[active] = max(0, clocks[active] - seconds);
-    if (clocks[active] == 0) _endMissed(song);
+    if (clocks[active] == 0) {
+      if (isLocalBattle) {
+        _battleTimeout();
+      } else {
+        _endMissed(song);
+      }
+      return true;
+    }
+    return false;
   }
 
   void _failCurrent() {
@@ -8755,7 +8891,7 @@ class Game {
       misses++;
       streak = 0;
       attempts++;
-      if (mode != Mode.hangman) penalty(2);
+      if (mode != Mode.hangman && penalty(2) && isLocalBattle) return;
       if (mode == Mode.hangman && misses >= 6) {
         _failCurrent();
         return;
@@ -8782,7 +8918,10 @@ class Game {
     final current = song;
     message = 'Answer: ${song.answer}';
     streak = 0;
-    if (mode != Mode.hangman) penalty(5);
+    if (mode != Mode.hangman && penalty(5)) {
+      missedSong = current;
+      return;
+    }
     if (ended) {
       missedSong = current;
       return;
@@ -8810,19 +8949,14 @@ class Game {
           ? 'Game Over'
           : 'Challenge complete';
     }
-    if (playerCount == 2) {
-      return clocks[0] == 0
-          ? '${playerNames[1]} wins'
-          : clocks[1] == 0
-              ? '${playerNames[0]} wins'
-              : scores[0] == scores[1]
-                  ? 'Draw'
-                  : scores[0] > scores[1]
-                      ? '${playerNames[0]} wins'
-                      : '${playerNames[1]} wins';
-    }
+    final living = [
+      for (var i = 0; i < playerCount; i++)
+        if (!isEliminated(i)) i
+    ];
+    if (living.length == 1) return '${playerNames[living.first]} wins';
     final leaders = standings.where((row) => row.place == 1).toList();
     if (leaders.length == 1) return '${leaders.first.name} wins';
+    if (leaders.isEmpty) return 'Draw';
     return 'Tie: ${leaders.map((row) => row.name).join(' & ')}';
   }
 }

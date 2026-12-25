@@ -27,13 +27,15 @@ void main() {
     expect(g.clocks, [45, 44]);
   });
 
-  test('timeout ends match', () {
+  test('timeout costs a life and keeps a two-player battle going', () {
     final g = Game(Mode.duel);
     for (var i = 0; i < 45; i++) {
       g.tick();
     }
-    expect(g.ended, true);
-    expect(g.result, 'Player 2 wins');
+    expect(g.ended, isFalse);
+    expect(g.lives, [2, 3]);
+    expect(g.active, 1);
+    expect(g.clocks[1], 45);
   });
 
   test('local battle names default cleanly and trim blanks', () {
@@ -41,11 +43,15 @@ void main() {
         localBattleNames(4), ['Player 1', 'Player 2', 'Player 3', 'Player 4']);
     expect(localBattleNames(4, ['Ada', '  ', 'Cy', '']),
         ['Ada', 'Player 2', 'Cy', 'Player 4']);
+    expect(localBattleNames(8).last, 'Player 8');
+    expect(clampLocalBattlePlayers(1), 2);
+    expect(clampLocalBattlePlayers(9), 8);
     final game = Game(Mode.duel, playerCount: 4, playerNames: ['A', 'B']);
     expect(game.playerCount, 4);
     expect(game.playerNames, ['A', 'B', 'Player 3', 'Player 4']);
     expect(game.scores, [0, 0, 0, 0]);
     expect(game.clocks, [45, 45, 45, 45]);
+    expect(game.lives, [3, 3, 3, 3]);
   });
 
   test('four-player correct answers rotate through every seat', () {
@@ -67,26 +73,24 @@ void main() {
     expect(g.active, 1);
     expect(g.submit('not-the-answer'), isFalse);
     expect(g.scores, [100, 0, 0, 0]);
+    expect(g.lives[1], 2);
     expect(g.active, 1);
     expect(g.submit(g.song.answer), isTrue);
     expect(g.scores[1], 100);
     expect(g.active, 2);
   });
 
-  test('four-player timeout ranks the timed-out player last', () {
+  test('four-player timeout costs a life and play continues', () {
     final g = Game(Mode.duel, playerCount: 4, random: Random(2));
     expect(g.submit(g.song.answer), isTrue);
     expect(g.active, 1);
     for (var i = 0; i < 45; i++) {
       g.tick();
     }
-    expect(g.ended, isTrue);
-    expect(g.clocks[1], 0);
-    expect(g.standings.first.name, 'Player 1');
-    expect(g.standings.first.score, 100);
-    expect(g.standings.last.name, 'Player 2');
-    expect(g.standings.last.timedOut, isTrue);
-    expect(g.result, 'Player 1 wins');
+    expect(g.ended, isFalse);
+    expect(g.lives[1], 2);
+    expect(g.active, 2);
+    expect(g.scores[0], 100);
   });
 
   test('four-player ties share a place and a tied result', () {
@@ -98,6 +102,74 @@ void main() {
     g.ended = true;
     expect(g.standings.map((row) => row.place), [1, 1, 3, 4]);
     expect(g.result, 'Tie: Player 1 & Player 2');
+  });
+
+  test('local battle supports two through eight players with three lives', () {
+    for (var count = 2; count <= 8; count++) {
+      final game = Game(Mode.duel, playerCount: count, random: Random(count));
+      expect(game.playerCount, count);
+      expect(game.playerNames, [
+        for (var i = 0; i < count; i++) 'Player ${i + 1}',
+      ]);
+      expect(game.lives, List<int>.filled(count, 3));
+      expect(game.submit(game.song.answer), isTrue);
+      expect(game.active, 1);
+    }
+  });
+
+  test('wrong answers cost lives and eliminate a player at zero', () {
+    final g = Game(Mode.duel, playerCount: 3, random: Random(4));
+    expect(g.submit('nope'), isFalse);
+    expect(g.lives[0], 2);
+    expect(g.active, 0);
+    expect(g.submit('still-nope'), isFalse);
+    expect(g.lives[0], 1);
+    expect(g.submit('miss-again'), isFalse);
+    expect(g.lives[0], 0);
+    expect(g.isEliminated(0), isTrue);
+    expect(g.justEliminated, 0);
+    expect(g.active, 1);
+    expect(g.ended, isFalse);
+  });
+
+  test('eliminated players are skipped in the turn rotation', () {
+    final g = Game(Mode.duel, playerCount: 4, random: Random(6));
+    g.lives[1] = 0;
+    g.eliminationOrder.add(1);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.active, 2);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.active, 3);
+    expect(g.submit(g.song.answer), isTrue);
+    expect(g.active, 0);
+  });
+
+  test('last player standing wins and later outs rank higher', () {
+    final g = Game(Mode.duel, playerCount: 3, random: Random(8));
+    g.lives[0] = 1;
+    g.lives[1] = 1;
+    expect(g.submit('nope'), isFalse);
+    expect(g.isEliminated(0), isTrue);
+    expect(g.active, 1);
+    g.clearEliminationNotice();
+    expect(g.submit('nah'), isFalse);
+    expect(g.ended, isTrue);
+    expect(g.result, 'Player 3 wins');
+    expect(g.standings.map((row) => row.name),
+        ['Player 3', 'Player 2', 'Player 1']);
+    expect(g.standings.map((row) => row.place), [1, 2, 3]);
+  });
+
+  test('a timeout that spends the last life eliminates the player', () {
+    final g = Game(Mode.duel, playerCount: 2, random: Random(1));
+    g.lives[0] = 1;
+    for (var i = 0; i < 45; i++) {
+      g.tick();
+    }
+    expect(g.ended, isTrue);
+    expect(g.result, 'Player 2 wins');
+    expect(g.standings.first.name, 'Player 2');
+    expect(g.standings.last.eliminated, isTrue);
   });
 
   test('two-player duel still switches after a correct answer', () {

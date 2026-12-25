@@ -122,6 +122,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   int battlePlayers = 2;
   int lastBattleActive = 0;
   bool awaitingHandoff = false;
+  bool showingElimination = false;
   bool pickingDifficulty = false;
   String? expandedGenre;
 
@@ -130,7 +131,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     playerNameControllers = [
-      for (var i = 0; i < 4; i++)
+      for (var i = 0; i < localBattleMaxPlayers; i++)
         TextEditingController(text: defaultPlayerName(i))
     ];
     GameMusic.instance.prepare();
@@ -163,6 +164,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       game = null;
       showLevelUp = false;
       awaitingHandoff = false;
+      showingElimination = false;
     });
     GameMusic.instance.playMenu();
   }
@@ -179,6 +181,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     shownLevel = 1;
     showLevelUp = false;
     awaitingHandoff = false;
+    showingElimination = false;
     lastBattleActive = 0;
     category = selectedCategory;
     battlePlayers =
@@ -199,17 +202,21 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       game = started;
     });
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || game == null || awaitingHandoff) return;
+      if (!mounted || game == null || awaitingHandoff || showingElimination) {
+        return;
+      }
       final before = game!.ended;
-      setState(() => game?.tick());
+      game!.tick();
       _maybeLevelUp();
-      if (!before && game!.ended) {
+      _afterBattleClock();
+      setState(() {});
+      if (!before && game!.ended && !showingElimination) {
         _saveResult();
         GameMusic.instance.playMenu();
       } else if (!(game?.ended ?? true)) {
         _syncQuestionMusic();
       }
-      if (game?.ended ?? true) timer?.cancel();
+      if ((game?.ended ?? true) && !showingElimination) timer?.cancel();
     });
   }
 
@@ -234,27 +241,59 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   void _afterMove(bool ok) {
     feel(ok);
     _maybeLevelUp();
-    if (game?.ended ?? false) {
+    _queueBattleOverlays();
+    if ((game?.ended ?? false) && !showingElimination) {
       timer?.cancel();
       awaitingHandoff = false;
       _saveResult();
       GameMusic.instance.playMenu();
-    } else {
+    } else if (!(game?.ended ?? true)) {
       _syncQuestionMusic();
-      final current = game;
-      if (current != null &&
-          current.isLocalBattle &&
-          current.active != lastBattleActive) {
-        awaitingHandoff = true;
-      }
     }
     lastBattleActive = game?.active ?? 0;
     setState(() {});
   }
 
+  void _afterBattleClock() {
+    final current = game;
+    if (current == null || !current.isLocalBattle) return;
+    _queueBattleOverlays();
+    lastBattleActive = current.active;
+  }
+
+  void _queueBattleOverlays() {
+    final current = game;
+    if (current == null || !current.isLocalBattle) return;
+    if (current.justEliminated != null) {
+      showingElimination = true;
+      awaitingHandoff = false;
+      return;
+    }
+    if (!current.ended && current.active != lastBattleActive) {
+      awaitingHandoff = true;
+    }
+  }
+
   void acceptHandoff() {
     if (!awaitingHandoff) return;
     setState(() => awaitingHandoff = false);
+  }
+
+  void acceptElimination() {
+    if (!showingElimination) return;
+    final current = game;
+    current?.clearEliminationNotice();
+    showingElimination = false;
+    if (current?.ended ?? false) {
+      timer?.cancel();
+      awaitingHandoff = false;
+      _saveResult();
+      GameMusic.instance.playMenu();
+    } else if (current != null) {
+      awaitingHandoff = true;
+      lastBattleActive = current.active;
+    }
+    setState(() {});
   }
 
   void _syncQuestionMusic() {
@@ -317,6 +356,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       showLevelUp = false;
       newPersonalBest = false;
       awaitingHandoff = false;
+      showingElimination = false;
     });
     GameMusic.instance.playMenu();
   }
@@ -335,9 +375,9 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
 
   String _modeTitle(Mode mode) => switch (mode) {
         Mode.solo => 'Solo challenge',
-        Mode.duel => pendingPlayers == 4
-            ? 'Local battle · 4 players'
-            : 'Local head-to-head',
+        Mode.duel => pendingPlayers == 2
+            ? 'Local head-to-head'
+            : 'Local battle · $pendingPlayers players',
         Mode.hangman => 'Classic Hangman',
         Mode.rush => 'Rush · 60 seconds',
       };
@@ -346,7 +386,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final g = game;
     final picking = pendingMode != null && g == null;
-    final playing = g != null && !g.ended;
+    final playing = g != null && (!g.ended || showingElimination);
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
@@ -424,11 +464,68 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                                       ? _difficultyPicker(pendingMode!)
                                       : _categoryPicker(pendingMode!))
                                   : _home())
-                              : g.ended
+                              : g.ended && !showingElimination
                                   ? _gameOver(g)
-                                  : _play(g),
+                                  : g.ended
+                                      ? _eliminationHold(g)
+                                      : _play(g),
                         ),
-                        if (awaitingHandoff && g != null && !g.ended)
+                        if (showingElimination && g != null)
+                          Positioned.fill(
+                            child: ColoredBox(
+                              color: const Color(0xee100b25),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('OUT!',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              fontSize: 42,
+                                              fontWeight: FontWeight.w900,
+                                              color: Color(0xfff0abfc))),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '${g.playerName(g.justEliminated)} is out of lives',
+                                        key: const ValueKey(
+                                            'elimination-player'),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      const Text(
+                                        'The beat goes on without them.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xffe6baff)),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      FilledButton(
+                                        key: const ValueKey(
+                                            'elimination-continue'),
+                                        style: FilledButton.styleFrom(
+                                            minimumSize:
+                                                const Size.fromHeight(52),
+                                            backgroundColor:
+                                                const Color(0xffc026d3)),
+                                        onPressed: acceptElimination,
+                                        child: const Text('Continue'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (awaitingHandoff &&
+                            g != null &&
+                            !g.ended &&
+                            !showingElimination)
                           Positioned.fill(
                             child: ColoredBox(
                               color: const Color(0xee100b25),
@@ -600,14 +697,14 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: FilledButton(
-          key: const ValueKey('local-battle-4'),
+          key: const ValueKey('local-battle-party'),
           style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               backgroundColor: const Color(0xff7c3aed)),
           onPressed: () => chooseMode(Mode.duel, players: 4),
           child: const Padding(
               padding: EdgeInsets.all(12),
-              child: Text('Local battle · 4 players')),
+              child: Text('Local battle · 2–8 players')),
         ),
       ),
       Padding(
@@ -638,7 +735,7 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
               : const ComingSoon(
                   title: 'Online battle',
                   body:
-                      'Ranked matches and online rooms are coming soon. Solo, local battle, hangman, and the daily challenge work on this iPhone.',
+                      'Ranked matches and online rooms are coming soon. Solo, local battle for 2 to 8 players, hangman, and the daily challenge work on this iPhone.',
                 ),
         )),
         child: Text(
@@ -870,45 +967,66 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
         child: Text('Players', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       const SizedBox(height: 8),
-      Row(
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          for (final count in const [2, 4]) ...[
-            if (count != 2) const SizedBox(width: 8),
-            Expanded(
-              child: pendingPlayers == count
-                  ? FilledButton(
-                      key: ValueKey('players-$count'),
-                      style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                          backgroundColor: const Color(0xffc026d3)),
-                      onPressed: () => setState(() => pendingPlayers = count),
-                      child: Text('$count Players'),
-                    )
-                  : OutlinedButton(
-                      key: ValueKey('players-$count'),
-                      style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48)),
-                      onPressed: () => setState(() => pendingPlayers = count),
-                      child: Text('$count Players'),
-                    ),
-            ),
-          ],
+          for (var count = localBattleMinPlayers;
+              count <= localBattleMaxPlayers;
+              count++)
+            pendingPlayers == count
+                ? FilledButton(
+                    key: ValueKey('players-$count'),
+                    style: FilledButton.styleFrom(
+                        minimumSize: Size(compact ? 52 : 58, 44),
+                        backgroundColor: const Color(0xffc026d3),
+                        padding: const EdgeInsets.symmetric(horizontal: 10)),
+                    onPressed: () => setState(() => pendingPlayers = count),
+                    child: Text('$count'),
+                  )
+                : OutlinedButton(
+                    key: ValueKey('players-$count'),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: Size(compact ? 52 : 58, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 10)),
+                    onPressed: () => setState(() => pendingPlayers = count),
+                    child: Text('$count'),
+                  ),
         ],
       ),
+      const SizedBox(height: 6),
+      Text(
+        pendingPlayers == 2
+            ? 'Quick 2-player battle · 3 lives each'
+            : '$pendingPlayers players · 3 lives each · last one standing wins',
+        style: const TextStyle(color: Color(0xffe6baff), fontSize: 13),
+      ),
       SizedBox(height: compact ? 8 : 12),
-      for (var i = 0; i < pendingPlayers; i++)
+      for (var row = 0; row < (pendingPlayers / 2).ceil(); row++)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: TextField(
-            key: ValueKey('player-name-$i'),
-            controller: playerNameControllers[i],
-            textInputAction: i == pendingPlayers - 1
-                ? TextInputAction.done
-                : TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: defaultPlayerName(i),
-              border: const OutlineInputBorder(),
-            ),
+          child: Row(
+            children: [
+              for (var col = 0; col < 2; col++) ...[
+                if (col == 1) const SizedBox(width: 8),
+                Expanded(
+                  child: row * 2 + col < pendingPlayers
+                      ? TextField(
+                          key: ValueKey('player-name-${row * 2 + col}'),
+                          controller: playerNameControllers[row * 2 + col],
+                          textInputAction: row * 2 + col == pendingPlayers - 1
+                              ? TextInputAction.done
+                              : TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: defaultPlayerName(row * 2 + col),
+                            border: const OutlineInputBorder(),
+                            isDense: compact,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
           ),
         ),
       SizedBox(height: compact ? 4 : 8),
@@ -916,27 +1034,33 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
   }
 
   Widget _battleScoreboard(Game g) {
+    final compact = MediaQuery.sizeOf(context).height < 700 ||
+        MediaQuery.sizeOf(context).width < 360 ||
+        g.playerCount > 4;
     return Column(
       key: const ValueKey('battle-scoreboard'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${g.playerName()} · your turn',
+          '${g.playerName()} · your turn · ${g.clocks[g.active]}s',
           key: const ValueKey('active-player'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              fontSize: compact ? 16 : 20, fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: compact ? 6 : 8),
         for (var row = 0; row < (g.playerCount / 2).ceil(); row++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: EdgeInsets.only(bottom: compact ? 4 : 6),
             child: Row(
               children: [
                 for (var col = 0; col < 2; col++) ...[
-                  if (col == 1) const SizedBox(width: 6),
+                  if (col == 1) SizedBox(width: compact ? 4 : 6),
                   Expanded(
                     child: row * 2 + col < g.playerCount
-                        ? _playerScoreChip(g, row * 2 + col)
+                        ? _playerScoreChip(g, row * 2 + col, compact)
                         : const SizedBox.shrink(),
                   ),
                 ],
@@ -947,33 +1071,68 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
     );
   }
 
-  Widget _playerScoreChip(Game g, int index) {
-    final active = g.active == index;
-    return Container(
-      key: ValueKey('scoreboard-player-$index'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      decoration: BoxDecoration(
-        color: active ? const Color(0xffc026d3) : const Color(0xcc1a1233),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-            color: active ? const Color(0xfff0abfc) : const Color(0xff64498b)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            g.playerNames[index],
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          Text('${g.scores[index]} pts · ${g.clocks[index]}s',
+  Widget _playerScoreChip(Game g, int index, bool compact) {
+    final active = g.active == index && !g.isEliminated(index);
+    final out = g.isEliminated(index);
+    return Opacity(
+      opacity: out ? 0.55 : 1,
+      child: Container(
+        key: ValueKey('scoreboard-player-$index'),
+        padding: EdgeInsets.symmetric(
+            horizontal: compact ? 6 : 8, vertical: compact ? 5 : 8),
+        decoration: BoxDecoration(
+          color: active
+              ? const Color(0xffc026d3)
+              : out
+                  ? const Color(0x99110c22)
+                  : const Color(0xcc1a1233),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: active
+                  ? const Color(0xfff0abfc)
+                  : out
+                      ? const Color(0xff3f3358)
+                      : const Color(0xff64498b)),
+        ),
+        child: Column(
+          children: [
+            Text(
+              g.playerNames[index],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13)),
-        ],
+              style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 12 : 14,
+                  decoration: out ? TextDecoration.lineThrough : null),
+            ),
+            Text(
+              out ? 'OUT' : battleLivesLabel(g.lives[index]),
+              key: ValueKey('scoreboard-lives-$index'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: compact ? 12 : 14,
+                  fontWeight: FontWeight.w800,
+                  color: out ? const Color(0xfff0abfc) : Colors.white),
+            ),
+            Text('${g.scores[index]} pts',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: compact ? 11 : 12)),
+          ],
+        ),
       ),
     );
   }
+
+  List<Widget> _eliminationHold(Game g) => [
+        _battleScoreboard(g),
+        const SizedBox(height: 16),
+        const Text('OUT!',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900)),
+      ];
 
   String _placeLabel(BattleStanding row, List<BattleStanding> standings) {
     final tied =
@@ -1016,7 +1175,9 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                 child: Text(row.name,
                     maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
-              Text('${row.score} pts'),
+              Text(row.eliminated
+                  ? 'OUT · ${row.score} pts'
+                  : '${battleLivesLabel(row.lives)} · ${row.score} pts'),
             ],
           ),
         ),
@@ -1109,9 +1270,11 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
             ],
           ),
         Text('Level ${g.level}',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-        Text('Streak ${g.streak}'),
-        const SizedBox(height: 8),
+            style: TextStyle(
+                fontSize: g.isLocalBattle && g.playerCount > 4 ? 16 : 20,
+                fontWeight: FontWeight.w800)),
+        if (!(g.isLocalBattle && g.playerCount > 4)) Text('Streak ${g.streak}'),
+        SizedBox(height: g.isLocalBattle && g.playerCount > 4 ? 4 : 8),
         Card(
           key: ValueKey(
               'current-song-${g.song.artist}|${g.song.clue}|${g.song.answer}'),

@@ -155,7 +155,7 @@ void main() {
     expect(find.text('Rush · 60 seconds'), findsOneWidget);
     expect(find.text('Solo challenge'), findsOneWidget);
     expect(find.text('Local head-to-head'), findsOneWidget);
-    expect(find.text('Local battle · 4 players'), findsOneWidget);
+    expect(find.text('Local battle · 2–8 players'), findsOneWidget);
     expect(find.text('Difficulty'), findsNothing);
     expect(find.text('Easy · multiple choice'), findsNothing);
     expect(find.text('Online battle · coming soon'), findsOneWidget);
@@ -163,9 +163,11 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Solo challenge')).dy));
     expect(tester.getTopLeft(find.text('Solo challenge')).dy,
         lessThan(tester.getTopLeft(find.text('Local head-to-head')).dy));
-    expect(tester.getTopLeft(find.text('Local head-to-head')).dy,
-        lessThan(tester.getTopLeft(find.text('Local battle · 4 players')).dy));
-    expect(tester.getTopLeft(find.text('Local battle · 4 players')).dy,
+    expect(
+        tester.getTopLeft(find.text('Local head-to-head')).dy,
+        lessThan(
+            tester.getTopLeft(find.text('Local battle · 2–8 players')).dy));
+    expect(tester.getTopLeft(find.text('Local battle · 2–8 players')).dy,
         lessThan(tester.getTopLeft(find.text('Daily challenge')).dy));
     expect(
         tester.getTopLeft(find.text('Daily challenge')).dy,
@@ -436,7 +438,7 @@ void main() {
       'Rush · 60 seconds',
       'Solo challenge',
       'Local head-to-head',
-      'Local battle · 4 players',
+      'Local battle · 2–8 players',
       'Classic Hangman'
     ]) {
       await tester.scrollUntilVisible(find.text(mode), 120);
@@ -447,8 +449,10 @@ void main() {
       expect(find.text('Choose difficulty'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('difficulty-easy')));
       await tester.pump();
-      expect(find.text('Choose a category'), findsOneWidget);
       final picker = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Choose a category'), 80,
+          scrollable: picker);
+      expect(find.text('Choose a category'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('All & Eras'), 80,
           scrollable: picker);
       expect(find.text('All & Eras'), findsOneWidget);
@@ -696,14 +700,47 @@ void main() {
       String category = allSongsCategory,
       String difficultyLabel = 'Easy · multiple choice'}) async {
     final label =
-        players == 4 ? 'Local battle · 4 players' : 'Local head-to-head';
-    await startMode(tester, label,
-        category: category, difficultyLabel: difficultyLabel);
+        players == 2 ? 'Local head-to-head' : 'Local battle · 2–8 players';
+    await tester.scrollUntilVisible(find.text(label), 120);
+    await tester.ensureVisible(find.text(label));
+    await tester.pump();
+    await tester.tap(find.text(label));
+    await tester.pump();
+    expect(find.text('Choose difficulty'), findsOneWidget);
+    await chooseDifficulty(tester, difficultyLabel);
+    final picker = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Choose a category'), 80,
+        scrollable: picker);
+    expect(find.text('Choose a category'), findsOneWidget);
+    if (players != 2) {
+      await tester.scrollUntilVisible(
+          find.byKey(ValueKey('players-$players')), -80,
+          scrollable: picker);
+      await tester.tap(find.byKey(ValueKey('players-$players')));
+      await tester.pump();
+    }
+    await tester.scrollUntilVisible(
+        find.byKey(ValueKey('category-$category')), 80,
+        scrollable: picker);
+    await tester.ensureVisible(find.byKey(ValueKey('category-$category')));
+    await tester.pump();
+    await tester.tap(find.byKey(ValueKey('category-$category')));
+    await tester.pump();
+    if (catalogGenreOrder.contains(category)) {
+      await tester.tap(find.byKey(ValueKey('genre-all-$category')));
+      await tester.pump();
+    }
   }
 
   Future<void> continueHandoff(WidgetTester tester) async {
     expect(find.text('Pass the phone'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('handoff-continue')));
+    await tester.pump();
+  }
+
+  Future<void> continueElimination(WidgetTester tester) async {
+    expect(find.text('OUT!'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('elimination-continue')));
     await tester.pump();
   }
 
@@ -713,7 +750,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('local battle setup can pick 2 or 4 players and edit names',
+  testWidgets('local battle setup can pick 2 to 8 players and edit names',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -725,27 +762,30 @@ void main() {
     await tester.pump();
     expect(find.text('Choose a category'), findsOneWidget);
     expect(find.byKey(const ValueKey('players-2')), findsOneWidget);
-    expect(find.byKey(const ValueKey('players-4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('players-8')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-name-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-name-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-name-2')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('players-4')));
+    await tester.tap(find.byKey(const ValueKey('players-8')));
     await tester.pump();
-    expect(find.text('Local battle · 4 players'), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-name-2')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-name-3')), findsOneWidget);
+    expect(find.text('Local battle · 8 players'), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-name-7')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('player-name-0')), 'Ada');
     await tester.enterText(find.byKey(const ValueKey('player-name-1')), 'Bea');
     await tester.enterText(find.byKey(const ValueKey('player-name-2')), 'Cy');
     await tester.enterText(find.byKey(const ValueKey('player-name-3')), 'Dee');
+    await tester.enterText(find.byKey(const ValueKey('player-name-4')), 'Eve');
+    await tester.enterText(find.byKey(const ValueKey('player-name-5')), 'Fay');
+    await tester.enterText(find.byKey(const ValueKey('player-name-6')), 'Gus');
+    await tester.enterText(find.byKey(const ValueKey('player-name-7')), 'Hal');
     await tester.tap(find.byKey(const ValueKey('category-All')));
     await tester.pump();
     expect(find.byKey(const ValueKey('battle-scoreboard')), findsOneWidget);
-    expect(find.text('Ada · your turn'), findsOneWidget);
+    expect(find.text('Ada · your turn · 45s'), findsOneWidget);
     expect(find.text('Ada'), findsWidgets);
     expect(find.text('Bea'), findsOneWidget);
-    expect(find.text('Cy'), findsOneWidget);
-    expect(find.text('Dee'), findsOneWidget);
+    expect(find.text('Hal'), findsOneWidget);
+    expect(find.text('♥♥♥'), findsNWidgets(8));
   });
 
   testWidgets('four-player local battle rotates turns and scores each player',
@@ -754,18 +794,19 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     await startLocalBattle(tester, players: 4);
-    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
     for (var turn = 0; turn < 4; turn++) {
-      expect(find.text('Player ${turn + 1} · your turn'), findsOneWidget);
+      expect(find.text('Player ${turn + 1} · your turn · 45s'), findsOneWidget);
       await answerEasyCorrectly(tester);
       await continueHandoff(tester);
-      expect(find.text('Player ${(turn + 1) % 4 + 1} · your turn'),
+      expect(find.text('Player ${(turn + 1) % 4 + 1} · your turn · 45s'),
           findsOneWidget);
     }
-    expect(find.text('100 pts · 45s'), findsOneWidget);
-    expect(find.text('200 pts · 45s'), findsOneWidget);
-    expect(find.text('300 pts · 45s'), findsOneWidget);
-    expect(find.text('400 pts · 45s'), findsOneWidget);
+    expect(find.text('100 pts'), findsOneWidget);
+    expect(find.text('200 pts'), findsOneWidget);
+    expect(find.text('300 pts'), findsOneWidget);
+    expect(find.text('400 pts'), findsOneWidget);
+    expect(find.text('♥♥♥'), findsNWidgets(4));
     final board =
         tester.getRect(find.byKey(const ValueKey('battle-scoreboard')));
     expect(board.left, greaterThanOrEqualTo(0));
@@ -791,36 +832,53 @@ void main() {
     await tester.tap(find.text('Submit'));
     await tester.pump();
     await continueHandoff(tester);
-    expect(find.text('Player 2 · your turn'), findsOneWidget);
+    expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
     expect(
         tester
             .widget<Container>(
                 find.byKey(const ValueKey('scoreboard-player-0')))
             .child,
         isNotNull);
-    expect(find.text('100 pts · 45s'), findsOneWidget);
+    expect(find.text('100 pts'), findsOneWidget);
   });
 
-  testWidgets('four-player results rank players and handle ties',
+  testWidgets('four-player results rank the winner and elimination order',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     await startLocalBattle(tester, players: 4);
-    await answerEasyCorrectly(tester);
-    await continueHandoff(tester);
-    await tester.scrollUntilVisible(find.text('Pass'), 80);
-    await tester.ensureVisible(find.text('Pass'));
-    await tester.pump();
-    await tester.tap(find.text('Pass'));
-    await tester.pump();
-    // Player 2 passed, so the clock drops and the same player stays up.
-    expect(find.text('Player 2 · your turn'), findsOneWidget);
-    for (var i = 0; i < 45; i++) {
-      await tester.pump(const Duration(seconds: 1));
+    Future<void> missThrice() async {
+      for (var i = 0; i < 3; i++) {
+        final song = songOnScreen();
+        final miss = [
+          for (final element in find
+              .byWidgetPredicate((widget) =>
+                  widget is FilledButton &&
+                  widget.key is ValueKey<String> &&
+                  (widget.key as ValueKey<String>)
+                      .value
+                      .startsWith('easy-choice-'))
+              .evaluate())
+            ((element.widget as FilledButton).child as Text).data!
+        ].firstWhere((label) => label != song.answer);
+        await tester.tap(find.byKey(ValueKey('easy-choice-$miss')));
+        await tester.pump();
+      }
     }
+
+    await missThrice();
+    await continueElimination(tester);
+    await continueHandoff(tester);
+    expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
+    expect(find.text('OUT'), findsOneWidget);
+    await missThrice();
+    await continueElimination(tester);
+    await continueHandoff(tester);
+    await missThrice();
+    await continueElimination(tester);
     expect(find.byKey(const ValueKey('battle-result')), findsOneWidget);
-    expect(find.text('Player 1 wins'), findsOneWidget);
+    expect(find.text('Player 4 wins'), findsOneWidget);
     expect(find.byKey(const ValueKey('podium-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('podium-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('podium-2')), findsOneWidget);
@@ -829,22 +887,24 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     await tester.tap(find.text('Play Again'));
     await tester.pump();
-    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
     expect(find.byKey(const ValueKey('battle-scoreboard')), findsOneWidget);
   });
 
-  testWidgets('tied four-player scores share the top place', (tester) async {
+  testWidgets('timeout costs a life and keeps the battle going',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     await startLocalBattle(tester, players: 4);
-    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
     for (var i = 0; i < 45; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
-    expect(find.text('Tie: Player 2 & Player 3 & Player 4'), findsOneWidget);
-    expect(find.text('1st · tie'), findsNWidgets(3));
-    expect(find.text('Home'), findsOneWidget);
+    await continueHandoff(tester);
+    expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
+    expect(find.text('♥♥♡'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battle-result')), findsNothing);
   });
 
   testWidgets('two-player local battle still starts quickly and rotates',
@@ -853,12 +913,58 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPastSplash(tester);
     await startLocalBattle(tester, players: 2);
-    expect(find.text('Player 1 · your turn'), findsOneWidget);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
     expect(find.byKey(const ValueKey('scoreboard-player-2')), findsNothing);
     await answerEasyCorrectly(tester);
     await continueHandoff(tester);
-    expect(find.text('Player 2 · your turn'), findsOneWidget);
-    expect(find.text('100 pts · 45s'), findsOneWidget);
+    expect(find.text('Player 2 · your turn · 45s'), findsOneWidget);
+    expect(find.text('100 pts'), findsOneWidget);
+    expect(find.text('♥♥♥'), findsNWidgets(2));
+  });
+
+  testWidgets('eight-player scoreboard fits a compact iPhone and tracks lives',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpPastSplash(tester);
+    await startLocalBattle(tester, players: 8);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
+    final board =
+        tester.getRect(find.byKey(const ValueKey('battle-scoreboard')));
+    expect(board.left, greaterThanOrEqualTo(0));
+    expect(board.right, lessThanOrEqualTo(320));
+    for (var i = 0; i < 8; i++) {
+      final chip = tester.getRect(find.byKey(ValueKey('scoreboard-player-$i')));
+      expect(chip.left, greaterThanOrEqualTo(0));
+      expect(chip.right, lessThanOrEqualTo(320));
+      expect(find.byKey(ValueKey('scoreboard-lives-$i')), findsOneWidget);
+    }
+    expect(find.text('♥♥♥'), findsNWidgets(8));
+    final playScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.byType(Card), 80,
+        scrollable: playScroll);
+    final song = songOnScreen();
+    await tester.scrollUntilVisible(
+        find.byKey(ValueKey('easy-choice-${song.answer}')), 80,
+        scrollable: playScroll);
+    final miss = [
+      for (final element in find
+          .byWidgetPredicate((widget) =>
+              widget is FilledButton &&
+              widget.key is ValueKey<String> &&
+              (widget.key as ValueKey<String>).value.startsWith('easy-choice-'))
+          .evaluate())
+        ((element.widget as FilledButton).child as Text).data!
+    ].firstWhere((label) => label != song.answer);
+    await tester.ensureVisible(find.byKey(ValueKey('easy-choice-$miss')));
+    await tester.pump();
+    await tester.tap(find.byKey(ValueKey('easy-choice-$miss')));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('scoreboard-lives-0')), -80,
+        scrollable: playScroll);
+    expect(find.text('♥♥♡'), findsOneWidget);
+    expect(find.text('Player 1 · your turn · 45s'), findsOneWidget);
   });
 
   testWidgets('every mode asks for Easy or Hard before categories',
@@ -870,7 +976,7 @@ void main() {
       'Rush · 60 seconds',
       'Solo challenge',
       'Local head-to-head',
-      'Local battle · 4 players',
+      'Local battle · 2–8 players',
       'Classic Hangman'
     ]) {
       await tester.tap(find.text(mode));
