@@ -57,7 +57,7 @@ class _OnlineArenaState extends State<OnlineArena> {
     final s=state,q=s?['question'] as Map<String,dynamic>?;
     final active=s?['active']==player, winner=s?['winner'];
     final clocks=s?['clocks'] as List?;
-    if(!gameApiEnabled) return const ComingSoon(title:'Online battle',body:'Ranked matches and online rooms are coming soon. Solo, local battle, hangman, and the daily challenge work on this iPhone.');
+    if(!gameApiEnabled) return const ComingSoon(title:'Online battle',body:'Ranked matches and online rooms are coming soon. Solo, local battle for 2 to 8 players, hangman, and the daily challenge work on this iPhone.');
     return Scaffold(appBar:AppBar(title:const Text('Online battle')),body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
       if(id==null&&searching)...[const Text('Finding an opponent…'),const LinearProgressIndicator(),OutlinedButton(onPressed:busy?null:cancelSearch,child:const Text('Cancel search'))] else if(id==null)...[FilledButton(onPressed:busy?null:ranked,child:const Text('Find ranked opponent')),const Text('Challenge a friend',style:TextStyle(fontSize:30,fontWeight:FontWeight.bold)),FilledButton(onPressed:busy?null:()=>connect(false),child:const Text('Create room')),TextField(controller:code,decoration:const InputDecoration(labelText:'Invitation code')),OutlinedButton(onPressed:busy?null:()=>connect(true),child:const Text('Join room'))]
       else ...[SelectableText('Room: $id'),TextButton(onPressed:()=>Clipboard.setData(ClipboardData(text:id!)),child:const Text('Copy invitation code')),

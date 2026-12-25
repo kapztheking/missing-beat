@@ -146,24 +146,28 @@
     background: rgba(16,11,37,.94); padding: 24px;
   }
   #setup .card { width: min(100%, 400px); }
-  #playerCount { display: flex; gap: 8px; margin: 10px 0; }
-  #playerCount button { flex: 1; }
+  #playerCount { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  #playerCount button { flex: 1 1 52px; min-width: 44px; min-height: 44px; padding: 8px; }
   #playerCount button.selected { background: #c026d3; border-color: #c026d3; font-weight: 800; }
   #playerNames { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
   #playerNames label { margin: 0; font-size: 13px; }
   #scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
   #scoreboard .player {
     min-width: 0;
-    padding: 8px;
+    padding: 6px;
     border-radius: 12px;
     background: rgba(26, 18, 51, .82);
     border: 1px solid #64498b;
     text-align: center;
   }
   #scoreboard .player.active { background: #c026d3; border-color: #f0abfc; }
-  #scoreboard .name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #scoreboard .meta { font-size: 13px; }
-  #handoff {
+  #scoreboard .player.out { opacity: .55; background: rgba(17, 12, 34, .7); border-color: #3f3358; }
+  #scoreboard .name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  #scoreboard .player.out .name { text-decoration: line-through; }
+  #scoreboard .lives { font-weight: 800; letter-spacing: 1px; }
+  #scoreboard .meta { font-size: 12px; }
+  #elimination .out-title { font-size: 42px; font-weight: 900; color: #f0abfc; margin: 0 0 8px; }
+  #handoff, #elimination {
     position: fixed;
     inset: 0;
     z-index: 5;
@@ -174,7 +178,8 @@
     padding: 24px;
     text-align: center;
   }
-  #handoff .card { width: min(100%, 360px); }
+  #handoff .card, #elimination .card { width: min(100%, 360px); }
+  #elimination { z-index: 6; }
   #podium { list-style: none; padding: 0; margin: 12px 0; text-align: left; }
   #podium li {
     display: flex;
@@ -222,16 +227,26 @@
     <button class="primary" type="button" data-mode="rush">Rush • 60 seconds</button>
     <button type="button" data-mode="solo">Solo • 60 seconds</button>
     <button type="button" data-mode="duel" data-players="2">Local battle • 2 players</button>
-    <button type="button" data-mode="duel" data-players="4">Local battle • 4 players</button>
+    <button type="button" data-mode="duel">Local battle • 2–8 players</button>
     <div id="playerCount">
-      <button type="button" id="players2" class="selected">2 Players</button>
-      <button type="button" id="players4">4 Players</button>
+      <button type="button" id="players2" class="selected">2</button>
+      <button type="button" id="players3">3</button>
+      <button type="button" id="players4">4</button>
+      <button type="button" id="players5">5</button>
+      <button type="button" id="players6">6</button>
+      <button type="button" id="players7">7</button>
+      <button type="button" id="players8">8</button>
     </div>
+    <p id="playerLivesNote" class="muted">3 lives each · last one standing wins</p>
     <div id="playerNames">
       <label>Player 1 <input id="name0" maxlength="18" value="Player 1" autocomplete="nickname"></label>
       <label>Player 2 <input id="name1" maxlength="18" value="Player 2" autocomplete="nickname"></label>
       <label id="name2Wrap" hidden>Player 3 <input id="name2" maxlength="18" value="Player 3" autocomplete="nickname"></label>
       <label id="name3Wrap" hidden>Player 4 <input id="name3" maxlength="18" value="Player 4" autocomplete="nickname"></label>
+      <label id="name4Wrap" hidden>Player 5 <input id="name4" maxlength="18" value="Player 5" autocomplete="nickname"></label>
+      <label id="name5Wrap" hidden>Player 6 <input id="name5" maxlength="18" value="Player 6" autocomplete="nickname"></label>
+      <label id="name6Wrap" hidden>Player 7 <input id="name6" maxlength="18" value="Player 7" autocomplete="nickname"></label>
+      <label id="name7Wrap" hidden>Player 8 <input id="name7" maxlength="18" value="Player 8" autocomplete="nickname"></label>
     </div>
     <button type="button" data-mode="hang">Hangman • 6 lives</button>
     <label>Category
@@ -305,6 +320,14 @@
       <h2>Pass the phone</h2>
       <p id="handoffPlayer"></p>
       <button id="handoffContinue" class="primary" type="button">Continue</button>
+    </div>
+  </div>
+  <div id="elimination" hidden>
+    <div class="card">
+      <p class="out-title">OUT!</p>
+      <p id="eliminationPlayer"></p>
+      <p class="muted">The beat goes on without them.</p>
+      <button id="eliminationContinue" class="primary" type="button">Continue</button>
     </div>
   </div>
   <div id="daily" hidden>

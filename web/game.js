@@ -3,6 +3,8 @@ let mode, deck, index, active, clocks, scores, letters, misses, hints, timer, la
 let dailySongs = [], dailyState = null, dailyReveal = null, clearArmed = false, streak = 0, attempts = 0, hits = 0, difficulty = 'easy', missedSong = null;
 let playCategory = 'All', easyChoices = null, easyChoicesIndex = -1;
 let playerCount = 2, playerNames = ['Player 1', 'Player 2'], awaitingHandoff = false, lastBattleActive = 0;
+let lives = [3, 3], eliminationOrder = [], showingElimination = false, justEliminated = null;
+const BATTLE_LIVES = 3;
 const EASY_FALLBACK_WORDS = {
   1: ['C', 'D', 'G', 'H', 'J', 'K', 'Q', 'V', 'W', 'X', 'Z'],
   2: ['Go', 'Up', 'Me', 'Us', 'Oh', 'La', 'Do', 'Re', 'Mi', 'Fa', 'So', 'Ti'],
@@ -396,7 +398,28 @@ function defaultPlayerName(index) { return `Player ${index + 1}`; }
 
 function clampPlayers(count) {
   const value = Number(count) || 2;
-  return value >= 4 ? 4 : 2;
+  return Math.min(8, Math.max(2, Math.round(value)));
+}
+
+function battleLivesLabel(count) {
+  const remaining = Math.max(0, Math.min(BATTLE_LIVES, count));
+  return `${'♥'.repeat(remaining)}${'♡'.repeat(BATTLE_LIVES - remaining)}`;
+}
+
+function livingPlayers() {
+  return lives.map((value, index) => value > 0 ? index : -1).filter(index => index >= 0);
+}
+
+function nextLivingPlayer(from = active) {
+  for (let step = 1; step <= playerCount; step++) {
+    const slot = (from + step) % playerCount;
+    if (lives[slot] > 0) return slot;
+  }
+  return from;
+}
+
+function battleClockStart() {
+  return difficulty === 'hard' ? 45 : 45;
 }
 
 function readPlayerNames(count) {
@@ -409,28 +432,45 @@ function readPlayerNames(count) {
 
 function setPlayerCount(count) {
   playerCount = clampPlayers(count);
-  $('players2')?.classList.toggle('selected', playerCount === 2);
-  $('players4')?.classList.toggle('selected', playerCount === 4);
-  if ($('name2Wrap')) $('name2Wrap').hidden = playerCount < 4;
-  if ($('name3Wrap')) $('name3Wrap').hidden = playerCount < 4;
+  for (let n = 2; n <= 8; n++) {
+    $(`players${n}`)?.classList.toggle('selected', playerCount === n);
+    if (n >= 3) {
+      const wrap = $(`name${n - 1}Wrap`);
+      if (wrap) wrap.hidden = playerCount < n;
+    }
+  }
+}
+
+function eliminationPlace(player) {
+  const slot = eliminationOrder.indexOf(player);
+  return slot < 0 ? eliminationOrder.length : slot;
 }
 
 function battleStandings() {
   const order = Array.from({ length: playerCount }, (_, i) => i);
   order.sort((a, b) => {
-    const aOut = clocks[a] === 0, bOut = clocks[b] === 0;
+    const aOut = lives[a] <= 0, bOut = lives[b] <= 0;
     if (aOut !== bOut) return aOut ? 1 : -1;
+    if (!aOut && lives[b] !== lives[a]) return lives[b] - lives[a];
+    if (aOut && eliminationPlace(b) !== eliminationPlace(a)) return eliminationPlace(b) - eliminationPlace(a);
     if (scores[b] !== scores[a]) return scores[b] - scores[a];
     return a - b;
   });
   const rows = [];
   for (let i = 0; i < order.length; i++) {
     const index = order[i];
-    const tied = i > 0 && (clocks[index] === 0) === (clocks[order[i - 1]] === 0) && scores[index] === scores[order[i - 1]];
+    const prev = i > 0 ? order[i - 1] : null;
+    const tied = prev !== null && (lives[index] <= 0) === (lives[prev] <= 0) && (
+      lives[index] <= 0
+        ? eliminationPlace(index) === eliminationPlace(prev) && scores[index] === scores[prev]
+        : lives[index] === lives[prev] && scores[index] === scores[prev]
+    );
     rows.push({
       index,
       name: playerNames[index],
       score: scores[index],
+      lives: lives[index],
+      eliminated: lives[index] <= 0,
       place: tied ? rows[i - 1].place : i + 1,
     });
   }
@@ -438,12 +478,8 @@ function battleStandings() {
 }
 
 function battleResultText() {
-  if (playerCount === 2) {
-    if (clocks[0] === 0) return `${playerNames[1]} wins • ${scores.join(' / ')}`;
-    if (clocks[1] === 0) return `${playerNames[0]} wins • ${scores.join(' / ')}`;
-    if (scores[0] === scores[1]) return `Draw • ${scores.join(' / ')}`;
-    return `${scores[0] > scores[1] ? playerNames[0] : playerNames[1]} wins • ${scores.join(' / ')}`;
-  }
+  const living = livingPlayers();
+  if (living.length === 1) return `${playerNames[living[0]]} wins`;
   const leaders = battleStandings().filter(row => row.place === 1);
   if (leaders.length === 1) return `${leaders[0].name} wins`;
   return `Tie: ${leaders.map(row => row.name).join(' & ')}`;
@@ -458,18 +494,48 @@ function paintScoreboard() {
     return;
   }
   board.replaceChildren(...playerNames.map((name, i) => {
+    const out = lives[i] <= 0;
     const cell = document.createElement('div');
-    cell.className = `player${i === active ? ' active' : ''}`;
+    cell.className = `player${i === active && !out ? ' active' : ''}${out ? ' out' : ''}`;
     cell.dataset.player = String(i);
     const label = document.createElement('div');
     label.className = 'name';
     label.textContent = name;
+    const heartLine = document.createElement('div');
+    heartLine.className = 'lives';
+    heartLine.textContent = out ? 'OUT' : battleLivesLabel(lives[i]);
     const meta = document.createElement('div');
     meta.className = 'meta';
-    meta.textContent = `${scores[i]} pts · ${Math.ceil(clocks[i])}s`;
-    cell.append(label, meta);
+    meta.textContent = `${scores[i]} pts`;
+    cell.append(label, heartLine, meta);
     return cell;
   }));
+}
+
+function showElimination(player) {
+  showingElimination = true;
+  justEliminated = player;
+  awaitingHandoff = false;
+  if ($('handoff')) $('handoff').hidden = true;
+  if ($('elimination')) $('elimination').hidden = false;
+  if ($('eliminationPlayer')) $('eliminationPlayer').textContent = `${playerNames[player]} is out of lives`;
+}
+
+function hideElimination() {
+  showingElimination = false;
+  justEliminated = null;
+  if ($('elimination')) $('elimination').hidden = true;
+  last = performance.now();
+}
+
+function continueAfterElimination() {
+  hideElimination();
+  if (!playing) {
+    finish();
+    return;
+  }
+  showHandoff();
+  lastBattleActive = active;
 }
 
 function showHandoff() {
@@ -534,11 +600,16 @@ function start(m, players) {
   hints = 1;
   clocks = m === 'duel' ? Array.from({ length: playerCount }, () => 45) : [60];
   scores = m === 'duel' ? Array.from({ length: playerCount }, () => 0) : [0, 0];
+  lives = m === 'duel' ? Array.from({ length: playerCount }, () => BATTLE_LIVES) : [BATTLE_LIVES];
+  eliminationOrder = [];
   settled = false;
   missedSong = null;
   awaitingHandoff = false;
+  showingElimination = false;
+  justEliminated = null;
   lastBattleActive = 0;
   hideHandoff();
+  hideElimination();
   $('menu').hidden = true;
   $('result').hidden = true;
   $('daily').hidden = true;
@@ -554,23 +625,77 @@ function start(m, players) {
 }
 
 function tick() {
-  if (!playing || mode === 'hang' || awaitingHandoff) return;
+  if (!playing || mode === 'hang' || awaitingHandoff || showingElimination) return;
   const now = performance.now();
   clocks[active] = Math.max(0, clocks[active] - (now - last) / 1000);
   last = now;
-  if (!clocks[active]) finish();
-  else stats();
+  if (!clocks[active]) {
+    if (mode === 'duel') battleTimeout();
+    else finish();
+  } else stats();
 }
 
 function stats() {
   $('stats').textContent = mode === 'duel'
-    ? `${playerNames[active]} · your turn`
+    ? `${playerNames[active]} · your turn · ${Math.ceil(clocks[active])}s`
     : mode === 'hang'
       ? `${6 - misses} lives • ${scores[0]} pts`
       : `${Math.ceil(clocks[0])}s • ${scores[0]} pts`;
   $('bar').max = mode === 'hang' ? 6 : mode === 'duel' ? 45 : 60;
   $('bar').value = mode === 'hang' ? 6 - misses : clocks[active];
   paintScoreboard();
+}
+
+function handoffBattleTurn() {
+  index++;
+  letters.clear();
+  hints = 1;
+  easyChoices = null;
+  easyChoicesIndex = -1;
+  streak = 0;
+  if (index >= deck.length) { finish(); return; }
+  if (livingPlayers().length <= 1) { finish(); return; }
+  active = nextLivingPlayer(active);
+  clocks[active] = 45;
+  draw();
+}
+
+function loseBattleLife(timeout) {
+  lives[active] = Math.max(0, lives[active] - 1);
+  const remaining = lives[active];
+  if (remaining <= 0) {
+    lives[active] = 0;
+    if (!eliminationOrder.includes(active)) eliminationOrder.push(active);
+    missedSong = deck[index];
+    $('message').textContent = `${playerNames[active]} is OUT!`;
+    const eliminated = active;
+    if (livingPlayers().length <= 1) {
+      playing = false;
+      clearInterval(timer);
+      showElimination(eliminated);
+      return;
+    }
+    showElimination(eliminated);
+    handoffBattleTurn();
+    return;
+  }
+  $('message').textContent = timeout
+    ? `Time! ${remaining} ${remaining === 1 ? 'life' : 'lives'} left`
+    : `Missed! ${remaining} ${remaining === 1 ? 'life' : 'lives'} left`;
+  if (timeout) {
+    missedSong = deck[index];
+    const previous = active;
+    handoffBattleTurn();
+    if (playing && active !== previous) showHandoff();
+    lastBattleActive = active;
+  } else {
+    draw();
+  }
+}
+
+function battleTimeout() {
+  clocks[active] = 0;
+  loseBattleLife(true);
 }
 
 const artistPhotoCache = new Map();
@@ -717,9 +842,9 @@ function next() {
 }
 
 function guess(value, letter = false) {
-  if (!playing || awaitingHandoff) return;
+  if (!playing || awaitingHandoff || showingElimination) return;
   tick();
-  if (!playing) return;
+  if (!playing || showingElimination) return;
   const answer = deck[index].answer.toUpperCase();
   value = value.trim().toUpperCase();
   if (!value) return;
@@ -742,6 +867,12 @@ function guess(value, letter = false) {
   if (mode === 'hang') {
     misses++;
     if (misses >= 6) { missedSong = deck[index]; finish(); return; }
+  } else if (mode === 'duel' && letter) {
+    clocks[active] = Math.max(0, clocks[active] - 2);
+    if (!clocks[active]) { battleTimeout(); return; }
+  } else if (mode === 'duel') {
+    loseBattleLife(false);
+    return;
   } else {
     clocks[active] = Math.max(0, clocks[active] - 3);
     if (!clocks[active]) { finish(); return; }
@@ -759,7 +890,10 @@ function win() {
   buzz(streak >= 3 ? [12, 30, 12, 30, 24] : [18, 24, 18]);
   burst();
   $('message').textContent = `Correct! +${pts}`;
-  if (mode === 'duel') active = (active + 1) % playerCount;
+  if (mode === 'duel') {
+    active = nextLivingPlayer(active);
+    clocks[active] = 45;
+  }
   next();
   if (playing && mode === 'duel' && active !== lastBattleActive) showHandoff();
   lastBattleActive = active;
@@ -795,7 +929,7 @@ function paintResult() {
       if (row.place === 1) item.className = 'lead';
       const tied = standings.filter(other => other.place === row.place).length > 1;
       const suffix = row.place === 1 ? '1st' : row.place === 2 ? '2nd' : row.place === 3 ? '3rd' : `${row.place}th`;
-      item.innerHTML = `<span class="place">${tied ? `${suffix} · tie` : suffix}</span><span class="who"></span><span class="pts">${row.score} pts</span>`;
+      item.innerHTML = `<span class="place">${tied ? `${suffix} · tie` : suffix}</span><span class="who"></span><span class="pts">${row.eliminated ? 'OUT' : battleLivesLabel(row.lives)} · ${row.score} pts</span>`;
       item.querySelector('.who').textContent = row.name;
       return item;
     }));
@@ -809,6 +943,8 @@ function finish() {
   playing = false;
   awaitingHandoff = false;
   hideHandoff();
+  if (showingElimination) return;
+  hideElimination();
   clearInterval(timer);
   clearArtistBackground();
   $('game').hidden = true;
@@ -1020,14 +1156,17 @@ function keepInputVisible(input) {
 $('form').onsubmit = event => { event.preventDefault(); unlockAudio(); guess($('answer').value); };
 $('pass').onclick = () => {
   unlockAudio();
-  if (!playing || awaitingHandoff) return;
+  if (!playing || awaitingHandoff || showingElimination) return;
   tick();
-  if (!playing) return;
+  if (!playing || showingElimination) return;
   $('message').textContent = `Answer: ${deck[index].answer}`;
   if (mode === 'hang') { if (++misses >= 6) { missedSong = deck[index]; return finish(); } }
   else {
     clocks[active] = Math.max(0, clocks[active] - 5);
-    if (!clocks[active]) return finish();
+    if (!clocks[active]) {
+      if (mode === 'duel') return battleTimeout();
+      return finish();
+    }
   }
   next();
 };
@@ -1044,9 +1183,12 @@ $('again').onclick = () => {
   else menu();
 };
 $('resultHome').onclick = menu;
-$('players2').onclick = () => setPlayerCount(2);
-$('players4').onclick = () => setPlayerCount(4);
+for (let n = 2; n <= 8; n++) {
+  const button = $(`players${n}`);
+  if (button) button.onclick = () => setPlayerCount(n);
+}
 $('handoffContinue').onclick = () => hideHandoff();
+$('eliminationContinue').onclick = () => continueAfterElimination();
 $('sfx').onclick = () => {
   unlockAudio();
   muted = !muted;
@@ -1064,7 +1206,14 @@ $('music').onclick = () => {
 let pendingMode = null, pendingPlayers = 2;
 function openDifficulty(modeName, players) {
   pendingMode = modeName;
-  pendingPlayers = players || 2;
+  if (modeName === 'duel') {
+    const requested = Number(players);
+    if (requested === 2) setPlayerCount(2);
+    else setPlayerCount(playerCount > 2 ? playerCount : (requested || 4));
+    pendingPlayers = playerCount;
+  } else {
+    pendingPlayers = 2;
+  }
   difficulty = 'easy';
   $('setup').hidden = false;
 }
