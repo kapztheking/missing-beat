@@ -41,7 +41,7 @@ Ranked matchmaking via POST /matchmaking (registered accounts only), private mat
 Daily challenge progress is saved in the existing profile JSON file and survives restart when a persistent volume is mounted. Added GET /health and a restart regression test. Active rooms and matchmaking queues remain ephemeral. Single-server storage only; no cloud database provisioned. GitHub Actions workflow in .github/workflows/check.yml generates native scaffolding and attempts Android debug and iOS simulator builds; it has not been run remotely. Bundle ID is provisional. Use HTTPS for public deployment; no production hosting or payment integration is configured.
 
 ## Party Room
-Host a 4-letter room, show a QR code, and let up to 8 phones join over WebSockets at `/party`. The server owns the lobby, shared question deadline, lives, elimination, and results. See `server/HOSTING.md` for Render/Fly deploy steps and set the GitHub Actions variable `GAME_API` to the HTTPS origin before TestFlight.
+Host a 4-letter room, show a QR code, and let up to 8 phones join over WebSockets at `/party`. Everyone answers the same question at the same time. Correct answers score by finish order: 100 / 80 / 60 / 50 / 40 / 30 / 20 / 10. Wrong answers and timeouts earn 0 and cost a life. The server owns the lobby, shared question deadline, lives, elimination, and results, and still speaks the original Party Room fields so live 1.0.2 / 1.0.3 clients keep working. See `server/HOSTING.md` for Render/Fly deploy steps and set the GitHub Actions variable `GAME_API` to the HTTPS origin before TestFlight.
 
 ## v1.0 release preparation
 193 candidate puzzles; account deletion endpoint and mobile UI; release documents and draft icon in release/. See release/LAUNCH.md for outstanding blockers.

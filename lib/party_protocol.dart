@@ -1,6 +1,45 @@
 const partyQrPrefix = 'MBPARTY:';
 const partyMaxPlayers = 8;
 const partyMinPlayers = 2;
+const partyProtocol = 2;
+const partySpeedPoints = [100, 80, 60, 50, 40, 30, 20, 10];
+
+int partySpeedPointsForRank(int rank) {
+  if (rank < 1) return 0;
+  if (rank <= partySpeedPoints.length) return partySpeedPoints[rank - 1];
+  return partySpeedPoints.last;
+}
+
+String partyPlaceLabel(int rank) {
+  if (rank < 1) return '';
+  final teen = rank % 100;
+  if (teen >= 11 && teen <= 13) return '${rank}th';
+  switch (rank % 10) {
+    case 1:
+      return '${rank}st';
+    case 2:
+      return '${rank}nd';
+    case 3:
+      return '${rank}rd';
+    default:
+      return '${rank}th';
+  }
+}
+
+String partyCorrectHeadline({
+  required bool correct,
+  int? rank,
+  int points = 0,
+  bool eliminated = false,
+}) {
+  if (correct && rank != null && rank > 0) {
+    final earned = points > 0 ? points : partySpeedPointsForRank(rank);
+    return 'Correct! ${partyPlaceLabel(rank)} (+$earned pts)';
+  }
+  if (correct) return 'Correct!';
+  if (eliminated) return 'OUT';
+  return 'Wrong';
+}
 
 String normalizePartyCode(String value) {
   var raw = value.trim().toUpperCase();
@@ -36,6 +75,9 @@ class PartyPlayer {
   final bool answered;
   final bool eliminated;
   final bool left;
+  final int? lastRank;
+  final int lastPoints;
+  final bool leading;
 
   const PartyPlayer({
     required this.id,
@@ -47,6 +89,9 @@ class PartyPlayer {
     required this.answered,
     required this.eliminated,
     required this.left,
+    this.lastRank,
+    this.lastPoints = 0,
+    this.leading = false,
   });
 
   factory PartyPlayer.fromJson(Map<String, dynamic> json) => PartyPlayer(
@@ -59,6 +104,45 @@ class PartyPlayer {
         answered: json['answered'] == true,
         eliminated: json['eliminated'] == true,
         left: json['left'] == true,
+        lastRank: (json['lastRank'] as num?)?.toInt(),
+        lastPoints: (json['lastPoints'] as num?)?.toInt() ?? 0,
+        leading: json['leading'] == true,
+      );
+}
+
+class PartyRoundResult {
+  final String id;
+  final String name;
+  final bool correct;
+  final bool timedOut;
+  final int? rank;
+  final int points;
+  final int score;
+  final int lives;
+  final bool eliminated;
+
+  const PartyRoundResult({
+    required this.id,
+    required this.name,
+    required this.correct,
+    required this.timedOut,
+    required this.rank,
+    required this.points,
+    required this.score,
+    required this.lives,
+    required this.eliminated,
+  });
+
+  factory PartyRoundResult.fromJson(Map<String, dynamic> json) => PartyRoundResult(
+        id: '${json['id'] ?? ''}',
+        name: '${json['name'] ?? ''}',
+        correct: json['correct'] == true,
+        timedOut: json['timedOut'] == true,
+        rank: (json['rank'] as num?)?.toInt(),
+        points: (json['points'] as num?)?.toInt() ?? 0,
+        score: (json['score'] as num?)?.toInt() ?? 0,
+        lives: (json['lives'] as num?)?.toInt() ?? 0,
+        eliminated: json['eliminated'] == true,
       );
 }
 
@@ -143,6 +227,9 @@ class PartySnapshot {
   final List<PartyStanding>? standings;
   final String? winner;
   final String? token;
+  final int protocol;
+  final String scoring;
+  final List<String> leaderIds;
 
   const PartySnapshot({
     required this.code,
@@ -159,12 +246,39 @@ class PartySnapshot {
     required this.standings,
     required this.winner,
     this.token,
+    this.protocol = 1,
+    this.scoring = 'flat',
+    this.leaderIds = const [],
   });
 
   bool get isHost => you?['host'] == true;
   String get youId => '${you?['id'] ?? ''}';
   bool get youEliminated => you?['eliminated'] == true;
   bool get youAnswered => you?['answered'] == true;
+  int? get youLastRank => (you?['lastRank'] as num?)?.toInt();
+  int get youLastPoints => (you?['lastPoints'] as num?)?.toInt() ?? 0;
+  bool? get youLastCorrect {
+    final value = you?['lastCorrect'];
+    if (value == true) return true;
+    if (value == false) return false;
+    return null;
+  }
+
+  List<PartyRoundResult> get roundPlacements {
+    final raw = reveal?['placements'] ?? reveal?['results'];
+    if (raw is! List) return const [];
+    return [
+      for (final row in raw)
+        if (row is Map) PartyRoundResult.fromJson(Map<String, dynamic>.from(row)),
+    ];
+  }
+
+  String get leaderLabel {
+    final leaders = players.where((player) => player.leading || leaderIds.contains(player.id)).toList();
+    if (leaders.isEmpty) return '';
+    if (leaders.length == 1) return '${leaders.first.name} leads · ${leaders.first.score} pts';
+    return 'Tied for the lead · ${leaders.first.score} pts';
+  }
 
   factory PartySnapshot.fromJson(Map<String, dynamic> json) => PartySnapshot(
         code: '${json['code'] ?? ''}',
@@ -197,5 +311,10 @@ class PartySnapshot {
             : null,
         winner: json['winner'] as String?,
         token: json['token'] as String?,
+        protocol: (json['protocol'] as num?)?.toInt() ?? 1,
+        scoring: '${json['scoring'] ?? 'flat'}',
+        leaderIds: [
+          for (final id in (json['leaderIds'] as List? ?? const [])) '$id',
+        ],
       );
 }
