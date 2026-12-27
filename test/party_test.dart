@@ -107,6 +107,43 @@ void main() {
     expect(partySocketUrl('http://127.0.0.1:8080'), 'ws://127.0.0.1:8080/party');
   });
 
+  test('speed ranks award a decreasing point scale', () {
+    expect(partySpeedPoints, [100, 80, 60, 50, 40, 30, 20, 10]);
+    expect(partySpeedPointsForRank(1), 100);
+    expect(partySpeedPointsForRank(2), 80);
+    expect(partySpeedPointsForRank(3), 60);
+    expect(partyPlaceLabel(1), '1st');
+    expect(partyPlaceLabel(2), '2nd');
+    expect(partyPlaceLabel(3), '3rd');
+    expect(
+      partyCorrectHeadline(correct: true, rank: 1, points: 100),
+      'Correct! 1st (+100 pts)',
+    );
+    expect(
+      partyCorrectHeadline(correct: true, rank: 2, points: 80),
+      'Correct! 2nd (+80 pts)',
+    );
+    expect(partyCorrectHeadline(correct: false), 'Wrong');
+  });
+
+  test('legacy party snapshots still parse without speed fields', () {
+    final snapshot = PartySnapshot.fromJson(lobbyState(host: true, phase: 'reveal')
+      ..['you'] = {
+        'id': 'p1',
+        'name': 'Ada',
+        'host': true,
+        'lives': 3,
+        'score': 100,
+        'answered': true,
+        'lastCorrect': true,
+        'eliminated': false,
+      });
+    expect(snapshot.protocol, 1);
+    expect(snapshot.youLastCorrect, isTrue);
+    expect(snapshot.youLastRank, isNull);
+    expect(snapshot.players.first.score, 0);
+  });
+
   testWidgets('host and join entry points are reachable', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -207,7 +244,10 @@ void main() {
     expect(client.sent.last, {'type': 'answer', 'value': 'Caroline'});
 
     client.inject({
-      ...lobbyState(host: true, phase: 'reveal'),
+      ...lobbyState(host: true, phase: 'question'),
+      'protocol': 2,
+      'scoring': 'speed',
+      'leaderIds': ['p1'],
       'you': {
         'id': 'p1',
         'name': 'Ada',
@@ -216,8 +256,99 @@ void main() {
         'score': 100,
         'answered': true,
         'lastCorrect': true,
+        'lastRank': 1,
+        'lastPoints': 100,
         'eliminated': false,
       },
+      'players': [
+        {
+          'id': 'p1',
+          'name': 'Ada',
+          'host': true,
+          'lives': 3,
+          'score': 100,
+          'connected': true,
+          'answered': true,
+          'lastRank': 1,
+          'lastPoints': 100,
+          'leading': true,
+          'eliminated': false,
+        },
+        {
+          'id': 'p2',
+          'name': 'Bea',
+          'host': false,
+          'lives': 3,
+          'score': 0,
+          'connected': true,
+          'answered': false,
+          'eliminated': false,
+        },
+      ],
+      'question': {
+        'index': 0,
+        'clue': 'Sweet ___',
+        'artist': 'Neil Diamond',
+        'category': 'Classics',
+        'mask': '_ _ _ _ _ _ _ _',
+        'choices': ['Caroline', 'American', 'Michelle', 'Yesterday'],
+        'deadline': DateTime.now().millisecondsSinceEpoch + 45000,
+        'remainingMs': 45000,
+      },
+    });
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-locked-in')), findsOneWidget);
+    expect(find.text('Correct! 1st (+100 pts). Waiting for the others…'),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('party-leader')), findsOneWidget);
+    expect(find.text('Ada leads · 100 pts'), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-lead-p1')), findsOneWidget);
+
+    client.inject({
+      ...lobbyState(host: true, phase: 'reveal'),
+      'protocol': 2,
+      'scoring': 'speed',
+      'leaderIds': ['p1'],
+      'you': {
+        'id': 'p1',
+        'name': 'Ada',
+        'host': true,
+        'lives': 3,
+        'score': 100,
+        'answered': true,
+        'lastCorrect': true,
+        'lastRank': 1,
+        'lastPoints': 100,
+        'eliminated': false,
+      },
+      'players': [
+        {
+          'id': 'p1',
+          'name': 'Ada',
+          'host': true,
+          'lives': 3,
+          'score': 100,
+          'connected': true,
+          'answered': true,
+          'lastRank': 1,
+          'lastPoints': 100,
+          'leading': true,
+          'eliminated': false,
+        },
+        {
+          'id': 'p2',
+          'name': 'Bea',
+          'host': false,
+          'lives': 3,
+          'score': 80,
+          'connected': true,
+          'answered': true,
+          'lastRank': 2,
+          'lastPoints': 80,
+          'leading': false,
+          'eliminated': false,
+        },
+      ],
       'question': {
         'index': 0,
         'clue': 'Sweet ___',
@@ -234,14 +365,40 @@ void main() {
         'answer': 'Caroline',
         'title': 'Sweet Caroline',
         'artist': 'Neil Diamond',
+        'placements': [
+          {
+            'id': 'p1',
+            'name': 'Ada',
+            'correct': true,
+            'timedOut': false,
+            'rank': 1,
+            'points': 100,
+            'score': 100,
+            'lives': 3,
+            'eliminated': false,
+          },
+          {
+            'id': 'p2',
+            'name': 'Bea',
+            'correct': true,
+            'timedOut': false,
+            'rank': 2,
+            'points': 80,
+            'score': 80,
+            'lives': 3,
+            'eliminated': false,
+          },
+        ],
       },
     });
     await tester.pump();
     expect(find.byKey(const ValueKey('party-feedback')), findsOneWidget);
-    expect(find.text('Correct!'), findsWidgets);
+    expect(find.text('Correct! 1st (+100 pts)'), findsOneWidget);
     expect(find.byKey(const ValueKey('party-feedback-correct')), findsOneWidget);
     expect(find.text('Ada'), findsWidgets);
     expect(find.text('Sweet Caroline — Neil Diamond'), findsOneWidget);
+    expect(find.text('1st  Ada  +100 pts'), findsOneWidget);
+    expect(find.text('2nd  Bea  +80 pts'), findsOneWidget);
     expect(find.byKey(const ValueKey('party-result')), findsNothing);
 
     client.inject({

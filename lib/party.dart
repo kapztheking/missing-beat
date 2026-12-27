@@ -273,7 +273,7 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         const Text(
-            'Up to 8 phones. Same question, 3 lives, last player standing.'),
+            'Up to 8 phones. Same question at the same time. Fastest correct answers score more. 3 lives, last player standing.'),
         const SizedBox(height: 20),
         FilledButton(
           key: const ValueKey('party-host'),
@@ -536,6 +536,7 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
   }
 
   Widget _chip(PartyPlayer player, bool compact) {
+    final leading = player.leading;
     return Opacity(
       opacity: player.eliminated ? 0.55 : 1,
       child: Container(
@@ -546,6 +547,9 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
               ? const Color(0xff7c3aed)
               : const Color(0xcc1a1233),
           borderRadius: BorderRadius.circular(12),
+          border: leading
+              ? Border.all(color: const Color(0xfffbbf24), width: 2)
+              : null,
         ),
         child: Column(
           children: [
@@ -559,6 +563,16 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             Text(player.eliminated ? 'OUT' : battleLivesLabel(player.lives),
                 style: const TextStyle(fontWeight: FontWeight.w800)),
             Text('${player.score} pts', style: const TextStyle(fontSize: 12)),
+            if (leading)
+              Text('LEAD',
+                  key: ValueKey('party-lead-${player.id}'),
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xfffbbf24))),
+            if (player.lastRank != null)
+              Text(partyPlaceLabel(player.lastRank!),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
           ],
         ),
       ),
@@ -570,6 +584,19 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
     final seconds = (remainingMs / 1000).ceil();
     final locked = snapshot.youAnswered || snapshot.youEliminated || snapshot.phase != 'question';
     return [
+      if (snapshot.leaderLabel.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            snapshot.leaderLabel,
+            key: const ValueKey('party-leader'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xfffbbf24)),
+          ),
+        ),
       ..._scoreboard(snapshot),
       const SizedBox(height: 8),
       Text('$seconds s',
@@ -579,6 +606,16 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
       if (snapshot.youEliminated)
         const Text('You are OUT — hang tight for the results.',
             textAlign: TextAlign.center),
+      if (snapshot.phase == 'question' && snapshot.youAnswered)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            _lockedInLabel(snapshot),
+            key: const ValueKey('party-locked-in'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
       if (question != null)
         Card(
           key: const ValueKey('party-question'),
@@ -653,14 +690,18 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             child: const Text('Submit'),
           ),
         ],
-        if (snapshot.youAnswered)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('Answer locked in. Waiting for the others…',
-                textAlign: TextAlign.center),
-          ),
       ],
     ];
+  }
+
+  String _lockedInLabel(PartySnapshot snapshot) {
+    if (snapshot.youLastCorrect == true) {
+      return '${partyCorrectHeadline(correct: true, rank: snapshot.youLastRank, points: snapshot.youLastPoints)}. Waiting for the others…';
+    }
+    if (snapshot.youLastCorrect == false) {
+      return 'Wrong · 0 pts. Waiting for the others…';
+    }
+    return 'Answer locked in. Waiting for the others…';
   }
 
   Widget _partyFeedbackOverlay(PartySnapshot snapshot) {
@@ -670,46 +711,86 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
     final answer = snapshot.question?.answer ?? snapshot.reveal?['answer'];
     final title = snapshot.question?.title ?? snapshot.reveal?['title'];
     final artist = snapshot.question?.artist ?? snapshot.reveal?['artist'];
+    final headline = partyCorrectHeadline(
+      correct: correct,
+      rank: snapshot.youLastRank,
+      points: snapshot.youLastPoints,
+      eliminated: eliminated,
+    );
+    final placements = snapshot.roundPlacements;
     return ColoredBox(
       key: const ValueKey('party-feedback'),
       color: const Color(0xee100b25),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                correct ? Icons.check_circle : Icons.cancel,
-                key: ValueKey(
-                    correct ? 'party-feedback-correct' : 'party-feedback-wrong'),
-                size: 84,
-                color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                correct ? 'Correct!' : (eliminated ? 'OUT' : 'Wrong'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 42,
-                  fontWeight: FontWeight.w900,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  correct ? Icons.check_circle : Icons.cancel,
+                  key: ValueKey(
+                      correct ? 'party-feedback-correct' : 'party-feedback-wrong'),
+                  size: 72,
                   color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                name,
-                key: const ValueKey('party-feedback-player'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title != null ? '$title — $artist' : 'Answer: $answer',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, color: Color(0xffe6baff)),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Text(
+                  headline,
+                  key: const ValueKey('party-feedback-headline'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w900,
+                    color: correct ? const Color(0xff4ade80) : const Color(0xfffb7185),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  name,
+                  key: const ValueKey('party-feedback-player'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  title != null ? '$title — $artist' : 'Answer: $answer',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 18, color: Color(0xffe6baff)),
+                ),
+                if (snapshot.leaderLabel.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    snapshot.leaderLabel,
+                    key: const ValueKey('party-feedback-leader'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xfffbbf24)),
+                  ),
+                ],
+                if (placements.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Text('This round',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  for (final row in placements)
+                    Padding(
+                      key: ValueKey('party-round-${row.id}'),
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        row.correct
+                            ? '${partyPlaceLabel(row.rank ?? 0)}  ${row.name}  +${row.points} pts'
+                            : '${row.name}  ${row.timedOut ? 'Time up' : 'Wrong'}  +0 pts',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

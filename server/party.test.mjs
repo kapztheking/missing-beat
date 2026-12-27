@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createGameServer} from './api.mjs';
-import {easyChoices, normalizeRoomCode, songInCategory} from './party.mjs';
+import {easyChoices, normalizeRoomCode, partySpeedPoints, songInCategory} from './party.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('./songs.json', import.meta.url)));
 const songs = catalog.slice(0, 40);
@@ -212,7 +212,9 @@ test('every phone sees the same question, choices, and deadline', async () => {
     const guestReveal = await guest.next((message) => message.phase === 'reveal' || message.phase === 'results');
     assert.equal(reveal.question.answer, song.answer);
     assert.equal(guestReveal.players.find((player) => player.name === 'Bea').lives, 2);
-    assert.equal(reveal.players.find((player) => player.name === 'Ada').score, 100);
+    assert.equal(reveal.players.find((player) => player.name === 'Ada').score, partySpeedPoints(1));
+    assert.equal(reveal.scoring, 'speed');
+    assert.equal(reveal.you.lastRank, 1);
   } finally {
     host.close();
     guest.close();

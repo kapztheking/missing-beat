@@ -7,9 +7,36 @@ export const PARTY_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 export const PARTY_QR_PREFIX = 'MBPARTY:';
 export const PARTY_IDLE_MS = 20 * 60 * 1000;
 export const PARTY_HOST_GRACE_MS = 12 * 1000;
-export const PARTY_REVEAL_MS = 1500;
+export const PARTY_REVEAL_MS = 4000;
 export const PARTY_EASY_MS = 45000;
 export const PARTY_HARD_MS = 30000;
+export const PARTY_PROTOCOL = 2;
+export const PARTY_MODE = 'simultaneous';
+export const PARTY_SCORING = 'speed';
+export const PARTY_SPEED_POINTS = [100, 80, 60, 50, 40, 30, 20, 10];
+
+export function partySpeedPoints(rank) {
+  const place = Number(rank);
+  if (!Number.isInteger(place) || place < 1) return 0;
+  return PARTY_SPEED_POINTS[place - 1] ?? PARTY_SPEED_POINTS.at(-1);
+}
+
+export function partyPlaceLabel(rank) {
+  const place = Number(rank);
+  if (!Number.isInteger(place) || place < 1) return '';
+  const teen = place % 100;
+  if (teen >= 11 && teen <= 13) return `${place}th`;
+  switch (place % 10) {
+    case 1:
+      return `${place}st`;
+    case 2:
+      return `${place}nd`;
+    case 3:
+      return `${place}rd`;
+    default:
+      return `${place}th`;
+  }
+}
 
 const ERAS = ['Classics', '90s', '2000s', '2010s', '2020s', 'TikTok Songs'];
 const GENRES = ['Pop', 'R&B', 'Hip-Hop & Rap', 'Love Songs', 'Rock', 'Country', 'Dance & Club'];
@@ -292,6 +319,8 @@ export class PartyHub {
             score: viewer.score,
             answered: viewer.answered,
             lastCorrect: viewer.lastCorrect,
+            lastRank: viewer.lastRank,
+            lastPoints: viewer.lastPoints,
             eliminated: viewer.lives <= 0,
             left: viewer.left,
           }
@@ -306,6 +335,10 @@ export class PartyHub {
           score: player.score,
           connected: player.connected,
           answered: player.answered,
+          lastCorrect: room.phase === 'reveal' || room.phase === 'results' ? player.lastCorrect : undefined,
+          lastRank: player.lastRank,
+          lastPoints: player.lastPoints,
+          leading: this.#leaderIds(room).includes(player.id),
           eliminated: player.lives <= 0,
           left: player.left,
         })),
@@ -314,7 +347,20 @@ export class PartyHub {
       result: room.phase === 'results' ? room.result : null,
       standings: room.phase === 'results' ? room.standings : null,
       winner: room.phase === 'results' ? room.winner : null,
+      protocol: PARTY_PROTOCOL,
+      mode: PARTY_MODE,
+      scoring: PARTY_SCORING,
+      speedPoints: PARTY_SPEED_POINTS,
+      leaderIds: this.#leaderIds(room),
     };
+  }
+
+  #leaderIds(room) {
+    const seated = room.players.filter((player) => !player.left);
+    if (!seated.length) return [];
+    const top = Math.max(...seated.map((player) => player.score));
+    if (top <= 0) return [];
+    return seated.filter((player) => player.score === top).map((player) => player.id);
   }
 
   #welcome(session, room, player) {
@@ -393,6 +439,8 @@ export class PartyHub {
       eliminationOrder: [],
       lastActive: this.now(),
       hostGoneAt: null,
+      answerSeq: 0,
+      correctCount: 0,
     };
     const player = this.#makePlayer(name);
     room.hostId = player.id;
@@ -479,6 +527,9 @@ export class PartyHub {
       player.answered = false;
       player.answer = null;
       player.lastCorrect = null;
+      player.lastRank = null;
+      player.lastPoints = 0;
+      player.answerSeq = 0;
     }
     this.#touch(room);
     this.#dealQuestion(room, this.now());
@@ -510,10 +561,15 @@ export class PartyHub {
     room.phase = 'question';
     room.deadline = now + (room.difficulty === 'hard' ? this.hardMs : this.easyMs);
     room.revealUntil = 0;
+    room.answerSeq = 0;
+    room.correctCount = 0;
     for (const player of room.players) {
       player.answered = player.lives <= 0 || player.left;
       player.answer = null;
       player.lastCorrect = null;
+      player.lastRank = null;
+      player.lastPoints = 0;
+      player.answerSeq = 0;
     }
     this.#broadcast(room);
   }
@@ -526,6 +582,20 @@ export class PartyHub {
     if (typeof body.value !== 'string' || body.value.length > 100) throw new Error('Invalid answer');
     player.answered = true;
     player.answer = body.value;
+    player.answerSeq = ++room.answerSeq;
+    const correct = answersMatch(player.answer, room.question.answer, room.difficulty);
+    player.lastCorrect = correct;
+    if (correct) {
+      room.correctCount += 1;
+      player.lastRank = room.correctCount;
+      player.lastPoints = partySpeedPoints(player.lastRank);
+      player.score += player.lastPoints;
+      player.streak += 1;
+    } else {
+      player.lastRank = null;
+      player.lastPoints = 0;
+      player.streak = 0;
+    }
     this.#touch(room);
     const waiting = this.#living(room).filter((entry) => !entry.answered);
     if (!waiting.length) this.#resolveQuestion(room, this.now());
@@ -537,13 +607,14 @@ export class PartyHub {
     const results = [];
     for (const player of this.#living(room)) {
       const timedOut = !player.answered;
-      const correct = !timedOut && answersMatch(player.answer, room.question.answer, room.difficulty);
-      player.lastCorrect = correct;
-      if (correct) {
-        player.streak += 1;
-        player.score += 100;
-      } else {
+      const correct = !timedOut && player.lastCorrect === true;
+      if (timedOut) {
+        player.lastCorrect = false;
+        player.lastRank = null;
+        player.lastPoints = 0;
         player.streak = 0;
+      }
+      if (!correct) {
         player.lives = Math.max(0, player.lives - 1);
         if (player.lives <= 0 && !room.eliminationOrder.includes(player.id)) {
           room.eliminationOrder.push(player.id);
@@ -554,15 +625,25 @@ export class PartyHub {
         name: player.name,
         correct,
         timedOut,
+        rank: correct ? player.lastRank : null,
+        points: correct ? player.lastPoints : 0,
+        score: player.score,
         lives: player.lives,
         eliminated: player.lives <= 0,
       });
     }
+    const placements = [...results].sort((a, b) => {
+      if (a.correct !== b.correct) return a.correct ? -1 : 1;
+      if (a.correct && b.correct) return (a.rank ?? 99) - (b.rank ?? 99);
+      if (a.timedOut !== b.timedOut) return a.timedOut ? 1 : -1;
+      return a.name.localeCompare(b.name);
+    });
     room.lastReveal = {
       answer: room.question.answer,
       title: room.question.title,
       artist: room.question.artist,
       results,
+      placements,
     };
     room.phase = 'reveal';
     room.revealUntil = now + this.revealMs;
@@ -730,6 +811,9 @@ export class PartyHub {
       answered: false,
       answer: null,
       lastCorrect: null,
+      lastRank: null,
+      lastPoints: 0,
+      answerSeq: 0,
       left: false,
       socket: null,
       disconnectedAt: null,
