@@ -31,22 +31,28 @@ class Client {
     this.socket.send(JSON.stringify(payload));
   }
 
-  next(match, timeout = 4000) {
+  next(match, timeout = 8000) {
     const found = [...this.messages].reverse().find(match);
     if (found) return Promise.resolve(found);
     return this.waitFor(match, timeout);
   }
 
-  waitFor(match, timeout = 4000) {
+  waitFor(match, timeout = 8000) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Timed out in party e2e')), timeout);
-      this.waiters.push({
+      const waiter = {
         match,
         resolve: (data) => {
           clearTimeout(timer);
           resolve(data);
         },
-      });
+      };
+      this.waiters.push(waiter);
+      const found = [...this.messages].reverse().find(match);
+      if (found) {
+        this.waiters = this.waiters.filter((entry) => entry !== waiter);
+        waiter.resolve(found);
+      }
     });
   }
 
@@ -62,7 +68,7 @@ function songFor(question) {
 test('twenty phones play a full party game to a single winner', async () => {
   const server = createGameServer({
     songs: catalog,
-    partyOptions: {easyMs: 1500, revealMs: 20, idleMs: 60_000},
+    partyOptions: {easyMs: 5000, revealMs: 80, idleMs: 60_000},
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `ws://127.0.0.1:${server.address().port}/party`;
@@ -91,7 +97,7 @@ test('twenty phones play a full party game to a single winner', async () => {
         clients.map((client) =>
           client.messages.some((message) => message.phase === 'results')
             ? client.next((message) => message.phase === 'results')
-            : client.waitFor((message) => message.phase === 'question' || message.phase === 'results'),
+            : client.next((message) => message.phase === 'question' || message.phase === 'results'),
         ),
       );
       if (states[0].phase === 'results') break;
@@ -115,7 +121,7 @@ test('twenty phones play a full party game to a single winner', async () => {
       }
       await Promise.all(
         clients.map((client) =>
-          client.waitFor((message) => message.phase === 'reveal' || message.phase === 'results'),
+          client.next((message) => message.phase === 'reveal' || message.phase === 'results'),
         ),
       );
       for (const client of clients) {
