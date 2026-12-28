@@ -484,8 +484,13 @@ void main() {
 
     client.inject(twentyPlayerState(phase: 'question', host: true, answered: true));
     await tester.pump();
-    expect(find.byKey(const ValueKey('party-player-p1')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-leader')),
+      -80,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const ValueKey('party-leader')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-player-p1')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('party-player-p20')),
       80,
@@ -517,6 +522,11 @@ void main() {
 
     client.inject(twentyPlayerState(phase: 'results', host: true));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-result')),
+      -80,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const ValueKey('party-result')), findsOneWidget);
     expect(find.byKey(const ValueKey('party-podium-p1')), findsOneWidget);
     await tester.scrollUntilVisible(
