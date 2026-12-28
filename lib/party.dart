@@ -54,6 +54,9 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
     final profile = ProfileStore.active;
     if (profile.hasName) name.text = profile.displayName;
     _sub = client.messages.listen(_onMessage);
+    if (widget.client != null || gameApiEnabled) {
+      unawaited(client.warmUp());
+    }
     clock = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted || room?.question == null) return;
       final left = room!.question!.deadline - DateTime.now().millisecondsSinceEpoch;
@@ -88,24 +91,32 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
     }
     if (message['type'] == 'pong') return;
     if (message['code'] != null) {
-      final snapshot = PartySnapshot.fromJson(message);
-      setState(() {
-        room = snapshot;
-        error = '';
-        busy = false;
-        remainingMs = snapshot.question?.remainingMs ?? 0;
-        difficulty = snapshot.difficulty;
-        category = snapshot.category;
-      });
-      _syncMusic(snapshot);
-      if (snapshot.phase == 'reveal') {
-        final correct = snapshot.you?['lastCorrect'] == true;
-        if (GameMusic.instance.sfxOn) {
-          HapticFeedback.mediumImpact();
-          SystemSound.play(
-              correct ? SystemSoundType.click : SystemSoundType.alert);
+      try {
+        final snapshot = PartySnapshot.fromJson(message);
+        setState(() {
+          room = snapshot;
+          error = '';
+          busy = false;
+          remainingMs = snapshot.question?.remainingMs ?? 0;
+          difficulty = snapshot.difficulty;
+          category = snapshot.category;
+        });
+        _syncMusic(snapshot);
+        if (snapshot.phase == 'reveal') {
+          final correct = snapshot.you?['lastCorrect'] == true;
+          if (GameMusic.instance.sfxOn) {
+            HapticFeedback.mediumImpact();
+            SystemSound.play(
+                correct ? SystemSoundType.click : SystemSoundType.alert);
+          }
         }
+      } catch (_) {
+        setState(() {
+          error = 'Could not read the room update. Try again.';
+          busy = false;
+        });
       }
+      return;
     }
   }
 
@@ -144,7 +155,7 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
     } catch (err) {
       if (mounted) {
         setState(() {
-          error = err.toString();
+          error = friendlyPartyError(err);
           busy = false;
         });
       }
@@ -245,6 +256,17 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
                       ..._results(snapshot)
                     else
                       ..._play(snapshot),
+                    if (busy) ...[
+                      const SizedBox(height: 12),
+                      const LinearProgressIndicator(
+                          key: ValueKey('party-connecting-bar')),
+                      const SizedBox(height: 8),
+                      const Text(
+                        partyConnectingMessage,
+                        key: ValueKey('party-connecting'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     if (error.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
@@ -252,7 +274,6 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
                             key: const ValueKey('party-error'),
                             style: const TextStyle(color: Colors.orangeAccent)),
                       ),
-                    if (busy) const LinearProgressIndicator(),
                   ],
                 ),
                 if (snapshot?.phase == 'reveal')
@@ -309,10 +330,12 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
       const SizedBox(height: 12),
       if (hosting) ..._hostSetup(compact) else ..._joinSetup(),
       TextButton(
-        onPressed: () => setState(() {
-          hosting = false;
-          joining = false;
-        }),
+        onPressed: busy
+            ? null
+            : () => setState(() {
+                  hosting = false;
+                  joining = false;
+                }),
         child: const Text('Back'),
       ),
     ];
@@ -386,17 +409,20 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
           spacing: 8,
           runSpacing: 8,
           children: [
-            ActionChip(
+            _decadeChip(
               key: ValueKey('party-genre-all-$expandedGenre'),
-              label: Text('All ${genreShortLabel(expandedGenre!)}'),
-              onPressed: () => setState(() => category = expandedGenre!),
+              label: 'All ${genreShortLabel(expandedGenre!)}',
+              selected: category == expandedGenre,
+              onSelected: () => setState(() => category = expandedGenre!),
             ),
             for (final decade in playableGenreDecades(expandedGenre!))
-              ActionChip(
+              _decadeChip(
                 key: ValueKey('party-genre-decade-$expandedGenre-$decade'),
-                label: Text(decade),
-                onPressed: () => setState(
-                    () => category = genreDecadeCategory(expandedGenre!, decade)),
+                label: decade,
+                selected:
+                    category == genreDecadeCategory(expandedGenre!, decade),
+                onSelected: () => setState(() =>
+                    category = genreDecadeCategory(expandedGenre!, decade)),
               ),
           ],
         ),
@@ -408,9 +434,32 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             minimumSize: const Size.fromHeight(52),
             backgroundColor: const Color(0xffc026d3)),
         onPressed: busy ? null : _host,
-        child: const Text('Create room'),
+        child: busy
+            ? const _PartyBusyLabel(label: 'Creating room…')
+            : const Text('Create room'),
       ),
     ];
+  }
+
+  Widget _decadeChip({
+    required Key key,
+    required String label,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
+    return FilterChip(
+      key: key,
+      label: Text(label),
+      selected: selected,
+      showCheckmark: true,
+      selectedColor: const Color(0xffc026d3),
+      checkmarkColor: Colors.white,
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : null,
+        fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+      ),
+      onSelected: busy ? null : (_) => onSelected(),
+    );
   }
 
   List<Widget> _joinSetup() {
@@ -431,7 +480,9 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
         key: const ValueKey('party-join-submit'),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         onPressed: busy ? null : _join,
-        child: const Text('Join room'),
+        child: busy
+            ? const _PartyBusyLabel(label: 'Joining room…')
+            : const Text('Join room'),
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(
@@ -868,5 +919,30 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
         const Text('Waiting for the host to start another game.',
             textAlign: TextAlign.center),
     ];
+  }
+}
+
+class _PartyBusyLabel extends StatelessWidget {
+  const _PartyBusyLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(label),
+      ],
+    );
   }
 }

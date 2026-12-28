@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:missing_beat/party.dart';
@@ -10,6 +12,9 @@ class FakePartyClient extends PartyClient {
   FakePartyClient() : super(api: 'http://party.test');
 
   final sent = <Map<String, dynamic>>[];
+
+  @override
+  Future<void> warmUp() async {}
 
   @override
   Future<void> connect() async {}
@@ -43,6 +48,37 @@ class FakePartyClient extends PartyClient {
 
   @override
   Future<void> close() async {}
+}
+
+class SlowPartyClient extends FakePartyClient {
+  final gate = Completer<void>();
+
+  @override
+  Future<void> create({
+    required String name,
+    required String difficulty,
+    required String category,
+  }) async {
+    await gate.future;
+    return super.create(
+        name: name, difficulty: difficulty, category: category);
+  }
+}
+
+class FailingPartyClient extends FakePartyClient {
+  @override
+  Future<void> create({
+    required String name,
+    required String difficulty,
+    required String category,
+  }) async {
+    throw Exception(partyUnreachableMessage);
+  }
+
+  @override
+  Future<void> join({required String name, required String code}) async {
+    throw Exception(partyUnreachableMessage);
+  }
 }
 
 Map<String, dynamic> lobbyState({
@@ -105,6 +141,13 @@ void main() {
     expect(isPartyCode('WIXY'), isFalse);
     expect(partySocketUrl('https://example.test'), 'wss://example.test/party');
     expect(partySocketUrl('http://127.0.0.1:8080'), 'ws://127.0.0.1:8080/party');
+    expect(partyHealthUrl('https://example.test/'), 'https://example.test/health');
+    expect(partyHealthUrl('http://127.0.0.1:8080'), 'http://127.0.0.1:8080/health');
+    expect(friendlyPartyError(Exception('Room not found')), 'Room not found');
+    expect(
+      friendlyPartyError(TimeoutException('late')),
+      partyUnreachableMessage,
+    );
   });
 
   test('speed ranks award a decreasing point scale', () {
@@ -178,6 +221,89 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('party-code')), findsOneWidget);
     expect(find.byKey(const ValueKey('party-scan')), findsOneWidget);
+  });
+
+  testWidgets('R&B decade chips show a clear selected default', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = FakePartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    await tester.tap(find.byKey(const ValueKey('party-host')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('party-category')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('R&B').last);
+    await tester.pumpAndSettle();
+    final allRnB = tester.widget<FilterChip>(
+        find.byKey(const ValueKey('party-genre-all-R&B')));
+    expect(allRnB.selected, isTrue);
+    await tester.tap(find.byKey(const ValueKey('party-genre-decade-R&B-90s')));
+    await tester.pump();
+    expect(
+      tester
+          .widget<FilterChip>(
+              find.byKey(const ValueKey('party-genre-decade-R&B-90s')))
+          .selected,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<FilterChip>(find.byKey(const ValueKey('party-genre-all-R&B')))
+          .selected,
+      isFalse,
+    );
+    await tester.tap(find.byKey(const ValueKey('party-create')));
+    await tester.pump();
+    expect(client.sent.single['category'], 'R&B · 90s');
+  });
+
+  testWidgets('creating a room shows connecting feedback until welcome',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = SlowPartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    await tester.tap(find.byKey(const ValueKey('party-host')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('party-name')), 'Kapz');
+    await tester.tap(find.byKey(const ValueKey('party-create')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-connecting')), findsOneWidget);
+    expect(find.text(partyConnectingMessage), findsOneWidget);
+    expect(find.text('Creating room…'), findsOneWidget);
+    client.gate.complete();
+    await tester.pump();
+    client.inject(lobbyState(host: true));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-room-code')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-connecting')), findsNothing);
+  });
+
+  testWidgets('create and join failures reset the button and show an error',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = FailingPartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    await tester.tap(find.byKey(const ValueKey('party-host')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('party-create')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-error')), findsOneWidget);
+    expect(find.text(partyUnreachableMessage), findsOneWidget);
+    expect(find.text('Create room'), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-connecting')), findsNothing);
+    await tester.tap(find.text('Back'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('party-join')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('party-code')), 'WXYZ');
+    await tester.tap(find.byKey(const ValueKey('party-join-submit')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(partyUnreachableMessage), findsOneWidget);
+    expect(find.text('Join room'), findsOneWidget);
   });
 
   testWidgets('host lobby shows the room code and QR', (tester) async {
