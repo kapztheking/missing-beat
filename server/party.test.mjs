@@ -120,6 +120,39 @@ test('genre decade categories filter the party deck', () => {
   assert.equal(songInCategory(sample, 'Country · 90s'), false);
 });
 
+test('R&B and decade rooms can be hosted, joined, and started', async () => {
+  const decades = ['R&B', 'R&B · 80s', 'R&B · 90s', 'R&B · 2000s', 'R&B · 2010s', 'R&B · 2020s'];
+  for (const category of decades) {
+    const pool = catalog.filter((song) => songInCategory(song, category));
+    assert.ok(pool.length >= 20, `${category} ${pool.length}`);
+  }
+  const {server, url} = await listen({songs: catalog});
+  const host = new Client(url);
+  const guest = new Client(url);
+  try {
+    await Promise.all([host.ready, guest.ready]);
+    host.send({type: 'create', name: 'Kapz', difficulty: 'easy', category: 'R&B'});
+    const created = await host.next((message) => message.type === 'welcome');
+    assert.equal(created.category, 'R&B');
+    guest.send({type: 'join', code: created.code, name: 'Bea'});
+    await guest.next((message) => message.type === 'welcome');
+    host.send({type: 'configure', category: 'R&B · 90s'});
+    const configured = await host.next((message) => message.category === 'R&B · 90s');
+    assert.equal(configured.category, 'R&B · 90s');
+    host.send({type: 'start'});
+    const question = await host.next((message) => message.phase === 'question');
+    const song = catalog.find(
+      (entry) => entry.clue === question.question.clue && entry.artist === question.question.artist,
+    );
+    assert.ok(song);
+    assert.equal(songInCategory(song, 'R&B · 90s'), true);
+  } finally {
+    host.close();
+    guest.close();
+    await close(server);
+  }
+});
+
 test('host creates a room, guests join, lobby stays live, late join is blocked', async () => {
   const {server, url} = await listen();
   const host = new Client(url);

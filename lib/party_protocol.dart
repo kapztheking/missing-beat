@@ -67,6 +67,52 @@ String partySocketUrl(String api) {
   ).toString();
 }
 
+String partyHealthUrl(String api) {
+  final uri = Uri.parse(api.trim());
+  return Uri(
+    scheme: uri.scheme,
+    host: uri.host,
+    port: uri.hasPort ? uri.port : null,
+    path: '/health',
+  ).toString();
+}
+
+const partyConnectingMessage =
+    'Connecting to server… waking up can take up to a minute';
+
+const partyUnreachableMessage =
+    'Could not reach the Party Room server. Check your connection and try again.';
+
+String friendlyPartyError(Object error) {
+  var text = error.toString().trim();
+  if (text.startsWith('Exception: ')) {
+    text = text.substring('Exception: '.length);
+  }
+  if (text.startsWith('TimeoutException') ||
+      text.contains('SocketException') ||
+      text.contains('WebSocketChannelException') ||
+      text.contains('Connection closed') ||
+      text.contains('Connection failed')) {
+    return partyUnreachableMessage;
+  }
+  return text.isEmpty ? partyUnreachableMessage : text;
+}
+
+bool isRetryablePartyError(Object error) {
+  final text = error.toString().toLowerCase();
+  const fatal = [
+    'room not found',
+    'already started',
+    'taken',
+    'full',
+    'enter a name',
+    'enter the 4-letter',
+    'capacity reached',
+    'invalid',
+  ];
+  return !fatal.any(text.contains);
+}
+
 class PartyPlayer {
   final String id;
   final String name;
