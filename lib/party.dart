@@ -273,7 +273,7 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         const Text(
-            'Up to 8 phones. Same question at the same time. Fastest correct answers score more. 3 lives, last player standing.'),
+            'Up to 20 phones. Same question at the same time. Fastest correct answers score more. 3 lives, last player standing.'),
         const SizedBox(height: 20),
         FilledButton(
           key: const ValueKey('party-host'),
@@ -485,15 +485,17 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             textAlign: TextAlign.center),
       ],
       const SizedBox(height: 16),
-      Text('${snapshot.players.length} / $partyMaxPlayers players',
+      Text('${snapshot.players.length} / ${snapshot.maxPlayers} players',
           style: const TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
       for (final player in snapshot.players)
         ListTile(
           key: ValueKey('party-lobby-${player.id}'),
           dense: true,
+          visualDensity: VisualDensity.compact,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
           leading: Icon(player.connected ? Icons.phone_iphone : Icons.phone_disabled),
-          title: Text(player.name),
+          title: Text(player.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Text(player.host ? 'Host' : (player.connected ? 'Ready' : 'Away')),
         ),
       if (snapshot.isHost)
@@ -515,17 +517,19 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
 
   List<Widget> _scoreboard(PartySnapshot snapshot) {
     final compact = MediaQuery.sizeOf(context).width < 360 || snapshot.players.length > 4;
+    final crowded = snapshot.players.length > 8;
     return [
       for (var row = 0; row < (snapshot.players.length / 2).ceil(); row++)
         Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: EdgeInsets.only(bottom: crowded ? 4 : 6),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var col = 0; col < 2; col++) ...[
-                if (col == 1) const SizedBox(width: 6),
+                if (col == 1) SizedBox(width: crowded ? 4 : 6),
                 Expanded(
                   child: row * 2 + col < snapshot.players.length
-                      ? _chip(snapshot.players[row * 2 + col], compact)
+                      ? _chip(snapshot.players[row * 2 + col], compact, crowded)
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -535,13 +539,14 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
     ];
   }
 
-  Widget _chip(PartyPlayer player, bool compact) {
+  Widget _chip(PartyPlayer player, bool compact, bool crowded) {
     final leading = player.leading;
     return Opacity(
       opacity: player.eliminated ? 0.55 : 1,
       child: Container(
         key: ValueKey('party-player-${player.id}'),
-        padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? 6 : 8),
+        padding: EdgeInsets.symmetric(
+            horizontal: crowded ? 6 : 8, vertical: crowded ? 4 : (compact ? 6 : 8)),
         decoration: BoxDecoration(
           color: player.answered && !player.eliminated
               ? const Color(0xff7c3aed)
@@ -556,13 +561,21 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             Text(player.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: TextStyle(
+                    fontSize: crowded ? 13 : 14,
                     fontWeight: FontWeight.w800,
                     decoration:
                         player.eliminated ? TextDecoration.lineThrough : null)),
             Text(player.eliminated ? 'OUT' : battleLivesLabel(player.lives),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text('${player.score} pts', style: const TextStyle(fontSize: 12)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: crowded ? 12 : 14, fontWeight: FontWeight.w800)),
+            Text('${player.score} pts',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: crowded ? 11 : 12)),
             if (leading)
               Text('LEAD',
                   key: ValueKey('party-lead-${player.id}'),
@@ -572,6 +585,8 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
                       color: Color(0xfffbbf24))),
             if (player.lastRank != null)
               Text(partyPlaceLabel(player.lastRank!),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
           ],
         ),
@@ -591,6 +606,8 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
             snapshot.leaderLabel,
             key: const ValueKey('party-leader'),
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -785,6 +802,8 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
                             ? '${partyPlaceLabel(row.rank ?? 0)}  ${row.name}  +${row.points} pts'
                             : '${row.name}  ${row.timedOut ? 'Time up' : 'Wrong'}  +0 pts',
                         textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 16),
                       ),
                     ),
@@ -816,13 +835,23 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
           child: Row(
             children: [
               SizedBox(
-                  width: 48,
+                  width: 40,
                   child: Text('${row.place}',
                       style: const TextStyle(fontWeight: FontWeight.w800))),
-              Expanded(child: Text(row.name)),
-              Text(row.eliminated
-                  ? 'OUT · ${row.score} pts'
-                  : '${battleLivesLabel(row.lives)} · ${row.score} pts'),
+              Expanded(
+                  child: Text(row.name,
+                      maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  row.eliminated
+                      ? 'OUT · ${row.score} pts'
+                      : '${battleLivesLabel(row.lives)} · ${row.score} pts',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                ),
+              ),
             ],
           ),
         ),

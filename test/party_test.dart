@@ -108,20 +108,37 @@ void main() {
   });
 
   test('speed ranks award a decreasing point scale', () {
-    expect(partySpeedPoints, [100, 80, 60, 50, 40, 30, 20, 10]);
+    expect(partyMaxPlayers, 20);
+    expect(partyMinPlayers, 2);
+    expect(partySpeedPoints, [
+      100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 11,
+      10,
+    ]);
+    expect(partySpeedPoints.length, 20);
+    for (var rank = 1; rank < partySpeedPoints.length; rank++) {
+      expect(partySpeedPoints[rank], lessThan(partySpeedPoints[rank - 1]));
+      expect(partySpeedPoints[rank], greaterThanOrEqualTo(10));
+    }
     expect(partySpeedPointsForRank(1), 100);
-    expect(partySpeedPointsForRank(2), 80);
-    expect(partySpeedPointsForRank(3), 60);
+    expect(partySpeedPointsForRank(2), 95);
+    expect(partySpeedPointsForRank(3), 90);
+    expect(partySpeedPointsForRank(9), 60);
+    expect(partySpeedPointsForRank(20), 10);
     expect(partyPlaceLabel(1), '1st');
     expect(partyPlaceLabel(2), '2nd');
     expect(partyPlaceLabel(3), '3rd');
+    expect(partyPlaceLabel(20), '20th');
     expect(
       partyCorrectHeadline(correct: true, rank: 1, points: 100),
       'Correct! 1st (+100 pts)',
     );
     expect(
-      partyCorrectHeadline(correct: true, rank: 2, points: 80),
-      'Correct! 2nd (+80 pts)',
+      partyCorrectHeadline(correct: true, rank: 2, points: 95),
+      'Correct! 2nd (+95 pts)',
+    );
+    expect(
+      partyCorrectHeadline(correct: true, rank: 20, points: 10),
+      'Correct! 20th (+10 pts)',
     );
     expect(partyCorrectHeadline(correct: false), 'Wrong');
   });
@@ -340,11 +357,11 @@ void main() {
           'name': 'Bea',
           'host': false,
           'lives': 3,
-          'score': 80,
+          'score': 95,
           'connected': true,
           'answered': true,
           'lastRank': 2,
-          'lastPoints': 80,
+          'lastPoints': 95,
           'leading': false,
           'eliminated': false,
         },
@@ -383,8 +400,8 @@ void main() {
             'correct': true,
             'timedOut': false,
             'rank': 2,
-            'points': 80,
-            'score': 80,
+            'points': 95,
+            'score': 95,
             'lives': 3,
             'eliminated': false,
           },
@@ -398,7 +415,7 @@ void main() {
     expect(find.text('Ada'), findsWidgets);
     expect(find.text('Sweet Caroline — Neil Diamond'), findsOneWidget);
     expect(find.text('1st  Ada  +100 pts'), findsOneWidget);
-    expect(find.text('2nd  Bea  +80 pts'), findsOneWidget);
+    expect(find.text('2nd  Bea  +95 pts'), findsOneWidget);
     expect(find.byKey(const ValueKey('party-result')), findsNothing);
 
     client.inject({
@@ -432,4 +449,191 @@ void main() {
     await tester.pump();
     expect(client.sent.last['type'], 'playAgain');
   });
+
+  testWidgets('party entry copy advertises twenty phones', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = FakePartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    expect(find.textContaining('Up to 20 phones'), findsOneWidget);
+    expect(find.textContaining('Up to 8 phones'), findsNothing);
+  });
+
+  testWidgets('twenty-player lobby, scoreboard, placements, and standings fit a phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = FakePartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    client.inject(twentyPlayerState(phase: 'lobby', host: true));
+    await tester.pump();
+    expect(find.text('20 / 20 players'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-lobby-p20')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-lobby-p20')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-start')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-start')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    client.inject(twentyPlayerState(phase: 'question', host: true, answered: true));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-leader')),
+      -80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-leader')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-player-p1')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-player-p20')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-player-p20')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-question')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-question')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    client.inject(twentyPlayerState(phase: 'reveal', host: true, answered: true));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-feedback')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-round-p1')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-round-p20')),
+      60,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('party-feedback')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('20th  Player20  +10 pts'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    client.inject(twentyPlayerState(phase: 'results', host: true));
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-result')),
+      -80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-result')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-podium-p1')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-podium-p20')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-podium-p20')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-play-again')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Map<String, dynamic> twentyPlayerState({
+  required String phase,
+  required bool host,
+  bool answered = false,
+}) {
+  final players = [
+    for (var i = 1; i <= 20; i++)
+      {
+        'id': 'p$i',
+        'name': 'Player$i',
+        'host': i == 1,
+        'lives': 3,
+        'score': answered ? partySpeedPointsForRank(i) : 0,
+        'connected': true,
+        'answered': answered,
+        'lastRank': answered ? i : null,
+        'lastPoints': answered ? partySpeedPointsForRank(i) : 0,
+        'leading': answered && i == 1,
+        'eliminated': false,
+      },
+  ];
+  return {
+    'type': host ? 'welcome' : 'state',
+    'token': 'token-1',
+    'code': 'WXYZ',
+    'qr': 'MBPARTY:WXYZ',
+    'phase': phase,
+    'hostId': 'p1',
+    'difficulty': 'easy',
+    'category': 'All',
+    'protocol': 2,
+    'scoring': 'speed',
+    'maxPlayers': 20,
+    'minPlayers': 2,
+    'leaderIds': answered ? ['p1'] : <String>[],
+    'you': {
+      'id': host ? 'p1' : 'p2',
+      'name': host ? 'Player1' : 'Player2',
+      'host': host,
+      'lives': 3,
+      'score': answered ? 100 : 0,
+      'answered': answered,
+      'lastCorrect': answered ? true : null,
+      'lastRank': answered ? 1 : null,
+      'lastPoints': answered ? 100 : 0,
+      'eliminated': false,
+    },
+    'players': players,
+    if (phase == 'question' || phase == 'reveal')
+      'question': {
+        'index': 0,
+        'clue': 'Sweet ___',
+        'artist': 'Neil Diamond',
+        'category': 'Classics',
+        'mask': '_ _ _ _ _ _ _ _',
+        'choices': ['Caroline', 'American', 'Michelle', 'Yesterday'],
+        'deadline': DateTime.now().millisecondsSinceEpoch + 45000,
+        'remainingMs': 45000,
+        if (phase == 'reveal') 'answer': 'Caroline',
+        if (phase == 'reveal') 'title': 'Sweet Caroline',
+      },
+    if (phase == 'reveal')
+      'reveal': {
+        'answer': 'Caroline',
+        'title': 'Sweet Caroline',
+        'artist': 'Neil Diamond',
+        'placements': [
+          for (var i = 1; i <= 20; i++)
+            {
+              'id': 'p$i',
+              'name': 'Player$i',
+              'correct': true,
+              'timedOut': false,
+              'rank': i,
+              'points': partySpeedPointsForRank(i),
+              'score': partySpeedPointsForRank(i),
+              'lives': 3,
+              'eliminated': false,
+            },
+        ],
+      },
+    if (phase == 'results') 'result': 'Player1 wins',
+    if (phase == 'results') 'winner': 'Player1',
+    if (phase == 'results')
+      'standings': [
+        for (var i = 1; i <= 20; i++)
+          {
+            'id': 'p$i',
+            'name': 'Player$i',
+            'score': 200 - i,
+            'lives': i == 1 ? 2 : 0,
+            'place': i,
+            'eliminated': i != 1,
+          },
+      ],
+  };
 }

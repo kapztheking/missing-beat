@@ -164,12 +164,13 @@ test('duplicate names, full rooms, and missing rooms are rejected', async () => 
     await dup.ready;
     dup.send({type: 'join', code: created.code, name: 'ada'});
     assert.match((await dup.next((message) => message.type === 'error')).error, /taken/i);
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 19; i++) {
       const guest = new Client(url);
       clients.push(guest);
       await guest.ready;
       guest.send({type: 'join', code: created.code, name: `P${i}`});
-      await guest.next((message) => message.type === 'welcome');
+      const joined = await guest.next((message) => message.type === 'welcome', 4000);
+      assert.equal(joined.players.length, i + 2);
     }
     const extra = new Client(url);
     clients.push(extra);

@@ -31,22 +31,28 @@ class Client {
     this.socket.send(JSON.stringify(payload));
   }
 
-  next(match, timeout = 4000) {
+  next(match, timeout = 8000) {
     const found = [...this.messages].reverse().find(match);
     if (found) return Promise.resolve(found);
     return this.waitFor(match, timeout);
   }
 
-  waitFor(match, timeout = 4000) {
+  waitFor(match, timeout = 8000) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Timed out in party e2e')), timeout);
-      this.waiters.push({
+      const waiter = {
         match,
         resolve: (data) => {
           clearTimeout(timer);
           resolve(data);
         },
-      });
+      };
+      this.waiters.push(waiter);
+      const found = [...this.messages].reverse().find(match);
+      if (found) {
+        this.waiters = this.waiters.filter((entry) => entry !== waiter);
+        waiter.resolve(found);
+      }
     });
   }
 
@@ -59,14 +65,17 @@ function songFor(question) {
   return catalog.find((song) => song.clue === question.clue && song.artist === question.artist);
 }
 
-test('eight phones play a full party game to a single winner', async () => {
+test('twenty phones play a full party game to a single winner', async () => {
   const server = createGameServer({
     songs: catalog,
-    partyOptions: {easyMs: 1500, revealMs: 20, idleMs: 60_000},
+    partyOptions: {easyMs: 5000, revealMs: 80, idleMs: 60_000},
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `ws://127.0.0.1:${server.address().port}/party`;
-  const names = ['Ada', 'Bea', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal'];
+  const names = [
+    'Ada', 'Bea', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jan',
+    'Kit', 'Lou', 'Max', 'Ned', 'Ora', 'Pip', 'Quin', 'Rae', 'Sol', 'Tess',
+  ];
   const clients = names.map(() => new Client(url));
   try {
     await Promise.all(clients.map((client) => client.ready));
@@ -77,8 +86,9 @@ test('eight phones play a full party game to a single winner', async () => {
       clients[i].send({type: 'join', code: created.qr, name: names[i]});
       await clients[i].next((message) => message.type === 'welcome');
     }
-    const lobby = await clients[0].next((message) => message.players.length === 8);
+    const lobby = await clients[0].next((message) => message.players.length === 20);
     assert.equal(lobby.phase, 'lobby');
+    assert.equal(lobby.maxPlayers, 20);
     clients[0].send({type: 'start'});
     const seen = new Set();
     let guard = 0;
@@ -87,7 +97,7 @@ test('eight phones play a full party game to a single winner', async () => {
         clients.map((client) =>
           client.messages.some((message) => message.phase === 'results')
             ? client.next((message) => message.phase === 'results')
-            : client.waitFor((message) => message.phase === 'question' || message.phase === 'results'),
+            : client.next((message) => message.phase === 'question' || message.phase === 'results'),
         ),
       );
       if (states[0].phase === 'results') break;
@@ -111,7 +121,7 @@ test('eight phones play a full party game to a single winner', async () => {
       }
       await Promise.all(
         clients.map((client) =>
-          client.waitFor((message) => message.phase === 'reveal' || message.phase === 'results'),
+          client.next((message) => message.phase === 'reveal' || message.phase === 'results'),
         ),
       );
       for (const client of clients) {
@@ -123,12 +133,12 @@ test('eight phones play a full party game to a single winner', async () => {
       assert.equal(state.result, 'Ada wins');
       assert.equal(state.winner, 'Ada');
       assert.equal(state.standings[0].name, 'Ada');
-      assert.equal(state.standings.length, 8);
+      assert.equal(state.standings.length, 20);
       assert.ok(state.standings.slice(1).every((row) => row.eliminated));
     }
     const places = results[0].standings.map((row) => row.name);
     assert.equal(places[0], 'Ada');
-    assert.deepEqual(new Set(places).size, 8);
+    assert.deepEqual(new Set(places).size, 20);
     assert.ok(seen.size >= 3);
   } finally {
     for (const client of clients) client.close();

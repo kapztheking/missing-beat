@@ -1,8 +1,10 @@
 const partyQrPrefix = 'MBPARTY:';
-const partyMaxPlayers = 8;
+const partyMaxPlayers = 20;
 const partyMinPlayers = 2;
 const partyProtocol = 2;
-const partySpeedPoints = [100, 80, 60, 50, 40, 30, 20, 10];
+const partySpeedPoints = [
+  100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 11, 10,
+];
 
 int partySpeedPointsForRank(int rank) {
   if (rank < 1) return 0;
@@ -230,6 +232,8 @@ class PartySnapshot {
   final int protocol;
   final String scoring;
   final List<String> leaderIds;
+  final int maxPlayers;
+  final int minPlayers;
 
   const PartySnapshot({
     required this.code,
@@ -249,6 +253,8 @@ class PartySnapshot {
     this.protocol = 1,
     this.scoring = 'flat',
     this.leaderIds = const [],
+    this.maxPlayers = partyMaxPlayers,
+    this.minPlayers = partyMinPlayers,
   });
 
   bool get isHost => you?['host'] == true;
@@ -316,5 +322,7 @@ class PartySnapshot {
         leaderIds: [
           for (final id in (json['leaderIds'] as List? ?? const [])) '$id',
         ],
+        maxPlayers: (json['maxPlayers'] as num?)?.toInt() ?? partyMaxPlayers,
+        minPlayers: (json['minPlayers'] as num?)?.toInt() ?? partyMinPlayers,
       );
 }

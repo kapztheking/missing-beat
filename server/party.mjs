@@ -1,6 +1,6 @@
 import {randomInt, randomUUID} from 'node:crypto';
 
-export const PARTY_MAX_PLAYERS = 8;
+export const PARTY_MAX_PLAYERS = 20;
 export const PARTY_MIN_PLAYERS = 2;
 export const PARTY_STARTING_LIVES = 3;
 export const PARTY_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -13,7 +13,11 @@ export const PARTY_HARD_MS = 30000;
 export const PARTY_PROTOCOL = 2;
 export const PARTY_MODE = 'simultaneous';
 export const PARTY_SCORING = 'speed';
-export const PARTY_SPEED_POINTS = [100, 80, 60, 50, 40, 30, 20, 10];
+// 1st scores 100, then 5 fewer points per place through 18th (15), with 19th
+// at 11 and 20th at the 10-point floor so every rank stays strictly decreasing.
+export const PARTY_SPEED_POINTS = [
+  100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 11, 10,
+];
 
 export function partySpeedPoints(rank) {
   const place = Number(rank);
@@ -351,6 +355,8 @@ export class PartyHub {
       mode: PARTY_MODE,
       scoring: PARTY_SCORING,
       speedPoints: PARTY_SPEED_POINTS,
+      maxPlayers: PARTY_MAX_PLAYERS,
+      minPlayers: PARTY_MIN_PLAYERS,
       leaderIds: this.#leaderIds(room),
     };
   }
