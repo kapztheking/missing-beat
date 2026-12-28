@@ -61,7 +61,10 @@ function setup({playerCount = 3, clock = {now: 1000}, options = {}} = {}) {
   for (const socket of sockets) hub.attach(socket);
   sockets[0].emit({type: 'create', name: 'Ada', difficulty: 'easy', category: 'Classics'});
   const created = sockets[0].latest();
-  const names = ['Bea', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal'];
+  const names = [
+    'Bea', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jan', 'Kit',
+    'Lou', 'Max', 'Ned', 'Ora', 'Pip', 'Quin', 'Rae', 'Sol', 'Tess',
+  ];
   for (let i = 1; i < playerCount; i++) {
     sockets[i].emit({type: 'join', code: created.code, name: names[i - 1]});
   }
@@ -74,16 +77,29 @@ function player(state, name) {
 }
 
 test('speed points and place labels follow a clear decreasing scale', () => {
-  assert.deepEqual(PARTY_SPEED_POINTS, [100, 80, 60, 50, 40, 30, 20, 10]);
+  assert.deepEqual(PARTY_SPEED_POINTS, [
+    100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 11, 10,
+  ]);
+  assert.equal(PARTY_SPEED_POINTS.length, 20);
+  for (let rank = 1; rank < PARTY_SPEED_POINTS.length; rank++) {
+    assert.ok(PARTY_SPEED_POINTS[rank] < PARTY_SPEED_POINTS[rank - 1]);
+    assert.ok(PARTY_SPEED_POINTS[rank] >= 10);
+  }
   assert.equal(partySpeedPoints(1), 100);
-  assert.equal(partySpeedPoints(2), 80);
-  assert.equal(partySpeedPoints(3), 60);
-  assert.equal(partySpeedPoints(8), 10);
+  assert.equal(partySpeedPoints(2), 95);
+  assert.equal(partySpeedPoints(3), 90);
+  assert.equal(partySpeedPoints(8), 65);
+  assert.equal(partySpeedPoints(9), 60);
+  assert.equal(partySpeedPoints(19), 11);
+  assert.equal(partySpeedPoints(20), 10);
+  assert.equal(partySpeedPoints(21), 10);
   assert.equal(partySpeedPoints(0), 0);
   assert.equal(partyPlaceLabel(1), '1st');
   assert.equal(partyPlaceLabel(2), '2nd');
   assert.equal(partyPlaceLabel(3), '3rd');
   assert.equal(partyPlaceLabel(4), '4th');
+  assert.equal(partyPlaceLabel(11), '11th');
+  assert.equal(partyPlaceLabel(20), '20th');
 });
 
 test('snapshots advertise simultaneous speed scoring without dropping legacy fields', () => {
@@ -94,6 +110,8 @@ test('snapshots advertise simultaneous speed scoring without dropping legacy fie
   assert.equal(state.mode, 'simultaneous');
   assert.equal(state.scoring, 'speed');
   assert.deepEqual(state.speedPoints, PARTY_SPEED_POINTS);
+  assert.equal(state.maxPlayers, 20);
+  assert.equal(state.minPlayers, 2);
   assert.equal(state.question.clue.length > 0, true);
   assert.equal(state.question.answer, undefined);
   assert.equal(state.you.lives, 3);
@@ -101,9 +119,13 @@ test('snapshots advertise simultaneous speed scoring without dropping legacy fie
   assert.equal(state.you.answered, false);
   assert.equal(Array.isArray(state.players), true);
   assert.equal(state.players.length, 2);
+  assert.equal(typeof state.code, 'string');
+  assert.equal(typeof state.hostId, 'string');
+  assert.equal(typeof state.you.lives, 'number');
+  assert.equal(typeof state.you.score, 'number');
 });
 
-test('correct answers score by exact arrival order: 1st 100, 2nd 80, 3rd 60', () => {
+test('correct answers score by exact arrival order: 1st 100, 2nd 95, 3rd 90', () => {
   const {sockets, song} = setup({playerCount: 3});
   sockets[1].emit({type: 'answer', value: song.answer});
   const afterFirst = sockets[0].latest();
@@ -119,26 +141,26 @@ test('correct answers score by exact arrival order: 1st 100, 2nd 80, 3rd 60', ()
   const afterSecond = sockets[2].latest();
   assert.equal(afterSecond.phase, 'question');
   assert.equal(afterSecond.you.lastRank, 2);
-  assert.equal(afterSecond.you.lastPoints, 80);
+  assert.equal(afterSecond.you.lastPoints, 95);
   assert.equal(player(afterSecond, 'Bea').score, 100);
-  assert.equal(player(afterSecond, 'Cy').score, 80);
+  assert.equal(player(afterSecond, 'Cy').score, 95);
   assert.equal(player(afterSecond, 'Bea').leading, true);
 
   sockets[0].emit({type: 'answer', value: song.answer});
   const reveal = sockets[0].latest();
   assert.equal(reveal.phase, 'reveal');
   assert.equal(player(reveal, 'Bea').score, 100);
-  assert.equal(player(reveal, 'Cy').score, 80);
-  assert.equal(player(reveal, 'Ada').score, 60);
+  assert.equal(player(reveal, 'Cy').score, 95);
+  assert.equal(player(reveal, 'Ada').score, 90);
   assert.equal(reveal.you.lastRank, 3);
-  assert.equal(reveal.you.lastPoints, 60);
+  assert.equal(reveal.you.lastPoints, 90);
   assert.equal(reveal.reveal.answer, song.answer);
   assert.deepEqual(
     reveal.reveal.placements.map((row) => [row.name, row.rank, row.points]),
     [
       ['Bea', 1, 100],
-      ['Cy', 2, 80],
-      ['Ada', 3, 60],
+      ['Cy', 2, 95],
+      ['Ada', 3, 90],
     ],
   );
 });
@@ -230,8 +252,8 @@ test('tied scores share the lead and a later faster player can take it', () => {
   sockets[1].emit({type: 'answer', value: song2.answer});
   sockets[0].emit({type: 'answer', value: song2.answer});
   const reveal = sockets[0].latest();
-  assert.equal(player(reveal, 'Ada').score, 180);
-  assert.equal(player(reveal, 'Bea').score, 180);
+  assert.equal(player(reveal, 'Ada').score, 195);
+  assert.equal(player(reveal, 'Bea').score, 195);
   assert.equal(player(reveal, 'Ada').leading, true);
   assert.equal(player(reveal, 'Bea').leading, true);
   assert.equal(reveal.leaderIds.length, 2);
@@ -243,24 +265,32 @@ test('tied scores share the lead and a later faster player can take it', () => {
   sockets[0].emit({type: 'answer', value: song3.answer});
   const live = sockets[0].latest();
   assert.equal(live.phase, 'question');
-  assert.equal(player(live, 'Ada').score, 280);
+  assert.equal(player(live, 'Ada').score, 295);
   assert.equal(player(live, 'Ada').leading, true);
   assert.equal(player(live, 'Bea').leading, false);
 });
 
-test('eight correct answers fill every speed rank without ties on the same question', () => {
-  const {sockets, song} = setup({playerCount: 8});
+test('twenty correct answers fill every speed rank without ties on the same question', () => {
+  const {sockets, song} = setup({playerCount: 20});
   for (let i = 0; i < sockets.length; i++) {
     sockets[i].emit({type: 'answer', value: song.answer});
   }
   const reveal = sockets[0].latest();
   assert.equal(reveal.phase, 'reveal');
-  const scores = ['Ada', 'Bea', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal'].map(
-    (name, index) => [player(reveal, name).score, PARTY_SPEED_POINTS[index]],
-  );
+  const names = [
+    'Ada', 'Bea', 'Cy', 'Dee', 'Eve', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jan',
+    'Kit', 'Lou', 'Max', 'Ned', 'Ora', 'Pip', 'Quin', 'Rae', 'Sol', 'Tess',
+  ];
+  const scores = names.map((name, index) => [player(reveal, name).score, PARTY_SPEED_POINTS[index]]);
   for (const [score, expected] of scores) assert.equal(score, expected);
+  assert.equal(player(reveal, 'Ivy').lastRank, 9);
+  assert.equal(player(reveal, 'Ivy').lastPoints, 60);
+  assert.equal(player(reveal, 'Sol').lastRank, 19);
+  assert.equal(player(reveal, 'Sol').lastPoints, 11);
+  assert.equal(player(reveal, 'Tess').lastRank, 20);
+  assert.equal(player(reveal, 'Tess').lastPoints, 10);
   assert.deepEqual(
     reveal.reveal.placements.map((row) => row.rank),
-    [1, 2, 3, 4, 5, 6, 7, 8],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
   );
 });

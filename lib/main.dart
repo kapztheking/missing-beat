@@ -766,13 +766,13 @@ class _ArenaState extends State<Arena> with WidgetsBindingObserver {
                 : const ComingSoon(
                     title: 'Party Room',
                     body:
-                        'Party Room lets up to 8 phones join the same battle. Solo, local battle, hangman, and the daily challenge work on this iPhone.',
+                        'Party Room lets up to 20 phones join the same battle. Solo, local battle, hangman, and the daily challenge work on this iPhone.',
                   ),
           )),
           child: Padding(
               padding: const EdgeInsets.all(12),
               child: Text(gameApiEnabled
-                  ? 'Party Room · up to 8 phones'
+                  ? 'Party Room · up to 20 phones'
                   : 'Party Room · coming soon')),
         ),
       ),
