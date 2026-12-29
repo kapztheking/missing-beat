@@ -84,6 +84,7 @@ class PartyClient {
       'name': name,
       'difficulty': difficulty,
       'category': category,
+      'countdown': true,
     });
   }
 
@@ -92,6 +93,7 @@ class PartyClient {
       'type': 'join',
       'name': name,
       'code': normalizePartyCode(code),
+      'countdown': true,
     });
   }
 
@@ -235,7 +237,12 @@ class PartyClient {
       send({'type': 'ping'});
     });
     if (code != null && token != null) {
-      _sendNow({'type': 'reconnect', 'code': code, 'token': token});
+      _sendNow({
+        'type': 'reconnect',
+        'code': code,
+        'token': token,
+        'countdown': true,
+      });
     }
   }
 

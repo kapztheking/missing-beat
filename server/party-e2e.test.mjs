@@ -68,7 +68,7 @@ function songFor(question) {
 test('twenty phones play a full party game to a single winner', async () => {
   const server = createGameServer({
     songs: catalog,
-    partyOptions: {easyMs: 5000, revealMs: 80, idleMs: 60_000},
+    partyOptions: {easyMs: 5000, revealMs: 80, idleMs: 60_000, countdownMs: 50},
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `ws://127.0.0.1:${server.address().port}/party`;
@@ -79,11 +79,11 @@ test('twenty phones play a full party game to a single winner', async () => {
   const clients = names.map(() => new Client(url));
   try {
     await Promise.all(clients.map((client) => client.ready));
-    clients[0].send({type: 'create', name: names[0], difficulty: 'easy', category: 'All'});
+    clients[0].send({type: 'create', name: names[0], difficulty: 'easy', category: 'All', countdown: true});
     const created = await clients[0].next((message) => message.type === 'welcome');
     assert.equal(created.players.length, 1);
     for (let i = 1; i < clients.length; i++) {
-      clients[i].send({type: 'join', code: created.qr, name: names[i]});
+      clients[i].send({type: 'join', code: created.qr, name: names[i], countdown: true});
       await clients[i].next((message) => message.type === 'welcome');
     }
     const lobby = await clients[0].next((message) => message.players.length === 20);

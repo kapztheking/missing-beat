@@ -2,9 +2,35 @@ const partyQrPrefix = 'MBPARTY:';
 const partyMaxPlayers = 20;
 const partyMinPlayers = 2;
 const partyProtocol = 2;
+const partyCountdownMs = 3000;
 const partySpeedPoints = [
   100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 11, 10,
 ];
+
+const partyCountdownHeadline = 'Get ready';
+const partyRuleGuessWord = 'Guess the missing word in the song title.';
+const partyRuleArtistUnderneath = 'The artist is shown underneath.';
+const partyRuleTapWord = 'Tap the right word.';
+const partyRuleTypeWord = 'Type the missing word.';
+const partyRuleFastestFinger = 'Fastest finger gets the most points.';
+const partyPointsZeroNote = 'Wrong answers and timeouts earn 0 points and cost a life.';
+const partyPointsCompactSummary = '1st 100 · 2nd 95 · 3rd 90';
+const partyPointsCompactFloor = '… · 19th 11 · 20th 10';
+
+List<String> partyCountdownRules(String difficulty) => [
+      partyRuleGuessWord,
+      partyRuleArtistUnderneath,
+      difficulty == 'hard' ? partyRuleTypeWord : partyRuleTapWord,
+      partyRuleFastestFinger,
+    ];
+
+int partyCountdownDigit(int remainingMs) {
+  if (remainingMs <= 0) return 1;
+  final seconds = (remainingMs / 1000).ceil();
+  if (seconds > 3) return 3;
+  if (seconds < 1) return 1;
+  return seconds;
+}
 
 int partySpeedPointsForRank(int rank) {
   if (rank < 1) return 0;
@@ -280,6 +306,9 @@ class PartySnapshot {
   final List<String> leaderIds;
   final int maxPlayers;
   final int minPlayers;
+  final int countdownDeadline;
+  final int countdownRemainingMs;
+  final List<int> speedPoints;
 
   const PartySnapshot({
     required this.code,
@@ -301,7 +330,12 @@ class PartySnapshot {
     this.leaderIds = const [],
     this.maxPlayers = partyMaxPlayers,
     this.minPlayers = partyMinPlayers,
+    this.countdownDeadline = 0,
+    this.countdownRemainingMs = 0,
+    this.speedPoints = partySpeedPoints,
   });
+
+  bool get isCountdown => phase == 'countdown';
 
   bool get isHost => you?['host'] == true;
   String get youId => '${you?['id'] ?? ''}';
@@ -370,5 +404,12 @@ class PartySnapshot {
         ],
         maxPlayers: (json['maxPlayers'] as num?)?.toInt() ?? partyMaxPlayers,
         minPlayers: (json['minPlayers'] as num?)?.toInt() ?? partyMinPlayers,
+        countdownDeadline: (json['countdownDeadline'] as num?)?.toInt() ?? 0,
+        countdownRemainingMs:
+            (json['countdownRemainingMs'] as num?)?.toInt() ?? 0,
+        speedPoints: [
+          for (final value in (json['speedPoints'] as List? ?? partySpeedPoints))
+            (value as num).toInt(),
+        ],
       );
 }

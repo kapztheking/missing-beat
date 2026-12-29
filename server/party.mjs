@@ -8,6 +8,7 @@ export const PARTY_QR_PREFIX = 'MBPARTY:';
 export const PARTY_IDLE_MS = 20 * 60 * 1000;
 export const PARTY_HOST_GRACE_MS = 12 * 1000;
 export const PARTY_REVEAL_MS = 4000;
+export const PARTY_COUNTDOWN_MS = 3000;
 export const PARTY_EASY_MS = 45000;
 export const PARTY_HARD_MS = 30000;
 export const PARTY_PROTOCOL = 2;
@@ -208,6 +209,7 @@ export class PartyHub {
     idleMs = PARTY_IDLE_MS,
     hostGraceMs = PARTY_HOST_GRACE_MS,
     revealMs = PARTY_REVEAL_MS,
+    countdownMs = PARTY_COUNTDOWN_MS,
     easyMs = PARTY_EASY_MS,
     hardMs = PARTY_HARD_MS,
   } = {}) {
@@ -217,6 +219,7 @@ export class PartyHub {
     this.idleMs = idleMs;
     this.hostGraceMs = hostGraceMs;
     this.revealMs = revealMs;
+    this.countdownMs = countdownMs;
     this.easyMs = easyMs;
     this.hardMs = hardMs;
     this.rooms = new Map();
@@ -243,7 +246,8 @@ export class PartyHub {
         continue;
       }
       this.#maybeMigrateHost(room, now);
-      if (room.phase === 'question' && now >= room.deadline) this.#resolveQuestion(room, now);
+      if (room.phase === 'countdown' && now >= room.countdownUntil) this.#dealQuestion(room, now);
+      else if (room.phase === 'question' && now >= room.deadline) this.#resolveQuestion(room, now);
       else if (room.phase === 'reveal' && now >= room.revealUntil) this.#advanceAfterReveal(room, now);
     }
   }
@@ -347,6 +351,9 @@ export class PartyHub {
           left: player.left,
         })),
       question,
+      countdownDeadline: room.phase === 'countdown' ? room.countdownUntil : null,
+      countdownRemainingMs:
+        room.phase === 'countdown' ? Math.max(0, room.countdownUntil - now) : 0,
       reveal: room.phase === 'reveal' ? room.lastReveal : null,
       result: room.phase === 'results' ? room.result : null,
       standings: room.phase === 'results' ? room.standings : null,
@@ -437,6 +444,7 @@ export class PartyHub {
       index: 0,
       question: null,
       deadline: 0,
+      countdownUntil: 0,
       revealUntil: 0,
       lastReveal: null,
       result: null,
@@ -449,6 +457,7 @@ export class PartyHub {
       correctCount: 0,
     };
     const player = this.#makePlayer(name);
+    this.#announceCountdown(player, body);
     room.hostId = player.id;
     room.players.push(player);
     this.rooms.set(room.code, room);
@@ -468,6 +477,7 @@ export class PartyHub {
       throw new Error('That name is taken');
     }
     const player = this.#makePlayer(name);
+    this.#announceCountdown(player, body);
     room.players.push(player);
     this.#touch(room);
     this.#welcome(session, room, player);
@@ -482,6 +492,7 @@ export class PartyHub {
     const previous = player.socket;
     player.socket = session.socket;
     if (previous && previous !== session.socket && !previous.closed) previous.close();
+    this.#announceCountdown(player, body);
     if (player.id === room.hostId) room.hostGoneAt = null;
     this.#touch(room);
     this.#welcome(session, room, player);
@@ -538,7 +549,40 @@ export class PartyHub {
       player.answerSeq = 0;
     }
     this.#touch(room);
+    if (this.countdownMs > 0 && this.#roomSupportsCountdown(room)) {
+      this.#beginCountdown(room, this.now());
+      return;
+    }
     this.#dealQuestion(room, this.now());
+  }
+
+  #roomSupportsCountdown(room) {
+    const seated = room.players.filter((player) => !player.left);
+    return seated.length > 0 && seated.every((player) => player.supportsCountdown);
+  }
+
+  #announceCountdown(player, body) {
+    if (body?.countdown === true) player.supportsCountdown = true;
+  }
+
+  #beginCountdown(room, now) {
+    room.phase = 'countdown';
+    room.question = null;
+    room.deadline = 0;
+    room.countdownUntil = now + this.countdownMs;
+    room.revealUntil = 0;
+    room.lastReveal = null;
+    room.answerSeq = 0;
+    room.correctCount = 0;
+    for (const player of room.players) {
+      player.answered = player.lives <= 0 || player.left;
+      player.answer = null;
+      player.lastCorrect = null;
+      player.lastRank = null;
+      player.lastPoints = 0;
+      player.answerSeq = 0;
+    }
+    this.#broadcast(room);
   }
 
   #dealQuestion(room, now) {
@@ -566,6 +610,7 @@ export class PartyHub {
     };
     room.phase = 'question';
     room.deadline = now + (room.difficulty === 'hard' ? this.hardMs : this.easyMs);
+    room.countdownUntil = 0;
     room.revealUntil = 0;
     room.answerSeq = 0;
     room.correctCount = 0;
@@ -726,6 +771,7 @@ export class PartyHub {
     }
     room.phase = 'results';
     room.deadline = 0;
+    room.countdownUntil = 0;
     this.#touch(room);
     this.#broadcast(room);
   }
@@ -756,7 +802,10 @@ export class PartyHub {
     }
     if (room.phase === 'question' && this.#living(room).every((entry) => entry.answered)) {
       this.#resolveQuestion(room, this.now());
-    } else if ((room.phase === 'question' || room.phase === 'reveal') && this.#living(room).length <= 1) {
+    } else if (
+      (room.phase === 'countdown' || room.phase === 'question' || room.phase === 'reveal') &&
+      this.#living(room).length <= 1
+    ) {
       this.#finish(room);
     } else {
       this.#maybeMigrateHost(room, this.now(), true);
@@ -823,6 +872,7 @@ export class PartyHub {
       left: false,
       socket: null,
       disconnectedAt: null,
+      supportsCountdown: false,
     };
   }
 
