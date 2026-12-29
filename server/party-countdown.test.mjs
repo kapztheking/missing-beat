@@ -47,7 +47,12 @@ function songFor(question) {
   return songs.find((song) => song.clue === question.clue && song.artist === question.artist);
 }
 
-function setup({playerCount = 2, clock = {now: 1000}, options = {}} = {}) {
+function setup({
+  playerCount = 2,
+  clock = {now: 1000},
+  options = {},
+  countdownSupport = true,
+} = {}) {
   const hub = new PartyHub({
     now: () => clock.now,
     songs,
@@ -61,11 +66,26 @@ function setup({playerCount = 2, clock = {now: 1000}, options = {}} = {}) {
   });
   const sockets = Array.from({length: playerCount}, () => new FakeSocket());
   for (const socket of sockets) hub.attach(socket);
-  sockets[0].emit({type: 'create', name: 'Ada', difficulty: 'easy', category: 'Classics'});
+  sockets[0].emit({
+    type: 'create',
+    name: 'Ada',
+    difficulty: 'easy',
+    category: 'Classics',
+    countdown: Array.isArray(countdownSupport)
+      ? countdownSupport[0] === true
+      : countdownSupport === true,
+  });
   const created = sockets[0].latest();
   const names = ['Bea', 'Cy', 'Dee'];
   for (let i = 1; i < playerCount; i++) {
-    sockets[i].emit({type: 'join', code: created.code, name: names[i - 1]});
+    sockets[i].emit({
+      type: 'join',
+      code: created.code,
+      name: names[i - 1],
+      countdown: Array.isArray(countdownSupport)
+        ? countdownSupport[i] === true
+        : countdownSupport === true,
+    });
   }
   return {hub, sockets, clock, created};
 }
@@ -182,7 +202,7 @@ test('reconnect during the countdown restores the same remaining splash', () => 
   sockets[1].close();
   const resumed = new FakeSocket();
   hub.attach(resumed);
-  resumed.emit({type: 'reconnect', code: created.code, token});
+  resumed.emit({type: 'reconnect', code: created.code, token, countdown: true});
   const back = resumed.messages.find((message) => message.type === 'welcome');
   assert.equal(back.phase, 'countdown');
   assert.equal(back.question, null);
@@ -300,9 +320,9 @@ test('websocket clients share the countdown and cannot answer before the questio
   const guest = new Client();
   try {
     await Promise.all([host.ready, guest.ready]);
-    host.send({type: 'create', name: 'Ada', difficulty: 'easy', category: 'Classics'});
+    host.send({type: 'create', name: 'Ada', difficulty: 'easy', category: 'Classics', countdown: true});
     const created = await host.next((message) => message.type === 'welcome');
-    guest.send({type: 'join', code: created.code, name: 'Bea'});
+    guest.send({type: 'join', code: created.code, name: 'Bea', countdown: true});
     await guest.next((message) => message.type === 'welcome');
     host.send({type: 'start'});
     const hostCountdown = await host.next((message) => message.phase === 'countdown');
@@ -328,4 +348,76 @@ test('websocket clients share the countdown and cannot answer before the questio
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('an old-only room starts immediately with the first question, matching live 1.0.5', () => {
+  const {sockets, clock} = setup({countdownSupport: false, options: {easyMs: PARTY_EASY_MS}});
+  sockets[0].emit({type: 'start'});
+  const host = sockets[0].latest();
+  const guest = sockets[1].latest();
+  assert.equal(host.phase, 'question');
+  assert.equal(guest.phase, 'question');
+  assert.ok(host.question.clue);
+  assert.equal(host.question.clue, guest.question.clue);
+  assert.equal(host.question.deadline, clock.now + PARTY_EASY_MS);
+  assert.equal(host.countdownDeadline, null);
+  assert.equal(host.countdownRemainingMs, 0);
+  const song = songFor(host.question);
+  sockets[0].emit({type: 'answer', value: song.answer});
+  assert.equal(sockets[0].latest().you.score, 100);
+});
+
+test('a mixed room skips the countdown so every phone gets the question together', () => {
+  const {sockets, clock} = setup({
+    countdownSupport: [true, false],
+    options: {easyMs: PARTY_EASY_MS},
+  });
+  sockets[0].emit({type: 'start'});
+  const host = sockets[0].latest();
+  const guest = sockets[1].latest();
+  assert.equal(host.phase, 'question');
+  assert.equal(guest.phase, 'question');
+  assert.equal(host.question.clue, guest.question.clue);
+  assert.equal(host.question.deadline, guest.question.deadline);
+  assert.equal(host.question.deadline, clock.now + PARTY_EASY_MS);
+  assert.equal(host.countdownDeadline, null);
+  sockets[1].emit({type: 'answer', value: songFor(guest.question).answer});
+  assert.equal(sockets[1].latest().you.score, 100);
+});
+
+test('play again in a mixed room also starts immediately', () => {
+  const {hub, sockets, clock} = setup({
+    countdownSupport: [true, false],
+    options: {easyMs: 100, revealMs: 10},
+  });
+  sockets[0].emit({type: 'start'});
+  assert.equal(sockets[0].latest().phase, 'question');
+  for (let life = 0; life < 3; life++) {
+    const state = sockets[0].latest();
+    sockets[0].emit({type: 'answer', value: songFor(state.question).answer});
+    clock.now += 150;
+    hub.tick();
+    if (life < 2) {
+      clock.now += 20;
+      hub.tick();
+    }
+  }
+  assert.equal(sockets[0].latest().phase, 'results');
+  sockets[0].emit({type: 'playAgain'});
+  const again = sockets[0].latest();
+  assert.equal(again.phase, 'question');
+  assert.ok(again.question.clue);
+  assert.equal(again.countdownDeadline, null);
+});
+
+test('reconnect can announce countdown support for a later rematch', () => {
+  const {hub, sockets, created} = setup({countdownSupport: [true, false]});
+  const token = sockets[1].messages.find((message) => message.type === 'welcome').token;
+  sockets[1].close();
+  const resumed = new FakeSocket();
+  hub.attach(resumed);
+  resumed.emit({type: 'reconnect', code: created.code, token, countdown: true});
+  sockets[0].emit({type: 'start'});
+  assert.equal(sockets[0].latest().phase, 'countdown');
+  assert.equal(resumed.latest().phase, 'countdown');
 });

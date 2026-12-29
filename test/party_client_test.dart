@@ -45,6 +45,7 @@ class PartyTestServer {
   int healthFailures = 0;
   int healthHits = 0;
   int createHits = 0;
+  Map<String, dynamic>? lastEnter;
   Duration welcomeDelay = Duration.zero;
   bool dropNextWelcome = false;
   String? joinError;
@@ -82,6 +83,7 @@ class PartyTestServer {
           return;
         }
         if (message['type'] == 'create' || message['type'] == 'join') {
+          lastEnter = message;
           createHits += 1;
           if (message['type'] == 'join' && joinError != null) {
             socket.add(jsonEncode({'type': 'error', 'error': joinError}));
@@ -140,6 +142,7 @@ void main() {
     expect(client.code, 'WXYZ');
     expect(server.healthHits, greaterThanOrEqualTo(3));
     expect(server.createHits, 1);
+    expect(server.lastEnter?['countdown'], isTrue);
   });
 
   test('join recovers after the server wakes up', () async {
@@ -153,6 +156,7 @@ void main() {
     await client.join(name: 'Bea', code: 'WXYZ');
     expect(client.code, 'WXYZ');
     expect(server.createHits, 1);
+    expect(server.lastEnter?['countdown'], isTrue);
   });
 
   test('slow welcome still completes instead of hanging silently', () async {

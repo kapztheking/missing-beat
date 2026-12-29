@@ -457,6 +457,7 @@ export class PartyHub {
       correctCount: 0,
     };
     const player = this.#makePlayer(name);
+    this.#announceCountdown(player, body);
     room.hostId = player.id;
     room.players.push(player);
     this.rooms.set(room.code, room);
@@ -476,6 +477,7 @@ export class PartyHub {
       throw new Error('That name is taken');
     }
     const player = this.#makePlayer(name);
+    this.#announceCountdown(player, body);
     room.players.push(player);
     this.#touch(room);
     this.#welcome(session, room, player);
@@ -490,6 +492,7 @@ export class PartyHub {
     const previous = player.socket;
     player.socket = session.socket;
     if (previous && previous !== session.socket && !previous.closed) previous.close();
+    this.#announceCountdown(player, body);
     if (player.id === room.hostId) room.hostGoneAt = null;
     this.#touch(room);
     this.#welcome(session, room, player);
@@ -546,11 +549,20 @@ export class PartyHub {
       player.answerSeq = 0;
     }
     this.#touch(room);
-    if (this.countdownMs > 0) {
+    if (this.countdownMs > 0 && this.#roomSupportsCountdown(room)) {
       this.#beginCountdown(room, this.now());
       return;
     }
     this.#dealQuestion(room, this.now());
+  }
+
+  #roomSupportsCountdown(room) {
+    const seated = room.players.filter((player) => !player.left);
+    return seated.length > 0 && seated.every((player) => player.supportsCountdown);
+  }
+
+  #announceCountdown(player, body) {
+    if (body?.countdown === true) player.supportsCountdown = true;
   }
 
   #beginCountdown(room, now) {
@@ -860,6 +872,7 @@ export class PartyHub {
       left: false,
       socket: null,
       disconnectedAt: null,
+      supportsCountdown: false,
     };
   }
 
