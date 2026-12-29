@@ -68,7 +68,7 @@ function songFor(question) {
 test('twenty phones play a full party game to a single winner', async () => {
   const server = createGameServer({
     songs: catalog,
-    partyOptions: {easyMs: 5000, revealMs: 80, idleMs: 60_000},
+    partyOptions: {easyMs: 5000, revealMs: 80, idleMs: 60_000, countdownMs: 50},
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `ws://127.0.0.1:${server.address().port}/party`;

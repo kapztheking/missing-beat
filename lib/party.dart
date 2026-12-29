@@ -58,7 +58,14 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
       unawaited(client.warmUp());
     }
     clock = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (!mounted || room?.question == null) return;
+      if (!mounted || room == null) return;
+      if (room!.isCountdown) {
+        final left =
+            room!.countdownDeadline - DateTime.now().millisecondsSinceEpoch;
+        setState(() => remainingMs = left < 0 ? 0 : left);
+        return;
+      }
+      if (room?.question == null) return;
       final left = room!.question!.deadline - DateTime.now().millisecondsSinceEpoch;
       setState(() => remainingMs = left < 0 ? 0 : left);
     });
@@ -97,7 +104,9 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
           room = snapshot;
           error = '';
           busy = false;
-          remainingMs = snapshot.question?.remainingMs ?? 0;
+          remainingMs = snapshot.isCountdown
+              ? snapshot.countdownRemainingMs
+              : snapshot.question?.remainingMs ?? 0;
           difficulty = snapshot.difficulty;
           category = snapshot.category;
         });
@@ -139,7 +148,9 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
       );
       return;
     }
-    if (snapshot.phase == 'lobby' || snapshot.phase == 'results') {
+    if (snapshot.phase == 'lobby' ||
+        snapshot.phase == 'countdown' ||
+        snapshot.phase == 'results') {
       GameMusic.instance.playMenu();
     }
   }
@@ -227,6 +238,11 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
       );
     }
     final snapshot = room;
+    if (snapshot?.phase == 'countdown') {
+      return Scaffold(
+        body: _partyCountdownOverlay(snapshot!),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Party Room'),
@@ -506,6 +522,20 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
         '${snapshot.difficulty == 'hard' ? 'Hard · type the word' : 'Easy · multiple choice'} · ${categoryLabel(snapshot.category)}',
         style: const TextStyle(color: Color(0xffe6baff)),
       ),
+      const SizedBox(height: 6),
+      const Text(
+        partyPointsCompactSummary,
+        key: ValueKey('party-points-summary'),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+            fontWeight: FontWeight.w700, color: Color(0xfffbbf24)),
+      ),
+      const Text(
+        partyPointsCompactFloor,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+            fontWeight: FontWeight.w700, color: Color(0xfffbbf24)),
+      ),
       SizedBox(height: compact ? 8 : 16),
       Center(
         child: Text(
@@ -549,6 +579,9 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
           title: Text(player.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Text(player.host ? 'Host' : (player.connected ? 'Ready' : 'Away')),
         ),
+      const SizedBox(height: 8),
+      _partyPointsBreakdown(snapshot, compact: compact),
+      const SizedBox(height: 16),
       if (snapshot.isHost)
         FilledButton(
           key: const ValueKey('party-start'),
@@ -564,6 +597,185 @@ class _PartyRoomPageState extends State<PartyRoomPage> with WidgetsBindingObserv
         const Text('The host will start when everyone is in.',
             textAlign: TextAlign.center),
     ];
+  }
+
+  Widget _partyPointsBreakdown(PartySnapshot snapshot, {required bool compact}) {
+    final points =
+        snapshot.speedPoints.isEmpty ? partySpeedPoints : snapshot.speedPoints;
+    return Container(
+      key: const ValueKey('party-points-breakdown'),
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(12, compact ? 10 : 12, 12, compact ? 10 : 12),
+      decoration: BoxDecoration(
+        color: const Color(0xcc1a1233),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xff4c1d95)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Points',
+            key: ValueKey('party-points-title'),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            partyRuleFastestFinger,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xffe6baff)),
+          ),
+          const SizedBox(height: 10),
+          for (var row = 0; row < (points.length / 2).ceil(); row++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Expanded(child: _partyPointsCell(row, points, compact)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: row + (points.length / 2).ceil() < points.length
+                        ? _partyPointsCell(
+                            row + (points.length / 2).ceil(), points, compact)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 6),
+          const Text(
+            partyPointsZeroNote,
+            key: ValueKey('party-points-zero'),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Color(0xffe6baff)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _partyPointsCell(int index, List<int> points, bool compact) {
+    final rank = index + 1;
+    return Text(
+      '${partyPlaceLabel(rank)}  ${points[index]}',
+      key: ValueKey('party-points-rank-$rank'),
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: compact ? 13 : 14,
+        fontWeight: rank <= 3 ? FontWeight.w800 : FontWeight.w600,
+        color: rank == 1 ? const Color(0xfffbbf24) : null,
+      ),
+    );
+  }
+
+  Widget _partyCountdownOverlay(PartySnapshot snapshot) {
+    final compact = MediaQuery.sizeOf(context).height < 700 ||
+        MediaQuery.sizeOf(context).width < 360;
+    final digit = partyCountdownDigit(remainingMs);
+    final rules = partyCountdownRules(snapshot.difficulty);
+    return ColoredBox(
+      key: const ValueKey('party-countdown'),
+      color: const Color(0xff100b25),
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                  horizontal: 20, vertical: compact ? 12 : 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    partyCountdownHeadline,
+                    key: const ValueKey('party-countdown-headline'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: compact ? 18 : 22,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xffe6baff),
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  SizedBox(height: compact ? 8 : 16),
+                  Text(
+                    '$digit',
+                    key: const ValueKey('party-countdown-digit'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: compact ? 88 : 112,
+                      height: 1,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xfff0abfc),
+                    ),
+                  ),
+                  SizedBox(height: compact ? 12 : 20),
+                  for (final rule in rules)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        rule,
+                        key: ValueKey('party-countdown-rule-$rule'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: compact ? 15 : 17,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                  SizedBox(height: compact ? 10 : 16),
+                  Container(
+                    key: const ValueKey('party-countdown-points'),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xcc1a1233),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          partyPointsCompactSummary,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: compact ? 13 : 14,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xfffbbf24),
+                          ),
+                        ),
+                        Text(
+                          partyPointsCompactFloor,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: compact ? 13 : 14,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xfffbbf24),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          partyPointsZeroNote,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: compact ? 12 : 13,
+                            color: const Color(0xffe6baff),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   List<Widget> _scoreboard(PartySnapshot snapshot) {

@@ -55,6 +55,7 @@ function setup({playerCount = 3, clock = {now: 1000}, options = {}} = {}) {
     hardMs: 5000,
     revealMs: 20,
     idleMs: 60_000,
+    countdownMs: 0,
     ...options,
   });
   const sockets = Array.from({length: playerCount}, () => new FakeSocket());

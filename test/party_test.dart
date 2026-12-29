@@ -186,6 +186,47 @@ void main() {
     expect(partyCorrectHeadline(correct: false), 'Wrong');
   });
 
+  test('countdown rules and digits match party play', () {
+    expect(partyCountdownMs, 3000);
+    expect(partyCountdownDigit(3000), 3);
+    expect(partyCountdownDigit(2001), 3);
+    expect(partyCountdownDigit(2000), 2);
+    expect(partyCountdownDigit(1000), 1);
+    expect(partyCountdownDigit(1), 1);
+    expect(partyCountdownRules('easy'), [
+      partyRuleGuessWord,
+      partyRuleArtistUnderneath,
+      partyRuleTapWord,
+      partyRuleFastestFinger,
+    ]);
+    expect(partyCountdownRules('hard'), [
+      partyRuleGuessWord,
+      partyRuleArtistUnderneath,
+      partyRuleTypeWord,
+      partyRuleFastestFinger,
+    ]);
+    expect(partyRuleGuessWord, 'Guess the missing word in the song title.');
+    expect(partyRuleArtistUnderneath, 'The artist is shown underneath.');
+    expect(partyRuleFastestFinger, 'Fastest finger gets the most points.');
+  });
+
+  test('countdown snapshots parse remaining time and keep legacy fields', () {
+    final snapshot = PartySnapshot.fromJson({
+      ...lobbyState(host: true, phase: 'countdown'),
+      'countdownDeadline': 4000,
+      'countdownRemainingMs': 1800,
+      'speedPoints': partySpeedPoints,
+      'question': null,
+    });
+    expect(snapshot.isCountdown, isTrue);
+    expect(snapshot.question, isNull);
+    expect(snapshot.countdownDeadline, 4000);
+    expect(snapshot.countdownRemainingMs, 1800);
+    expect(snapshot.speedPoints, partySpeedPoints);
+    expect(snapshot.code, 'WXYZ');
+    expect(snapshot.you?['lives'], 3);
+  });
+
   test('legacy party snapshots still parse without speed fields', () {
     final snapshot = PartySnapshot.fromJson(lobbyState(host: true, phase: 'reveal')
       ..['you'] = {
@@ -322,17 +363,27 @@ void main() {
     expect(find.byKey(const ValueKey('party-room-code')), findsOneWidget);
     expect(find.text('WXYZ'), findsOneWidget);
     expect(find.byKey(const ValueKey('party-qr')), findsOneWidget);
+    final qr = tester.getRect(find.byKey(const ValueKey('party-qr')));
+    expect(qr.left, greaterThanOrEqualTo(0));
+    expect(qr.right, lessThanOrEqualTo(320));
+    await tester.scrollUntilVisible(
+      find.text('Bea'),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Ada'), findsWidgets);
+    expect(find.text('Bea'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('party-start')),
       80,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.byKey(const ValueKey('party-start')), findsOneWidget);
-    expect(find.text('Ada'), findsWidgets);
-    expect(find.text('Bea'), findsOneWidget);
-    final qr = tester.getRect(find.byKey(const ValueKey('party-qr')));
-    expect(qr.left, greaterThanOrEqualTo(0));
-    expect(qr.right, lessThanOrEqualTo(320));
+    expect(find.byKey(const ValueKey('party-points-breakdown')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-points-rank-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-points-rank-20')), findsOneWidget);
+    expect(find.text('1st  100'), findsOneWidget);
+    expect(find.text('20th  10'), findsOneWidget);
   });
 
   testWidgets('join can type a code or use a scanned QR', (tester) async {
@@ -574,6 +625,72 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('party-play-again')));
     await tester.pump();
     expect(client.sent.last['type'], 'playAgain');
+  });
+
+  testWidgets('countdown splash shows rules and compact points on a small phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = FakePartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    client.inject({
+      ...lobbyState(host: true, phase: 'countdown'),
+      'difficulty': 'easy',
+      'countdownDeadline': DateTime.now().millisecondsSinceEpoch + 3000,
+      'countdownRemainingMs': 3000,
+      'speedPoints': partySpeedPoints,
+    });
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-countdown')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-countdown-digit')), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text(partyRuleGuessWord), findsOneWidget);
+    expect(find.text(partyRuleArtistUnderneath), findsOneWidget);
+    expect(find.text(partyRuleTapWord), findsOneWidget);
+    expect(find.text(partyRuleFastestFinger), findsOneWidget);
+    expect(find.text(partyPointsCompactSummary), findsOneWidget);
+    expect(find.text(partyPointsCompactFloor), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-question')), findsNothing);
+    expect(find.byKey(const ValueKey('party-choice-Caroline')), findsNothing);
+    expect(find.byKey(const ValueKey('party-answer')), findsNothing);
+    expect(tester.takeException(), isNull);
+    final overlay = tester.getRect(find.byKey(const ValueKey('party-countdown')));
+    expect(overlay.left, greaterThanOrEqualTo(0));
+    expect(overlay.right, lessThanOrEqualTo(320));
+    expect(overlay.top, greaterThanOrEqualTo(0));
+    expect(overlay.bottom, lessThanOrEqualTo(568));
+
+    client.inject({
+      ...lobbyState(host: false, phase: 'countdown'),
+      'difficulty': 'hard',
+      'countdownDeadline': DateTime.now().millisecondsSinceEpoch + 1500,
+      'countdownRemainingMs': 1500,
+    });
+    await tester.pump();
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text(partyRuleTypeWord), findsOneWidget);
+    expect(find.text(partyRuleTapWord), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lobby points breakdown fits a compact phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = FakePartyClient();
+    await tester.pumpWidget(MaterialApp(home: PartyRoomPage(client: client)));
+    client.inject(lobbyState(host: true));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('party-points-summary')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('party-points-breakdown')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('party-points-rank-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('party-points-rank-19')), findsOneWidget);
+    expect(find.text('19th  11'), findsOneWidget);
+    expect(find.text(partyPointsZeroNote), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('party entry copy advertises twenty phones', (tester) async {
